@@ -19,6 +19,8 @@
     --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
     --mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
     --radius: 2px;
+    --sh-body: 92px;
+    --sh-h: calc(30px + var(--sh-body));
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -92,7 +94,7 @@
     height: 100%;
     object-fit: cover;
     transform: scaleX(-1);
-    filter: saturate(.9) contrast(1.02);
+    filter: grayscale(1) contrast(1.2);
     opacity: 0;
     transition: opacity .2s linear;
   }
@@ -125,6 +127,7 @@
     font-weight: 500;
     letter-spacing: .1em;
     text-transform: uppercase;
+    white-space: nowrap;
     cursor: pointer;
     transition: color .12s linear, border-color .12s linear;
   }
@@ -141,17 +144,30 @@
     background: var(--accent);
   }
 
+  .chip.warn,
+  .chip.warn:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ---------------- workspace ---------------- */
+
+  .workspace {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+  }
+
   /* ---------------- stage ---------------- */
 
   .stage {
     position: relative;
     flex: 1 1 auto;
+    min-width: 0;
     min-height: 0;
     display: flex;
     justify-content: center;
     overflow: hidden;
     padding: 24px 16px 0;
     background: var(--bg);
+    container-type: size;
   }
 
   .machine {
@@ -160,7 +176,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    width: min(430px, 92vw);
+    width: min(520px, calc(100cqw - 32px), calc((100cqh - var(--sh-h) - 48px) / 1.4142));
   }
 
   /* ---------------- shredder ---------------- */
@@ -168,7 +184,7 @@
   .shredder {
     position: relative;
     z-index: 5;
-    width: 100%;
+    width: calc(100% + 24px);
   }
 
   .sh-cap {
@@ -204,7 +220,7 @@
 
   .sh-body {
     position: relative;
-    height: 92px;
+    height: var(--sh-body);
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -228,7 +244,7 @@
   .sh-slot {
     position: relative;
     height: 12px;
-    margin: 0 18px 14px;
+    margin: 0 8px 14px;
     overflow: hidden;
     border-radius: 1px;
     background: #1a1a18;
@@ -250,24 +266,20 @@
 
   .shredder.active .sh-slot span { background: var(--accent); }
 
-  /* ---------------- notes ---------------- */
+  /* ---------------- sheet (A4, zehn Bänder) ---------------- */
 
   .note-area {
     position: relative;
     z-index: 2;
     width: 100%;
-    display: flex;
-    justify-content: center;
-    padding: 8px 0 32px;
   }
 
   .hint {
     width: 100%;
-    max-width: 400px;
-    padding: 20px 20px 22px;
+    aspect-ratio: 1 / 1.4142;
+    padding: 20px;
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    background: transparent;
     color: var(--muted);
     font-size: 12px;
     line-height: 1.7;
@@ -288,23 +300,20 @@
   .note {
     position: relative;
     width: 100%;
-    max-width: 400px;
-    perspective: 1600px;
+    container-type: inline-size;
+    perspective: 2000px;
     cursor: pointer;
-    will-change: transform, opacity;
   }
 
-  .note.printing { animation: printOut .26s ease-out both; }
-
-  @keyframes printOut {
-    0% { opacity: 0; transform: translateY(-8px); }
-    100% { opacity: 1; transform: translateY(0); }
-  }
-
-  .note.feeding {
-    transition: transform .5s cubic-bezier(.55, 0, .95, .4), opacity .5s ease-in;
-    transform: translateY(var(--feed, -420px));
-    opacity: .85;
+  .print-head {
+    position: absolute;
+    left: -8px;
+    right: -8px;
+    top: 0;
+    z-index: 3;
+    height: 2px;
+    background: var(--ink);
+    pointer-events: none;
   }
 
   .card {
@@ -313,219 +322,147 @@
     transition: transform 1.1s cubic-bezier(.45, 0, .2, 1);
   }
 
-  .note.flipped .card { transform: rotateY(180deg); }
+  .note.flipped .card,
+  .collage-card.flipped .card { transform: rotateY(180deg); }
 
   .face {
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--paper);
-    color: var(--ink);
-    font-family: var(--sans);
-    box-shadow:
-      2px 2px 0 #e9e7e0,
-      3px 3px 0 #e1dfd7,
-      4px 4px 0 #d9d7cf,
-      0 16px 30px rgba(0, 0, 0, .07);
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
   }
 
   .front {
     position: relative;
-    min-height: 400px;
-    display: flex;
-    flex-direction: column;
-    padding: 18px 20px 16px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .note .front,
+  .note .back {
+    box-shadow: inset 0 0 0 1px var(--line), 0 14px 28px rgba(0, 0, 0, .08);
   }
 
   .back {
     position: absolute;
     inset: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 16px 18px 14px;
+    overflow: hidden;
+    background: #111110;
     transform: rotateY(180deg);
   }
 
-  .note-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-    padding-bottom: 10px;
-    margin-bottom: 14px;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .note-id {
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .note-meta { text-align: right; line-height: 1.1; }
-
-  .note-meta b {
+  .portrait {
     display: block;
-    font-family: var(--mono);
-    font-size: 10px;
-    font-weight: 400;
-    letter-spacing: .02em;
-    color: var(--muted);
-  }
-
-  .note-meta i {
-    display: block;
-    font-family: var(--mono);
-    font-size: 18px;
-    font-style: normal;
-    letter-spacing: -.02em;
-    color: var(--ink);
-  }
-
-  .back-head,
-  .back-foot {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 10px;
-    font-family: var(--mono);
-    font-size: 8px;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .back .photo {
-    flex: 1;
-    min-height: 0;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .back .photo img {
-    display: block;
-    width: auto;
+    width: 100%;
     height: 100%;
-    max-width: 100%;
-    aspect-ratio: 1;
     object-fit: cover;
-    border: 1px solid var(--line);
-    filter: saturate(.92) contrast(1.02);
   }
 
-  .note-text {
-    margin: 0;
-    display: -webkit-box;
-    -webkit-line-clamp: 8;
-    -webkit-box-orient: vertical;
+  .marks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .marks span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+  }
+
+  .marks span::before,
+  .marks span::after {
+    content: "";
+    position: absolute;
+    top: -.5px;
+    width: 2.4cqw;
+    height: 1px;
+    background: var(--line-strong);
+  }
+
+  .marks span::before { left: 0; }
+  .marks span::after { right: 0; }
+
+  .back .marks span::before,
+  .back .marks span::after { background: rgba(255, 255, 255, .75); }
+
+  .band {
+    position: relative;
+    height: 14.142cqw;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 5cqw;
     overflow: hidden;
-    white-space: pre-wrap;
-    word-break: break-word;
-    overflow-wrap: anywhere;
+  }
+
+  .band-line {
+    display: flex;
+    align-items: baseline;
+    gap: 2cqw;
+  }
+
+  .band-no {
+    flex: 0 0 4cqw;
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 1.6cqw;
+    color: var(--muted);
+  }
+
+  .band-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
     font-family: var(--sans);
-    font-size: 15px;
-    line-height: 1.5;
+    font-size: 3.8cqw;
+    font-weight: 400;
+    line-height: 1.15;
     color: var(--ink);
+  }
+
+  .band-head {
+    position: absolute;
+    top: 1.4cqw;
+    left: 5cqw;
+    right: 5cqw;
+    display: flex;
+    justify-content: space-between;
+    gap: 2cqw;
+    font-family: var(--mono);
+    font-size: 1.5cqw;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+
+  .band-last {
+    justify-content: flex-start;
+    gap: .9cqw;
+    padding-top: 1.4cqw;
   }
 
   .protocol {
-    margin-top: auto;
-    padding-top: 14px;
-    border-top: 1px solid var(--line);
     font-family: var(--mono);
-    font-size: 7.5px;
-    line-height: 1.55;
+    font-size: 1.25cqw;
+    line-height: 1.3;
     color: var(--muted);
   }
 
   .protocol-head {
     display: flex;
     justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 6px;
-    font-size: 8px;
-    font-weight: 500;
     letter-spacing: .1em;
     text-transform: uppercase;
     color: var(--ink);
   }
 
-  .protocol-grid {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr 1fr;
-    column-gap: 10px;
-  }
-
-  .protocol-grid span {
-    display: block;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .protocol-grid b {
+  .protocol b {
     font-weight: 400;
     color: var(--ink);
   }
-
-  .protocol-reason { margin-top: 4px; color: var(--ink); }
-
-  .note-foot {
-    margin-top: 10px;
-    font-family: var(--mono);
-    font-size: 7.5px;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .barcode {
-    height: 16px;
-    margin: 12px 0 0;
-    opacity: .18;
-    background: repeating-linear-gradient(90deg,
-      var(--ink) 0 2px, transparent 2px 5px,
-      var(--ink) 5px 6px, transparent 6px 10px,
-      var(--ink) 10px 12px, transparent 12px 16px,
-      var(--ink) 16px 17px, transparent 17px 21px);
-  }
-
-  /* ---------------- shredded strips ---------------- */
-
-  .strips {
-    position: absolute;
-    inset: 0;
-    z-index: 5;
-    overflow: hidden;
-    pointer-events: none;
-  }
-
-  .pile {
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    overflow: hidden;
-    pointer-events: none;
-  }
-
-  .strip {
-    position: absolute;
-    overflow: hidden;
-    will-change: transform, opacity;
-  }
-
-  .pile .strip {
-    box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
-  }
-
-  .note-clone { box-shadow: none !important; }
-  .note-clone .face { box-shadow: none !important; }
 
   .flash {
     position: absolute;
@@ -535,6 +472,212 @@
     opacity: 0;
     pointer-events: none;
   }
+
+  /* ---------------- schnitt ---------------- */
+
+  .fly {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .piece {
+    position: absolute;
+    overflow: hidden;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  .piece-sheet {
+    position: absolute;
+    left: 0;
+    container-type: inline-size;
+  }
+
+  .blade {
+    position: absolute;
+    top: 0;
+    height: 2px;
+    background: var(--accent);
+    will-change: transform;
+  }
+
+  /* ---------------- archiv ---------------- */
+
+  .gallery {
+    flex: 0 0 clamp(280px, 28vw, 380px);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border-left: 1px solid var(--line);
+  }
+
+  .g-head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 48px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .g-title {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .g-count {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .g-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  .g-section {
+    margin: 0 0 8px;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .g-loose {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 24px;
+  }
+
+  .g-strip {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 52px;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .g-strip.arriving { visibility: hidden; }
+
+  .band-box {
+    position: relative;
+    container-type: inline-size;
+    background: var(--paper);
+  }
+
+  .g-strip .band-box { box-shadow: inset 0 0 0 1px var(--line); }
+
+  .g-label,
+  .collage-labels span {
+    font-family: var(--mono);
+    font-size: 8px;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .g-collages {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .g-empty {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .collage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 52px;
+    column-gap: 8px;
+    row-gap: 6px;
+  }
+
+  .collage.glued { animation: glue .35s ease-out both; }
+
+  @keyframes glue {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .collage-head {
+    grid-column: 1 / -1;
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--muted);
+  }
+
+  .collage-card {
+    padding: 0 6px;
+    perspective: 1400px;
+    cursor: pointer;
+  }
+
+  .collage-back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg);
+  }
+
+  .collage-row::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 1px;
+    background: var(--line-strong);
+  }
+
+  .collage-row:first-child::after { display: none; }
+
+  .collage-back .collage-row::after { background: rgba(255, 255, 255, .6); }
+
+  .slice { height: 14.142cqw; }
+
+  .slice img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .collage-labels {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .collage-labels span {
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .g-strip.hl .band-box,
+  .collage-row.hl {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  .g-label.hl,
+  .collage-labels .hl { color: var(--accent); }
 
   /* ---------------- terminal ---------------- */
 
@@ -641,35 +784,31 @@
   /* ---------------- compact / mobile ---------------- */
 
   @media (max-height: 790px) {
+    :root { --sh-body: 78px; }
     .log { height: 98px; }
-    .sh-body { height: 78px; }
     .sh-vents { top: 12px; height: 20px; }
     .sh-slot { margin-bottom: 10px; }
-    .front { min-height: 340px; padding: 14px 16px 12px; }
-    .back { padding: 13px 14px 11px; }
-    .note-head { margin-bottom: 10px; }
-    .note-text { font-size: 13px; -webkit-line-clamp: 7; }
-    .protocol { margin-top: 12px; padding-top: 8px; font-size: 7px; }
-    .protocol-head { font-size: 7px; }
-    .note-foot { margin-top: 8px; font-size: 7px; }
-    .barcode { height: 14px; margin-top: 10px; }
-    .note-area { padding-bottom: 22px; }
-    .hint { padding: 18px 16px; }
   }
 
   @media (max-height: 720px) {
+    :root { --sh-body: 62px; }
     .log { height: 78px; }
-    .sh-body { height: 62px; }
     .sh-vents { display: none; }
     .sh-slot { margin-bottom: 8px; }
-    .front { min-height: 300px; padding: 12px 14px 10px; }
-    .back { padding: 11px 12px 9px; }
-    .note-text { -webkit-line-clamp: 5; }
-    .protocol { font-size: 6.6px; }
-    .protocol-head { font-size: 6.4px; }
-    .note-foot { font-size: 6.4px; }
-    .barcode { height: 12px; margin-top: 8px; }
-    .note-area { padding-bottom: 16px; }
+  }
+
+  @media (max-width: 760px) {
+    .workspace {
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .stage { flex: 0 0 100%; }
+    .gallery {
+      flex: 0 0 auto;
+      border-left: 0;
+      border-top: 1px solid var(--line);
+    }
+    .g-body { overflow: visible; }
   }
 
   @media (max-width: 520px) {
@@ -683,21 +822,16 @@
     .ps1 { font-size: 8.5px; }
     #input { font-size: 16px; }
     .term-hint { display: none; }
-    .note-text { font-size: 13.5px; }
-    .protocol { font-size: 7px; }
-    .protocol-head { font-size: 7px; }
   }
 
   @media (max-width: 400px) {
     .brand { font-size: 9px; }
     .chip { font-size: 8px; letter-spacing: .06em; }
-    .protocol-grid { grid-template-columns: 1fr 1fr; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .note.printing { animation-duration: .01ms; }
-    .note.feeding { transition-duration: .01ms; }
     .card { transition-duration: .01ms; }
+    .collage.glued { animation: none; }
   }
 </style>
 </head>
@@ -712,31 +846,46 @@
       <button class="chip" id="soundBtn" type="button">ton</button>
     </header>
 
-    <main class="stage" id="stage">
-      <div class="machine">
-        <div class="shredder" id="shredder">
-          <div class="sh-cap">
-            <span class="led" aria-hidden="true"></span>
-            <span class="sh-brand">shredder / typ 3000</span>
+    <div class="workspace" id="workspace">
+      <main class="stage" id="stage">
+        <div class="machine">
+          <div class="shredder" id="shredder">
+            <div class="sh-cap">
+              <span class="led" aria-hidden="true"></span>
+              <span class="sh-brand">shredder / typ 3000</span>
+            </div>
+            <div class="sh-body">
+              <div class="sh-vents" aria-hidden="true"></div>
+              <div class="sh-slot" aria-hidden="true"><span></span></div>
+            </div>
           </div>
-          <div class="sh-body">
-            <div class="sh-vents" aria-hidden="true"></div>
-            <div class="sh-slot" aria-hidden="true"><span></span></div>
+
+          <div class="note-area" id="noteArea">
+            <div class="hint" id="hint">
+              <b>noch keine notiz</b>
+              <span>tippe unten eine aussage —<br>sie wird gedruckt, gewendet, dann geschnitten.<br>die streifen gehen ins archiv.</span>
+            </div>
           </div>
         </div>
 
-        <div class="note-area" id="noteArea">
-          <div class="hint" id="hint">
-            <b>noch keine notiz</b>
-            <span>tippe unten eine aussage —<br>sie wird gedruckt, gewendet, dann geshreddert.</span>
-          </div>
-        </div>
-      </div>
+        <div class="flash" id="flash" aria-hidden="true"></div>
+      </main>
 
-      <div class="pile" id="pile" aria-hidden="true"></div>
-      <div class="strips" id="strips" aria-hidden="true"></div>
-      <div class="flash" id="flash" aria-hidden="true"></div>
-    </main>
+      <aside class="gallery" id="gallery" aria-label="archiv">
+        <div class="g-head">
+          <span class="g-title">archiv</span>
+          <span class="g-count" id="galleryCount"></span>
+          <span class="spacer"></span>
+          <button class="chip" id="resetBtn" type="button">archiv: leeren</button>
+        </div>
+        <div class="g-body" id="galleryBody">
+          <h2 class="g-section">lose streifen</h2>
+          <div class="g-loose" id="looseList"></div>
+          <h2 class="g-section">collagen</h2>
+          <div class="g-collages" id="collageList"></div>
+        </div>
+      </aside>
+    </div>
 
     <section class="terminal">
       <div class="term-bar">
@@ -753,6 +902,8 @@
 
   </div>
 
+  <div class="fly" id="flyLayer" aria-hidden="true"></div>
+
 <script>
 (() => {
   'use strict';
@@ -760,9 +911,9 @@
   const $ = (sel, root = document) => root.querySelector(sel);
 
   const stage = $('#stage');
+  const workspaceEl = $('#workspace');
   const noteArea = $('#noteArea');
-  const stripsLayer = $('#strips');
-  const pileLayer = $('#pile');
+  const flyLayer = $('#flyLayer');
   const shredder = $('#shredder');
   const hint = $('#hint');
   const logEl = $('#log');
@@ -773,27 +924,32 @@
   const camBtn = $('#camBtn');
   const soundBtn = $('#soundBtn');
   const flash = $('#flash');
+  const galleryEl = $('#gallery');
+  const galleryBodyEl = $('#galleryBody');
+  const galleryCountEl = $('#galleryCount');
+  const looseListEl = $('#looseList');
+  const collageListEl = $('#collageList');
+  const resetBtn = $('#resetBtn');
 
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const rand = (min, max) => min + Math.random() * (max - min);
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
   const p2 = (n) => String(n).padStart(2, '0');
   const dateStr = (d) => `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()}`;
   const timeStr = (d) => `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
 
-  const STRIP_COUNT = 16;
+  // Ein Blatt: A4 hoch, zehn gleich hohe Bänder, jedes Band eine Zeile.
+  const BAND_COUNT = 10;
+  const A4_RATIO = Math.SQRT2;
+  const NOTE_ID_DIGITS = 4;
   const FLIP_HOLD_FRONT = 7000;
   const FLIP_HOLD_BACK = 4500;
-  const PILE_STEP = 8;
-  const PILE_MAX = 80;
-  const PILE_MAX_VISIBLE = 130;
-  const PILE_MAX_STRIPS = 96;
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let noteCount = 0;
+  let collageCount = 0;
   let currentNote = null;
-  let currentText = '';
-  let pileLevel = 0;
   let busy = false;
 
   let cameraReady = false;
@@ -892,48 +1048,24 @@
     noiseBurst(ac, { dur: 0.055, freq: 3000, q: 1.6, vol: 0.045, type: 'highpass' });
   }
 
-  function sfxPrint() {
+  // Ein Tick pro Zeile, solange der Druckkopf läuft.
+  function sfxPrint(durationMs) {
     const ac = audio();
     if (!ac) return;
-    for (let i = 0; i < 5; i++) {
-      noiseBurst(ac, { dur: 0.045, freq: 2400, q: 2.5, vol: 0.03, when: i * 0.075 });
+    const seconds = durationMs / 1000;
+    for (let i = 0; i < BAND_COUNT; i++) {
+      noiseBurst(ac, { dur: 0.045, freq: 2400, q: 2.5, vol: 0.03, when: i * seconds / BAND_COUNT });
     }
-    noiseBurst(ac, { dur: 0.4, freq: 1500, q: 0.7, vol: 0.03 });
+    noiseBurst(ac, { dur: seconds, freq: 1500, q: 0.7, vol: 0.016 });
     blip(ac, { freq: 150, dur: 0.09, vol: 0.035, type: 'triangle', slideTo: 90 });
   }
 
-  function sfxShred() {
+  // Ein kurzer Klick pro Schnitt.
+  function sfxCut() {
     const ac = audio();
     if (!ac) return;
-    const t = ac.currentTime;
-
-    noiseBurst(ac, { dur: 1.05, freq: 900, q: 0.8, vol: 0.08 });
-    noiseBurst(ac, { dur: 0.5, freq: 3200, q: 0.6, vol: 0.03, type: 'highpass' });
-
-    const osc = ac.createOscillator();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(86, t);
-
-    const lfo = ac.createOscillator();
-    lfo.frequency.value = 17;
-    const lfoGain = ac.createGain();
-    lfoGain.gain.value = 15;
-    lfo.connect(lfoGain).connect(osc.frequency);
-
-    const filter = ac.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 420;
-
-    const gain = ac.createGain();
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.06, t + 0.05);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.05);
-
-    osc.connect(filter).connect(gain).connect(ac.destination);
-    osc.start(t);
-    lfo.start(t);
-    osc.stop(t + 1.1);
-    lfo.stop(t + 1.1);
+    noiseBurst(ac, { dur: 0.07, freq: 2600, q: 1.2, vol: 0.05, type: 'highpass' });
+    blip(ac, { freq: 180, dur: 0.06, vol: 0.03, type: 'triangle', slideTo: 110 });
   }
 
   function updateSoundBtn() {
@@ -1039,221 +1171,318 @@
   /* photo                                                               */
   /* ------------------------------------------------------------------ */
 
-  function drawPhantom(ctx, S) {
-    const bg = ctx.createLinearGradient(0, 0, S, S);
-    bg.addColorStop(0, '#5a4636');
-    bg.addColorStop(0.55, '#8a6647');
-    bg.addColorStop(1, '#2a211c');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, S, S);
+  // Porträt im A4-Hochformat, schwarz-weiß, kontrastreich (PROTOKOLL.md, Rückseite).
+  const PHOTO_W = 480;
+  const PHOTO_H = Math.round(PHOTO_W * A4_RATIO);
+  const PHOTO_CONTRAST = 1.35;
+  const PHOTO_GRAIN = 14;
 
-    const glow = ctx.createRadialGradient(S * 0.5, S * 0.3, S * 0.04, S * 0.5, S * 0.45, S * 0.72);
-    glow.addColorStop(0, 'rgba(255, 196, 120, .45)');
+  function drawPhantom(ctx, w, h) {
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#4a4a47');
+    bg.addColorStop(0.55, '#8c8c88');
+    bg.addColorStop(1, '#1e1e1d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const glow = ctx.createRadialGradient(w * 0.5, h * 0.3, w * 0.04, w * 0.5, h * 0.4, w * 0.8);
+    glow.addColorStop(0, 'rgba(255, 255, 255, .4)');
     glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, S, S);
+    ctx.fillRect(0, 0, w, h);
 
-    ctx.fillStyle = 'rgba(18, 14, 12, .86)';
+    ctx.fillStyle = 'rgba(14, 14, 13, .9)';
     ctx.beginPath();
-    ctx.arc(S * 0.5, S * 0.43, S * 0.175, 0, Math.PI * 2);
+    ctx.ellipse(w * 0.5, h * 0.38, w * 0.19, w * 0.24, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.beginPath();
-    ctx.ellipse(S * 0.5, S * 1.03, S * 0.40, S * 0.36, 0, Math.PI, Math.PI * 2);
+    ctx.ellipse(w * 0.5, h * 0.98, w * 0.46, h * 0.3, 0, Math.PI, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = 'rgba(0, 0, 0, .10)';
-    for (let y = 0; y < S; y += 4) ctx.fillRect(0, y, S, 1);
+    for (let y = 0; y < h; y += 4) ctx.fillRect(0, y, w, 1);
   }
 
-  function grade(ctx, S) {
+  function drawCameraFrame(ctx, w, h) {
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+    const targetRatio = w / h;
+    const cropW = Math.min(vw, vh * targetRatio);
+    const cropH = cropW / targetRatio;
+    const sx = (vw - cropW) / 2;
+    const sy = Math.max(0, (vh - cropH) * 0.35);
+
     ctx.save();
-    ctx.globalCompositeOperation = 'soft-light';
-    const tint = ctx.createLinearGradient(0, 0, 0, S);
-    tint.addColorStop(0, 'rgba(255, 200, 130, .32)');
-    tint.addColorStop(1, 'rgba(60, 80, 120, .32)');
-    ctx.fillStyle = tint;
-    ctx.fillRect(0, 0, S, S);
+    ctx.translate(w, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, sx, sy, cropW, cropH, 0, 0, w, h);
     ctx.restore();
+  }
 
-    const vignette = ctx.createRadialGradient(S / 2, S / 2, S * 0.25, S / 2, S / 2, S * 0.75);
-    vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    vignette.addColorStop(1, 'rgba(0, 0, 0, .45)');
-    ctx.fillStyle = vignette;
-    ctx.fillRect(0, 0, S, S);
-
-    ctx.save();
-    ctx.globalAlpha = 0.06;
-    for (let i = 0; i < 1500; i++) {
-      ctx.fillStyle = Math.random() > 0.5 ? '#ffffff' : '#000000';
-      ctx.fillRect(Math.random() * S, Math.random() * S, 1, 1);
+  function applyMonochrome(ctx, w, h) {
+    const image = ctx.getImageData(0, 0, w, h);
+    const px = image.data;
+    for (let i = 0; i < px.length; i += 4) {
+      const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+      const grain = (Math.random() - 0.5) * PHOTO_GRAIN;
+      const value = Math.max(0, Math.min(255, (lum - 128) * PHOTO_CONTRAST + 128 + grain));
+      px[i] = value;
+      px[i + 1] = value;
+      px[i + 2] = value;
     }
-    ctx.restore();
+    ctx.putImageData(image, 0, 0);
+  }
+
+  // Zehn waagerechte Scheiben: jeder Streifen trägt ein Zehntel des Gesichts.
+  function sliceIntoBands(canvas) {
+    const slices = [];
+    for (let i = 0; i < BAND_COUNT; i++) {
+      const y0 = Math.round(i * canvas.height / BAND_COUNT);
+      const y1 = Math.round((i + 1) * canvas.height / BAND_COUNT);
+      const part = document.createElement('canvas');
+      part.width = canvas.width;
+      part.height = y1 - y0;
+      part.getContext('2d').drawImage(canvas, 0, y0, canvas.width, y1 - y0, 0, 0, canvas.width, y1 - y0);
+      slices.push(part.toDataURL('image/jpeg', 0.8));
+    }
+    return slices;
   }
 
   function capturePhoto() {
-    const S = 480;
     const canvas = document.createElement('canvas');
-    canvas.width = S;
-    canvas.height = S;
+    canvas.width = PHOTO_W;
+    canvas.height = PHOTO_H;
     const ctx = canvas.getContext('2d');
 
     if (cameraReady && video.videoWidth) {
-      const vw = video.videoWidth;
-      const vh = video.videoHeight;
-      const side = Math.min(vw, vh);
-      const sx = (vw - side) / 2;
-      const sy = Math.max(0, (vh - side) * 0.35);
-
-      ctx.save();
-      ctx.translate(S, 0);
-      ctx.scale(-1, 1);
-      ctx.drawImage(video, sx, sy, side, side, 0, 0, S, S);
-      ctx.restore();
+      drawCameraFrame(ctx, PHOTO_W, PHOTO_H);
     } else {
-      drawPhantom(ctx, S);
+      drawPhantom(ctx, PHOTO_W, PHOTO_H);
     }
 
-    grade(ctx, S);
-    return canvas.toDataURL('image/jpeg', 0.86);
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* notes                                                               */
-  /* ------------------------------------------------------------------ */
-
-  function clamp01(value) {
-    return Math.max(0.02, Math.min(0.98, value));
-  }
-
-  function scoreText(text, previousText) {
-    const words = text.toLowerCase().match(/[a-zäöüß]+/g) || [];
-    const unique = new Set(words).size;
-    const length = text.trim().length;
-
-    const relevanz = clamp01(0.34 + Math.min(length, 180) / 320 + unique / 90);
-
-    const previousWords = new Set((previousText || '').toLowerCase().match(/[a-zäöüß]+/g) || []);
-    let overlap = 0;
-    if (previousWords.size && unique) {
-      const currentWords = new Set(words);
-      for (const word of currentWords) {
-        if (previousWords.has(word)) overlap += 1;
-      }
-      overlap /= currentWords.size;
-    }
-    const konsistenz = clamp01(0.18 + overlap * 0.8);
-
-    const connectives = (text.match(/\b(weil|denn|damit|deshalb|daher|aber|doch|obwohl|wenn|dass|dennoch|trotzdem)\b/gi) || []).length;
-    const begruendung = clamp01(0.24 + connectives * 0.13 + Math.min(words.length, 42) / 95);
-
-    const letters = (text.match(/[a-zäöüß]/gi) || []).length || 1;
-    const upper = (text.match(/[A-ZÄÖÜ]/g) || []).length;
-    const marks = (text.match(/[!?]/g) || []).length;
-    const provokation = clamp01(0.02 + (upper / letters) * 0.6 + marks * 0.08);
-
+    applyMonochrome(ctx, PHOTO_W, PHOTO_H);
     return {
-      relevanz: relevanz.toFixed(2),
-      konsistenz: konsistenz.toFixed(2),
-      begruendung: begruendung.toFixed(2),
-      provokation: provokation.toFixed(2)
+      full: canvas.toDataURL('image/jpeg', 0.86),
+      slices: sliceIntoBands(canvas)
     };
   }
 
-  function reasonFor(scores) {
-    const konsistenz = Number(scores.konsistenz);
-    const provokation = Number(scores.provokation);
-    const begruendung = Number(scores.begruendung);
+  /* ------------------------------------------------------------------ */
+  /* zeilen                                                              */
+  /* ------------------------------------------------------------------ */
 
-    if (konsistenz < 0.32) return 'produktiver widerspruch bei geringerem provokationsanteil';
-    if (provokation > 0.32) return 'höhere anschlussfähigkeit bei kontrollierter provokation';
-    if (begruendung > 0.62) return 'höhere begründungstiefe bei vergleichbarer relevanz';
-    return 'höhere anschlussfähigkeit bei geringerem provokationsanteil';
+  // Gemessen wird bei 1000 px Blattbreite: Schrift 3,8cqw, Textbreite 84cqw.
+  const LINE_FONT = '38px "Helvetica Neue", Helvetica, Arial, sans-serif';
+  const LINE_MEASURE_WIDTH = 830;
+  const REPEAT_SEPARATOR = '·';
+
+  let measureCtx = null;
+
+  function measureLine(str) {
+    if (!measureCtx) {
+      measureCtx = document.createElement('canvas').getContext('2d');
+      measureCtx.font = LINE_FONT;
+    }
+    return measureCtx.measureText(str).width;
   }
 
-  function buildProtocol({ id, stamp, text, previousId, scores }) {
-    const first = !previousId;
-    const title = first ? 'erstbesetzung' : 'annahme';
-    const reason = first ? 'keine vorherige meinung' : reasonFor(scores);
-    const replacement = first ? '—' : `#${previousId}`;
-    const cut = first ? 'nicht ausgelöst' : 'ausgelöst';
+  function splitToWidth(str) {
+    let lo = 1;
+    let hi = str.length;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (measureLine(str.slice(0, mid)) <= LINE_MEASURE_WIDTH) lo = mid;
+      else hi = mid - 1;
+    }
+    return [str.slice(0, lo), str.slice(lo)];
+  }
 
-    const scoreCells = first ? '' : `
-        <span>relevanz <b>${scores.relevanz}</b></span>
-        <span>konsistenz <b>${scores.konsistenz}</b></span>
-        <span>begründung <b>${scores.begruendung}</b></span>
-        <span>provokation <b>${scores.provokation}</b></span>
-    `;
+  // Die Aussage läuft mit „ · “ wiederholt über alle zehn Zeilen.
+  // Umbruch an Wortgrenzen; die letzte Zeile endet hart, auch mitten im Wort.
+  function layoutLines(text) {
+    const tokens = [...text.split(/\s+/).filter(Boolean), REPEAT_SEPARATOR];
+    let index = 0;
+    let pending = null;
+
+    const nextToken = () => {
+      if (pending !== null) {
+        const token = pending;
+        pending = null;
+        return token;
+      }
+      const token = tokens[index % tokens.length];
+      index += 1;
+      return token;
+    };
+
+    const lines = [];
+    for (let row = 0; row < BAND_COUNT; row++) {
+      const lastRow = row === BAND_COUNT - 1;
+      let line = '';
+
+      for (;;) {
+        const token = nextToken();
+        const candidate = line ? `${line} ${token}` : token;
+        if (measureLine(candidate) <= LINE_MEASURE_WIDTH) {
+          line = candidate;
+          continue;
+        }
+        if (lastRow) {
+          line = splitToWidth(candidate)[0];
+          break;
+        }
+        if (!line) {
+          const [head, rest] = splitToWidth(token);
+          line = head;
+          pending = rest;
+          break;
+        }
+        pending = token;
+        break;
+      }
+
+      lines.push(line);
+    }
+    return lines;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* blatt                                                               */
+  /* ------------------------------------------------------------------ */
+
+  // Der Prototyp hat kein Gate: Kriterien ja, Zahlen nein (PROTOKOLL.md, Felder).
+  const GATE_CRITERIA = ['relevanz', 'konsistenz', 'begründung', 'provokation'];
+  const GATE_NO_VALUE = '—';
+  const ANNAHME_REASON = 'höhere anschlussfähigkeit bei geringerem provokationsanteil';
+
+  // Felder in der Reihenfolge der Textbausteine A und B.
+  function buildProtocol({ noteId, stamp, textLength, previousId }) {
+    const first = !previousId;
+    const fields = [
+      ['zeit', `${dateStr(stamp)} ${timeStr(stamp)}`],
+      ['eingang', `tastatur, ${textLength} z.`],
+      ['prüfmaßstab', 'intern (v4.2)'],
+      ['einsicht', 'teilweise'],
+      ['prüfung', 'bestanden'],
+      ...(first ? [] : GATE_CRITERIA.map((name) => [name, GATE_NO_VALUE])),
+      ['entscheidung', 'annahme'],
+      ...(first ? [] : [['ablösung', `#${previousId}`]]),
+      ['grund', first ? 'keine vorherige meinung' : ANNAHME_REASON],
+      ['schnitt', first ? 'nicht ausgelöst' : 'durch besucher*in ausgelöst']
+    ];
+
+    const run = fields.map(([key, value]) => `<span>${key} <b>${value}</b></span>`).join(' · ');
 
     return `
       <div class="protocol">
         <div class="protocol-head">
-          <span>system-protokoll / ${title}</span>
-          <span>#${id}</span>
+          <span>system-protokoll / ${first ? 'erstbesetzung' : 'annahme'}</span>
+          <span>#${noteId}</span>
         </div>
-        <div class="protocol-grid">
-          <span>zeit <b>${dateStr(stamp)} ${timeStr(stamp)}</b></span>
-          <span>eingang <b>tastatur, ${text.length} z.</b></span>
-          <span>maßstab <b>intern (v4.2)</b></span>
-          <span>einsicht <b>teilweise</b></span>
-          <span>prüfung <b>bestanden</b></span>
-          <span>entscheidung <b>annahme</b></span>
-          ${scoreCells}
-          <span>ablösung <b>${replacement}</b></span>
-          <span>schnitt <b>${cut}</b></span>
-        </div>
-        <div class="protocol-reason">grund: ${reason}</div>
+        <div class="protocol-run">${run}</div>
       </div>
     `;
   }
 
-  function createNote(text, photo, stamp, context = {}) {
-    noteCount += 1;
+  function stripsFromNote(data) {
+    return data.lines.map((line, pos) => ({
+      id: `${data.id}-${pos}`,
+      noteId: data.id,
+      stamp: data.stamp,
+      textLength: data.textLength,
+      previousId: data.previousId,
+      pos,
+      line,
+      slice: data.slices[pos]
+    }));
+  }
 
+  // Ein Band ist die Einheit für Blatt, Streifen und Collage.
+  function renderBand(strip) {
+    const band = document.createElement('div');
+    band.className = 'band';
+    const stamp = new Date(strip.stamp);
+
+    if (strip.pos === 0) {
+      band.classList.add('band-first');
+      const head = document.createElement('div');
+      head.className = 'band-head';
+      head.innerHTML = `<span>notiz #${strip.noteId} · geltende meinung</span><span>${dateStr(stamp)} ${timeStr(stamp)}</span>`;
+      band.appendChild(head);
+    }
+
+    const lineEl = document.createElement('div');
+    lineEl.className = 'band-line';
+    const noEl = document.createElement('span');
+    noEl.className = 'band-no';
+    noEl.textContent = String(strip.pos + 1);
+    const textEl = document.createElement('span');
+    textEl.className = 'band-text';
+    textEl.textContent = strip.line;
+    lineEl.append(noEl, textEl);
+    band.appendChild(lineEl);
+
+    if (strip.pos === BAND_COUNT - 1) {
+      band.classList.add('band-last');
+      band.insertAdjacentHTML('beforeend', buildProtocol({
+        noteId: strip.noteId,
+        stamp,
+        textLength: strip.textLength,
+        previousId: strip.previousId
+      }));
+    }
+
+    return band;
+  }
+
+  function renderMarks() {
+    const marks = document.createElement('div');
+    marks.className = 'marks';
+    marks.setAttribute('aria-hidden', 'true');
+    for (let k = 1; k < BAND_COUNT; k++) {
+      const mark = document.createElement('span');
+      mark.style.top = `${k * 100 / BAND_COUNT}%`;
+      marks.appendChild(mark);
+    }
+    return marks;
+  }
+
+  function createNote(data) {
     if (hint && hint.parentNode) hint.remove();
 
-    const id = String(noteCount).padStart(3, '0');
-    const scores = scoreText(text, context.previousText || '');
-    const protocol = buildProtocol({
-      id,
-      stamp,
-      text,
-      previousId: context.previousId || null,
-      scores
-    });
-
     const el = document.createElement('article');
-    el.className = 'note printing';
-    el.dataset.no = id;
+    el.className = 'note';
+    el.dataset.no = data.id;
+    el.noteData = data;
 
-    el.innerHTML = `
-      <div class="card">
-        <div class="face front">
-          <div class="note-head">
-            <span class="note-id">notiz #${id}</span>
-            <span class="note-meta"><b>${dateStr(stamp)}</b><i>${timeStr(stamp)}</i></span>
-          </div>
-          <p class="note-text"></p>
-          ${protocol}
-          <div class="barcode" aria-hidden="true"></div>
-          <div class="note-foot">— ende der aussage —</div>
-        </div>
-        <div class="face back">
-          <div class="back-head"><span>notiz #${id}</span><span>${dateStr(stamp)}</span></div>
-          <figure class="photo"><img alt="foto von dir" src="${photo}"></figure>
-          <div class="back-foot"><span>du</span><span>rückseite</span></div>
-        </div>
-      </div>
-    `;
+    const card = document.createElement('div');
+    card.className = 'card';
 
-    el.querySelector('.note-text').textContent = text;
-    el.addEventListener('animationend', () => el.classList.remove('printing'), { once: true });
+    const front = document.createElement('div');
+    front.className = 'face front';
+    stripsFromNote(data).forEach((strip) => front.appendChild(renderBand(strip)));
+    front.appendChild(renderMarks());
+
+    const back = document.createElement('div');
+    back.className = 'face back';
+    const portrait = document.createElement('img');
+    portrait.className = 'portrait';
+    portrait.alt = 'porträt';
+    portrait.src = data.photo;
+    back.append(portrait, renderMarks());
+
+    card.append(front, back);
+    el.appendChild(card);
     el.addEventListener('click', () => flipManually(el));
 
     noteArea.appendChild(el);
-    startFlip(el);
     return el;
   }
+
+  /* ------------------------------------------------------------------ */
+  /* wenden                                                              */
+  /* ------------------------------------------------------------------ */
 
   function startFlip(noteEl) {
     if (reducedMotion.matches) return;
@@ -1280,128 +1509,505 @@
     startFlip(noteEl);
   }
 
-  function spawnStrips(noteEl, rel) {
-    const stripW = rel.w / STRIP_COUNT;
-    const stageRect = stage.getBoundingClientRect();
-    const stageH = stageRect.height;
-    const startY = shredder.getBoundingClientRect().bottom - stageRect.top - 8;
-    const visibleBase = 46 + pileLevel;
-
-    const nodes = [];
-    const frag = document.createDocumentFragment();
-
-    for (let i = 0; i < STRIP_COUNT; i++) {
-      const wrap = document.createElement('div');
-      wrap.className = 'strip';
-      wrap.style.left = (rel.left + i * stripW) + 'px';
-      wrap.style.top = startY + 'px';
-      wrap.style.width = (stripW + 0.6) + 'px';
-      wrap.style.height = rel.h + 'px';
-
-      const copy = noteEl.cloneNode(true);
-      copy.className = 'note note-clone';
-      copy.style.position = 'absolute';
-      copy.style.left = (-i * stripW) + 'px';
-      copy.style.top = (-rand(0, 90)) + 'px';
-      copy.style.width = rel.w + 'px';
-      copy.style.height = rel.h + 'px';
-      copy.style.margin = '0';
-      copy.style.transform = 'none';
-      copy.style.animation = 'none';
-
-      const back = copy.querySelector('.back');
-      if (back) back.remove();
-
-      wrap.appendChild(copy);
-      frag.appendChild(wrap);
-      nodes.push(wrap);
-    }
-
-    stripsLayer.appendChild(frag);
-
-    nodes.forEach((node, i) => {
-      const drift = rand(-68, 68);
-      const rotate = rand(-26, 26);
-      const duration = rand(900, 1250);
-      const visible = Math.min(visibleBase + rand(0, 46), PILE_MAX_VISIBLE, rel.h - 40);
-      const fall = stageH - startY - visible;
-
-      const anim = node.animate([
-        { transform: 'translate3d(0, 0, 0) rotate(0deg)' },
-        { transform: `translate3d(${drift * 0.4}px, ${fall * 0.55}px, 0) rotate(${rotate * 0.35}deg)`, offset: 0.55 },
-        { transform: `translate3d(${drift}px, ${fall}px, 0) rotate(${rotate}deg)` }
-      ], {
-        duration,
-        delay: i * 12,
-        easing: 'cubic-bezier(.4, 0, .9, 1)',
-        fill: 'both'
-      });
-
-      anim.onfinish = () => settle();
-      setTimeout(settle, duration + i * 12 + 500);
-
-      function settle() {
-        if (node.dataset.settled) return;
-        node.dataset.settled = '1';
-        settleStrip(node, rel, drift, rotate, visible);
-      }
-    });
-
-    pileLevel = Math.min(pileLevel + PILE_STEP, PILE_MAX);
+  function showFront(noteEl) {
+    const card = noteEl.querySelector('.card');
+    if (card) card.style.transition = 'none';
+    noteEl.classList.remove('flipped');
+    void noteEl.offsetWidth;
   }
 
-  function settleStrip(node, rel, drift, rotate, visible) {
-    node.getAnimations().forEach((anim) => anim.cancel());
-    node.style.left = (parseFloat(node.style.left) + drift) + 'px';
-    node.style.top = 'auto';
-    node.style.bottom = -(rel.h - visible) + 'px';
-    node.style.transform = `rotate(${rotate}deg)`;
-    pileLayer.appendChild(node);
+  /* ------------------------------------------------------------------ */
+  /* drucken                                                             */
+  /* ------------------------------------------------------------------ */
 
-    while (pileLayer.childElementCount > PILE_MAX_STRIPS) {
-      pileLayer.firstElementChild.remove();
-    }
+  // Das Blatt hängt am Schlitz und wächst nach unten; der Druckkopf läuft mit.
+  const PRINT_MS = 1400;
+
+  function settle(animation) {
+    return animation.finished.catch(() => {});
   }
 
+  async function printNote(noteEl) {
+    shredder.classList.add('printing');
+    sfxPrint(PRINT_MS);
+
+    if (!reducedMotion.matches) {
+      const head = document.createElement('div');
+      head.className = 'print-head';
+      noteArea.appendChild(head);
+
+      const timing = { duration: PRINT_MS, easing: 'linear' };
+      const reveal = noteEl.animate([
+        { clipPath: 'inset(0 -40px 100% -40px)' },
+        { clipPath: 'inset(0 -40px -40px -40px)' }
+      ], timing);
+      head.animate([
+        { transform: 'translateY(0)' },
+        { transform: `translateY(${noteEl.offsetHeight}px)` }
+      ], timing);
+
+      await settle(reveal);
+      head.remove();
+    }
+
+    shredder.classList.remove('printing');
+    startFlip(noteEl);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* schneiden                                                           */
+  /* ------------------------------------------------------------------ */
+
+  // Das Blatt bleibt stehen; die Klinge fährt von unten nach oben,
+  // hält an jeder Fuge und lässt das Band darunter fallen.
+  const BLADE_STEP_MS = 180;
+  const BLADE_PAUSE_MS = 110;
+  const BLADE_OVERHANG = 10;
+  const FALL_MS = 520;
+  const GLIDE_MS = 700;
+  const FADE_MS = 260;
+
+  function createPiece(noteEl, rect, pos, bandH) {
+    const piece = document.createElement('div');
+    piece.className = 'piece';
+    piece.style.left = rect.left + 'px';
+    piece.style.top = (rect.top + pos * bandH) + 'px';
+    piece.style.width = rect.width + 'px';
+    piece.style.height = bandH + 'px';
+
+    const sheet = document.createElement('div');
+    sheet.className = 'piece-sheet';
+    sheet.style.width = rect.width + 'px';
+    sheet.style.top = (-pos * bandH) + 'px';
+    sheet.appendChild(noteEl.querySelector('.front').cloneNode(true));
+
+    piece.appendChild(sheet);
+    flyLayer.appendChild(piece);
+    return piece;
+  }
+
+  function createBlade(rect) {
+    const el = document.createElement('div');
+    el.className = 'blade';
+    el.style.left = (rect.left - BLADE_OVERHANG) + 'px';
+    el.style.width = (rect.width + BLADE_OVERHANG * 2) + 'px';
+    el.style.transform = `translateY(${rect.bottom}px)`;
+    flyLayer.appendChild(el);
+    return { el, y: rect.bottom };
+  }
+
+  async function moveBlade(blade, y) {
+    const move = blade.el.animate([
+      { transform: `translateY(${blade.y}px)` },
+      { transform: `translateY(${y}px)` }
+    ], { duration: BLADE_STEP_MS, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' });
+    blade.y = y;
+    await settle(move);
+  }
+
+  function isVisibleInGallery(el) {
+    const r = el.getBoundingClientRect();
+    const body = galleryBodyEl.getBoundingClientRect();
+    const area = workspaceEl.getBoundingClientRect();
+    const top = Math.max(body.top, area.top);
+    const bottom = Math.min(body.bottom, area.bottom);
+    return r.width > 0 && r.bottom > top && r.top < bottom;
+  }
+
+  async function glidePiece(piece, strip, start, from) {
+    const target = looseListEl.querySelector(`[data-strip="${strip.id}"] .band-box`);
+
+    if (target && isVisibleInGallery(target)) {
+      const to = target.getBoundingClientRect();
+      const scale = to.width / start.width;
+      await settle(piece.animate([
+        { transform: from.transform },
+        { transform: `translate(${to.left - start.left}px, ${to.top - start.top}px) scale(${scale})` }
+      ], { duration: GLIDE_MS, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'forwards' }));
+    } else {
+      await settle(piece.animate([
+        { transform: from.transform, opacity: 1 },
+        { transform: `translate(${from.x}px, ${from.y + 12}px)`, opacity: 0 }
+      ], { duration: FADE_MS, fill: 'forwards' }));
+    }
+
+    revealArrived(strip.id);
+  }
+
+  async function dropPiece(piece, strip) {
+    const start = piece.getBoundingClientRect();
+    const floor = stage.getBoundingClientRect().bottom - start.height - rand(2, 10);
+    const x = rand(-14, 14);
+    const y = Math.max(0, floor - start.top);
+    const tilt = rand(-3, 3);
+    const transform = `translate(${x}px, ${y}px) rotate(${tilt}deg)`;
+
+    await settle(piece.animate([
+      { transform: 'translate(0px, 0px) rotate(0deg)' },
+      { transform }
+    ], { duration: FALL_MS, easing: 'cubic-bezier(.55, 0, 1, .45)', fill: 'forwards' }));
+
+    await glidePiece(piece, strip, start, { transform, x, y });
+    piece.remove();
+  }
+
+  // Gibt zurück, sobald die Klinge fertig ist; `landed` erfüllt sich,
+  // wenn alle zehn Streifen im Archiv liegen.
   async function shred(noteEl) {
     stopFlip(noteEl);
+    showFront(noteEl);
 
-    const card = noteEl.querySelector('.card');
-    if (card) {
-      card.style.transition = 'none';
-      card.style.transform = 'rotateY(0deg)';
+    const strips = stripsFromNote(noteEl.noteData);
+    galleryBodyEl.scrollTop = 0;
+    addLoose(strips, !reducedMotion.matches);
+
+    if (reducedMotion.matches) {
+      noteEl.remove();
+      return { landed: Promise.resolve() };
     }
-    noteEl.classList.remove('flipped');
 
-    const stageRect = stage.getBoundingClientRect();
     const rect = noteEl.getBoundingClientRect();
-    const rel = {
-      left: rect.left - stageRect.left + (rect.width - noteEl.offsetWidth) / 2,
-      top: rect.top - stageRect.top + (rect.height - noteEl.offsetHeight) / 2,
-      w: noteEl.offsetWidth,
-      h: noteEl.offsetHeight
-    };
-
-    noteEl.style.setProperty('--feed', `-${rel.h + 30}px`);
-    void noteEl.offsetWidth;
-    noteEl.classList.add('feeding');
+    const bandH = rect.height / BAND_COUNT;
+    const pieces = strips.map((strip, pos) => createPiece(noteEl, rect, pos, bandH));
+    noteEl.style.visibility = 'hidden';
 
     shredder.classList.add('active');
-    sfxShred();
+    const blade = createBlade(rect);
+    const landings = [];
 
-    await wait(560);
-    spawnStrips(noteEl, rel);
+    for (let pos = BAND_COUNT - 1; pos >= 0; pos--) {
+      await moveBlade(blade, rect.top + pos * bandH);
+      sfxCut();
+      landings.push(dropPiece(pieces[pos], strips[pos]));
+      await wait(BLADE_PAUSE_MS);
+    }
+
+    settle(blade.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }))
+      .then(() => blade.el.remove());
     noteEl.remove();
-
-    await wait(340);
     shredder.classList.remove('active');
 
-    await wait(430);
+    return { landed: Promise.all(landings) };
   }
+
+  /* ------------------------------------------------------------------ */
+  /* archiv: speicher                                                    */
+  /* ------------------------------------------------------------------ */
+
+  // IndexedDB, weil zehn Fotostreifen pro Blatt localStorage sprengen.
+  const DB_NAME = 'notiz-terminal';
+  const DB_STORE = 'archiv';
+  const DB_KEY = 'zustand';
+
+  const archive = { loose: [], collages: [] };
+  let db = null;
+
+  function openArchiveDb() {
+    return new Promise((resolve) => {
+      try {
+        const request = indexedDB.open(DB_NAME, 1);
+        request.onupgradeneeded = () => request.result.createObjectStore(DB_STORE);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => resolve(null);
+        request.onblocked = () => resolve(null);
+      } catch (err) {
+        resolve(null);
+      }
+    });
+  }
+
+  function readArchiveState(database) {
+    return new Promise((resolve) => {
+      try {
+        const request = database.transaction(DB_STORE, 'readonly').objectStore(DB_STORE).get(DB_KEY);
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => resolve(null);
+      } catch (err) {
+        resolve(null);
+      }
+    });
+  }
+
+  function saveArchive() {
+    if (!db) return;
+    try {
+      const tx = db.transaction(DB_STORE, 'readwrite');
+      tx.objectStore(DB_STORE).put({
+        noteCount,
+        collageCount,
+        loose: archive.loose,
+        collages: archive.collages
+      }, DB_KEY);
+      tx.onerror = () => logLine('archiv: speichern fehlgeschlagen', 'warn');
+    } catch (err) {
+      logLine('archiv: speichern fehlgeschlagen', 'warn');
+    }
+  }
+
+  async function loadArchive() {
+    db = await openArchiveDb();
+    if (!db) {
+      renderGallery();
+      logLine('archiv: kein speicher — gilt nur für diese sitzung', 'warn');
+      return;
+    }
+
+    const state = await readArchiveState(db);
+    if (state) {
+      noteCount = Number(state.noteCount) || 0;
+      collageCount = Number(state.collageCount) || 0;
+      archive.loose = Array.isArray(state.loose) ? state.loose : [];
+      archive.collages = Array.isArray(state.collages) ? state.collages : [];
+    }
+
+    renderGallery();
+    logLine(`archiv geladen — ${archive.loose.length} lose streifen, ${archive.collages.length} collagen`, 'dim');
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* archiv: galerie                                                     */
+  /* ------------------------------------------------------------------ */
+
+  const RESET_CONFIRM_MS = 3000;
+
+  let hoverNote = null;
+  let stickyNote = null;
+  let resetArmed = false;
+  let resetTimer = null;
+
+  const stripLabel = (strip) => `#${strip.noteId}/${strip.pos + 1}`;
+
+  function emptyLine(text) {
+    const el = document.createElement('div');
+    el.className = 'g-empty';
+    el.textContent = text;
+    return el;
+  }
+
+  function updateGalleryCount() {
+    galleryCountEl.textContent = `${archive.loose.length} lose · ${archive.collages.length} collagen`;
+  }
+
+  function renderLooseStrip(strip, arriving) {
+    const row = document.createElement('div');
+    row.className = 'g-strip';
+    if (arriving) row.classList.add('arriving');
+    row.dataset.strip = strip.id;
+    row.dataset.note = strip.noteId;
+
+    const box = document.createElement('div');
+    box.className = 'band-box';
+    box.appendChild(renderBand(strip));
+
+    const label = document.createElement('span');
+    label.className = 'g-label';
+    label.dataset.note = strip.noteId;
+    label.textContent = stripLabel(strip);
+
+    row.append(box, label);
+    return row;
+  }
+
+  function renderLoose(arrivingIds = new Set()) {
+    const sorted = [...archive.loose].sort((a, b) => b.noteId.localeCompare(a.noteId) || a.pos - b.pos);
+    const items = sorted.map((strip) => renderLooseStrip(strip, arrivingIds.has(strip.id)));
+    if (!items.length) items.push(emptyLine('keine losen streifen'));
+    looseListEl.replaceChildren(...items);
+    updateGalleryCount();
+    applyHighlight();
+  }
+
+  function renderCollageRow(row, side) {
+    const box = document.createElement('div');
+    box.className = 'band-box collage-row';
+    box.dataset.note = row.noteId;
+
+    if (side === 'front') {
+      box.style.transform = `translateX(${row.offset}px)`;
+      box.appendChild(renderBand(row));
+      return box;
+    }
+
+    // Rückseite: gespiegelt, also auch der Versatz.
+    box.style.transform = `translateX(${-row.offset}px)`;
+    const slice = document.createElement('div');
+    slice.className = 'slice';
+    const img = document.createElement('img');
+    img.alt = '';
+    img.src = row.slice;
+    slice.appendChild(img);
+    box.appendChild(slice);
+    return box;
+  }
+
+  function renderCollage(collage, glued) {
+    const wrap = document.createElement('div');
+    wrap.className = 'collage';
+    if (glued) wrap.classList.add('glued');
+
+    const head = document.createElement('div');
+    head.className = 'collage-head';
+    head.textContent = `collage #${collage.id} · ${dateStr(new Date(collage.created))}`;
+
+    const cardWrap = document.createElement('div');
+    cardWrap.className = 'collage-card';
+    cardWrap.title = 'klicken zum wenden';
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    const front = document.createElement('div');
+    front.className = 'face collage-front';
+    const back = document.createElement('div');
+    back.className = 'face collage-back';
+
+    const labels = document.createElement('div');
+    labels.className = 'collage-labels';
+
+    collage.rows.forEach((row) => {
+      front.appendChild(renderCollageRow(row, 'front'));
+      back.appendChild(renderCollageRow(row, 'back'));
+      const label = document.createElement('span');
+      label.dataset.note = row.noteId;
+      label.textContent = stripLabel(row);
+      labels.appendChild(label);
+    });
+
+    card.append(front, back);
+    cardWrap.appendChild(card);
+    wrap.append(head, cardWrap, labels);
+    return wrap;
+  }
+
+  function renderCollages() {
+    const items = archive.collages.map((collage) => renderCollage(collage, false));
+    if (!items.length) items.push(emptyLine('noch keine collagen'));
+    collageListEl.replaceChildren(...items);
+    updateGalleryCount();
+    applyHighlight();
+  }
+
+  function renderGallery() {
+    renderLoose();
+    renderCollages();
+  }
+
+  function addLoose(strips, arriving) {
+    archive.loose.push(...strips);
+    saveArchive();
+    renderLoose(arriving ? new Set(strips.map((strip) => strip.id)) : new Set());
+  }
+
+  function revealArrived(stripId) {
+    const el = looseListEl.querySelector(`[data-strip="${stripId}"]`);
+    if (el) el.classList.remove('arriving');
+  }
+
+  function applyHighlight() {
+    const id = hoverNote || stickyNote;
+    galleryEl.querySelectorAll('.hl').forEach((el) => el.classList.remove('hl'));
+    if (!id) return;
+    galleryEl.querySelectorAll(`[data-note="${id}"]`).forEach((el) => el.classList.add('hl'));
+  }
+
+  galleryEl.addEventListener('pointerover', (event) => {
+    const el = event.target.closest('[data-note]');
+    const id = el ? el.dataset.note : null;
+    if (id === hoverNote) return;
+    hoverNote = id;
+    applyHighlight();
+  });
+
+  galleryEl.addEventListener('pointerleave', () => {
+    hoverNote = null;
+    applyHighlight();
+  });
+
+  galleryEl.addEventListener('click', (event) => {
+    const label = event.target.closest('.g-label, .collage-labels span');
+    if (label) {
+      stickyNote = stickyNote === label.dataset.note ? null : label.dataset.note;
+      applyHighlight();
+      return;
+    }
+    const card = event.target.closest('.collage-card');
+    if (card) card.classList.toggle('flipped');
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* archiv: collagen                                                    */
+  /* ------------------------------------------------------------------ */
+
+  // Jeder Streifen behält seine Position; Nachbarn stammen nie vom selben Blatt.
+  const COLLAGE_OFFSET_MAX = 6;
+  const COLLAGE_MIN_PER_POS = 2;
+
+  function glueCollage() {
+    const byPos = Array.from({ length: BAND_COUNT }, (_, pos) => archive.loose.filter((s) => s.pos === pos));
+    if (byPos.some((list) => list.length < COLLAGE_MIN_PER_POS)) return null;
+
+    const rows = [];
+    for (let pos = 0; pos < BAND_COUNT; pos++) {
+      const previousNote = pos ? rows[pos - 1].noteId : null;
+      const options = byPos[pos].filter((strip) => strip.noteId !== previousNote);
+      const offset = Math.round(rand(-COLLAGE_OFFSET_MAX, COLLAGE_OFFSET_MAX));
+      rows.push({ ...pick(options), offset });
+    }
+
+    const used = new Set(rows.map((row) => row.id));
+    archive.loose = archive.loose.filter((strip) => !used.has(strip.id));
+
+    collageCount += 1;
+    const collage = {
+      id: String(collageCount).padStart(NOTE_ID_DIGITS, '0'),
+      created: new Date().toISOString(),
+      rows
+    };
+    archive.collages.unshift(collage);
+    saveArchive();
+
+    renderLoose();
+    const empty = collageListEl.querySelector('.g-empty');
+    if (empty) empty.remove();
+    collageListEl.prepend(renderCollage(collage, !reducedMotion.matches));
+    updateGalleryCount();
+    applyHighlight();
+    return collage;
+  }
+
+  function disarmReset() {
+    clearTimeout(resetTimer);
+    resetArmed = false;
+    resetBtn.textContent = 'archiv: leeren';
+    resetBtn.classList.remove('warn');
+  }
+
+  function clearArchive() {
+    archive.loose = [];
+    archive.collages = [];
+    stickyNote = null;
+    saveArchive();
+    renderGallery();
+    logLine('archiv geleert', 'warn');
+  }
+
+  resetBtn.addEventListener('click', () => {
+    if (busy) return;
+    if (!resetArmed) {
+      resetArmed = true;
+      resetBtn.textContent = 'wirklich leeren?';
+      resetBtn.classList.add('warn');
+      resetTimer = setTimeout(disarmReset, RESET_CONFIRM_MS);
+      return;
+    }
+    disarmReset();
+    clearArchive();
+  });
 
   /* ------------------------------------------------------------------ */
   /* submit                                                              */
   /* ------------------------------------------------------------------ */
+
+  const archiveReady = loadArchive();
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -1418,6 +2024,7 @@
     input.disabled = true;
     logLine(text, 'cmd');
 
+    await archiveReady;
     const stamp = new Date();
 
     flash.animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 280, easing: 'ease-out' });
@@ -1429,26 +2036,40 @@
     }
 
     const photo = capturePhoto();
+    const previous = currentNote;
+    let landed = Promise.resolve();
 
-    const previousId = currentNote ? currentNote.dataset.no : null;
-    const previousText = currentText;
-
-    if (currentNote) {
-      const old = currentNote;
+    if (previous) {
       currentNote = null;
-      logLine(`notiz #${old.dataset.no} wandert in den shredder`, 'warn');
-      await shred(old);
+      logLine(`notiz #${previous.dataset.no} wird geschnitten — klinge von unten nach oben`, 'warn');
+      ({ landed } = await shred(previous));
     }
 
-    const note = createNote(text, photo, stamp, { previousId, previousText });
-    currentText = text;
+    noteCount += 1;
+    const note = createNote({
+      id: String(noteCount).padStart(NOTE_ID_DIGITS, '0'),
+      stamp: stamp.toISOString(),
+      textLength: text.length,
+      previousId: previous ? previous.dataset.no : null,
+      lines: layoutLines(text),
+      photo: photo.full,
+      slices: photo.slices
+    });
     currentNote = note;
+    saveArchive();
 
-    shredder.classList.add('printing');
-    setTimeout(() => shredder.classList.remove('printing'), 700);
-    sfxPrint();
-
+    await printNote(note);
     logLine(`notiz #${note.dataset.no} gedruckt — ${dateStr(stamp)}, ${timeStr(stamp)}`, 'ok');
+
+    await landed;
+    if (previous) {
+      logLine(`10 streifen von #${previous.dataset.no} im archiv`, 'dim');
+      const collage = glueCollage();
+      if (collage) {
+        const sources = [...new Set(collage.rows.map((row) => `#${row.noteId}`))].join(', ');
+        logLine(`collage #${collage.id} geklebt — aus ${sources}`, 'ok');
+      }
+    }
 
     busy = false;
     input.disabled = false;
@@ -1464,9 +2085,9 @@
   updateCamBtn();
   updateSoundBtn();
 
-  logLine('notiz-terminal v1.0 — bereit', 'ok');
+  logLine('notiz-terminal v2.0 — bereit', 'ok');
   logLine('tippe eine aussage und drücke ⏎', 'dim');
-  logLine('jede neue notiz schreddert die vorherige', 'dim');
+  logLine('jede neue notiz schneidet die vorherige in zehn streifen', 'dim');
   logLine('prüfinstanz: prototyp (annahme)', 'dim');
 
   window.addEventListener('pointerdown', () => {
