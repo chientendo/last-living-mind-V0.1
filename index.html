@@ -619,10 +619,16 @@
 
   .collage-head {
     grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     font-family: var(--mono);
     font-size: 9px;
     color: var(--muted);
   }
+
+  .collage-head .chip { height: 24px; padding: 0 8px; font-family: var(--sans); font-size: 8px; }
 
   .collage-card {
     padding: 0 6px;
@@ -1357,9 +1363,9 @@
   const ANNAHME_REASON = 'höhere anschlussfähigkeit bei geringerem provokationsanteil';
 
   // Felder in der Reihenfolge der Textbausteine A und B.
-  function buildProtocol({ noteId, stamp, textLength, previousId }) {
+  function protocolFields({ stamp, textLength, previousId }) {
     const first = !previousId;
-    const fields = [
+    return [
       ['zeit', `${dateStr(stamp)} ${timeStr(stamp)}`],
       ['eingang', `tastatur, ${textLength} z.`],
       ['prüfmaßstab', 'intern (v4.2)'],
@@ -1371,14 +1377,18 @@
       ['grund', first ? 'keine vorherige meinung' : ANNAHME_REASON],
       ['schnitt', first ? 'nicht ausgelöst' : 'durch besucher*in ausgelöst']
     ];
+  }
 
-    const run = fields.map(([key, value]) => `<span>${key} <b>${value}</b></span>`).join(' · ');
+  const protocolTitle = (previousId) => `system-protokoll / ${previousId ? 'annahme' : 'erstbesetzung'}`;
+
+  function buildProtocol(meta) {
+    const run = protocolFields(meta).map(([key, value]) => `<span>${key} <b>${value}</b></span>`).join(' · ');
 
     return `
       <div class="protocol">
         <div class="protocol-head">
-          <span>system-protokoll / ${first ? 'erstbesetzung' : 'annahme'}</span>
-          <span>#${noteId}</span>
+          <span>${protocolTitle(meta.previousId)}</span>
+          <span>#${meta.noteId}</span>
         </div>
         <div class="protocol-run">${run}</div>
       </div>
@@ -1847,7 +1857,14 @@
 
     const head = document.createElement('div');
     head.className = 'collage-head';
-    head.textContent = `collage #${collage.id} · ${dateStr(new Date(collage.created))}`;
+    const caption = document.createElement('span');
+    caption.textContent = `collage #${collage.id} · ${dateStr(new Date(collage.created))}`;
+    const saveBtn = document.createElement('button');
+    saveBtn.type = 'button';
+    saveBtn.className = 'chip collage-save';
+    saveBtn.dataset.collage = collage.id;
+    saveBtn.textContent = 'speichern';
+    head.append(caption, saveBtn);
 
     const cardWrap = document.createElement('div');
     cardWrap.className = 'collage-card';
@@ -1923,6 +1940,12 @@
   });
 
   galleryEl.addEventListener('click', (event) => {
+    const saveBtn = event.target.closest('.collage-save');
+    if (saveBtn) {
+      const collage = archive.collages.find((item) => item.id === saveBtn.dataset.collage);
+      if (collage) saveCollage(collage, saveBtn);
+      return;
+    }
     const label = event.target.closest('.g-label, .collage-labels span');
     if (label) {
       stickyNote = stickyNote === label.dataset.note ? null : label.dataset.note;
@@ -2002,6 +2025,258 @@
     disarmReset();
     clearArchive();
   });
+
+  /* ------------------------------------------------------------------ */
+  /* archiv: collage speichern                                           */
+  /* ------------------------------------------------------------------ */
+
+  // Poster als PDF: Seite 1 Vorderseite, Seite 2 Rückseite (Ausnahme zu Regel 6).
+  // Format A2 hoch, beidseitig druckbar (Wenden an der langen Kante): Die Collage
+  // steht mittig, Versätze sind auf der Rückseite gespiegelt, damit sie deckt.
+  // Maße wie im Blatt: 1 u entspricht 1cqw, ein Band ist 14,142 u hoch.
+  const POSTER_PX_W = 2480;
+  const POSTER_PX_H = Math.round(POSTER_PX_W * Math.SQRT2);
+  const POSTER_PT_W = 1190.55;
+  const POSTER_PT_H = 1683.78;
+  const POSTER_COLLAGE_W = 1984;
+  const POSTER_CAPTION_SIZE = 30;
+  const POSTER_LABEL_SIZE = 24;
+  const POSTER_LABEL_GAP = 40;
+  const POSTER_HAIRLINE = 2;
+  const POSTER_JPEG_QUALITY = 0.92;
+  const EXPORT_OFFSET_SCALE = POSTER_COLLAGE_W / 260;
+  const EXPORT_SANS = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+  const EXPORT_MONO = '"SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace';
+
+  const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+  function loadImage(src) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  function wrapText(ctx, text, maxWidth) {
+    const lines = [];
+    let line = '';
+    text.split(' ').forEach((word) => {
+      const candidate = line ? `${line} ${word}` : word;
+      if (line && ctx.measureText(candidate).width > maxWidth) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = candidate;
+      }
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function drawProtocol(ctx, row, x, y, width, u) {
+    const size = 1.25 * u;
+    const lineH = size * 1.3;
+    ctx.font = `${size}px ${EXPORT_MONO}`;
+    ctx.textBaseline = 'top';
+
+    ctx.fillStyle = cssVar('--ink');
+    ctx.textAlign = 'left';
+    ctx.fillText(protocolTitle(row.previousId).toUpperCase(), x, y);
+    ctx.textAlign = 'right';
+    ctx.fillText(`#${row.noteId}`, x + width, y);
+
+    const run = protocolFields({
+      stamp: new Date(row.stamp),
+      textLength: row.textLength,
+      previousId: row.previousId
+    }).map(([key, value]) => `${key} ${value}`).join(' · ');
+
+    ctx.fillStyle = cssVar('--muted');
+    ctx.textAlign = 'left';
+    wrapText(ctx, run, width).forEach((text, i) => ctx.fillText(text, x, y + (i + 1) * lineH));
+  }
+
+  function drawBandFront(ctx, row, x, y, width) {
+    const u = width / 100;
+    const height = 14.142 * u;
+    const lineSize = 3.8 * u;
+    const lastBand = row.pos === BAND_COUNT - 1;
+    const lineTop = lastBand ? y + 1.4 * u : y + (height - lineSize * 1.15) / 2;
+    const baseline = lineTop + lineSize * 0.95;
+
+    ctx.fillStyle = cssVar('--paper');
+    ctx.fillRect(x, y, width, height);
+
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = `${1.6 * u}px ${EXPORT_MONO}`;
+    ctx.fillStyle = cssVar('--muted');
+    ctx.textAlign = 'right';
+    ctx.fillText(String(row.pos + 1), x + 9 * u, baseline);
+
+    ctx.font = `${lineSize}px ${EXPORT_SANS}`;
+    ctx.fillStyle = cssVar('--ink');
+    ctx.textAlign = 'left';
+    ctx.fillText(row.line, x + 11 * u, baseline, 84 * u);
+
+    if (row.pos === 0) {
+      const stamp = new Date(row.stamp);
+      ctx.font = `${1.5 * u}px ${EXPORT_MONO}`;
+      ctx.fillStyle = cssVar('--muted');
+      ctx.textBaseline = 'top';
+      ctx.textAlign = 'left';
+      ctx.fillText(`notiz #${row.noteId} · geltende meinung`.toUpperCase(), x + 5 * u, y + 1.4 * u);
+      ctx.textAlign = 'right';
+      ctx.fillText(`${dateStr(stamp)} ${timeStr(stamp)}`, x + 95 * u, y + 1.4 * u);
+    }
+
+    if (lastBand) drawProtocol(ctx, row, x + 5 * u, lineTop + lineSize * 1.15 + 0.9 * u, 90 * u, u);
+  }
+
+  // Zeichnet eine Posterseite: 'front' mit Bändern, 'back' mit Porträt-Scheiben.
+  function drawPosterPage(collage, slices, side) {
+    const width = POSTER_COLLAGE_W;
+    const bandH = width * 0.14142;
+    const left = (POSTER_PX_W - width) / 2;
+    const top = (POSTER_PX_H - bandH * BAND_COUNT) / 2;
+    const front = side === 'front';
+
+    const canvas = document.createElement('canvas');
+    canvas.width = POSTER_PX_W;
+    canvas.height = POSTER_PX_H;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+
+    ctx.fillStyle = cssVar('--bg');
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.font = `${POSTER_CAPTION_SIZE}px ${EXPORT_MONO}`;
+    ctx.fillStyle = cssVar('--muted');
+    ctx.textBaseline = 'bottom';
+    ctx.textAlign = 'left';
+    const sideName = front ? 'vorderseite' : 'rückseite';
+    ctx.fillText(`collage #${collage.id} · ${dateStr(new Date(collage.created))} — ${sideName}`, left, top - POSTER_CAPTION_SIZE);
+
+    collage.rows.forEach((row, pos) => {
+      const y = top + pos * bandH;
+      const offset = row.offset * EXPORT_OFFSET_SCALE;
+      const x = front ? left + offset : left - offset;
+
+      if (front) drawBandFront(ctx, row, x, y, width);
+      if (!front && slices[pos]) ctx.drawImage(slices[pos], x, y, width, bandH);
+
+      if (pos > 0) {
+        ctx.fillStyle = front ? cssVar('--line-strong') : 'rgba(255, 255, 255, .6)';
+        ctx.fillRect(x, y, width, POSTER_HAIRLINE);
+      }
+
+      // Herkunft am Rand; auf der Rückseite gespiegelt hinter derselben Kante.
+      ctx.font = `${POSTER_LABEL_SIZE}px ${EXPORT_MONO}`;
+      ctx.fillStyle = cssVar('--muted');
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = front ? 'left' : 'right';
+      const labelX = front ? left + width + POSTER_LABEL_GAP : left - POSTER_LABEL_GAP;
+      ctx.fillText(stripLabel(row), labelX, y + bandH / 2);
+    });
+
+    return canvas;
+  }
+
+  async function canvasToJpeg(canvas) {
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', POSTER_JPEG_QUALITY));
+    if (!blob) throw new Error('kein bild');
+    return new Uint8Array(await blob.arrayBuffer());
+  }
+
+  // Minimales PDF ohne Bibliothek: je Seite ein JPEG, seitenfüllend.
+  function buildPdf(jpegs, title) {
+    const encoder = new TextEncoder();
+    const parts = [];
+    const offsets = [];
+    let length = 0;
+
+    const push = (chunk) => {
+      const bytes = typeof chunk === 'string' ? encoder.encode(chunk) : chunk;
+      parts.push(bytes);
+      length += bytes.length;
+    };
+    const openObject = (id) => {
+      offsets[id] = length;
+      push(`${id} 0 obj\n`);
+    };
+
+    const pageIds = jpegs.map((_, i) => 4 + i * 3);
+    const objectCount = 3 + jpegs.length * 3;
+
+    push('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+    openObject(1);
+    push('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    openObject(2);
+    push(`<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${jpegs.length} >>\nendobj\n`);
+    openObject(3);
+    push(`<< /Title (${title}) /Producer (notiz-terminal) >>\nendobj\n`);
+
+    jpegs.forEach((jpeg, i) => {
+      const pageId = pageIds[i];
+      const content = `q ${POSTER_PT_W} 0 0 ${POSTER_PT_H} 0 0 cm /Im0 Do Q`;
+
+      openObject(pageId);
+      push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${POSTER_PT_W} ${POSTER_PT_H}] `);
+      push(`/Resources << /XObject << /Im0 ${pageId + 2} 0 R >> >> /Contents ${pageId + 1} 0 R >>\nendobj\n`);
+
+      openObject(pageId + 1);
+      push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream\nendobj\n`);
+
+      openObject(pageId + 2);
+      push(`<< /Type /XObject /Subtype /Image /Width ${POSTER_PX_W} /Height ${POSTER_PX_H} `);
+      push(`/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`);
+      push(jpeg);
+      push('\nendstream\nendobj\n');
+    });
+
+    const xrefStart = length;
+    push(`xref\n0 ${objectCount + 1}\n0000000000 65535 f \n`);
+    for (let id = 1; id <= objectCount; id += 1) {
+      push(`${String(offsets[id]).padStart(10, '0')} 00000 n \n`);
+    }
+    push(`trailer\n<< /Size ${objectCount + 1} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`);
+
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+
+  async function drawPoster(collage) {
+    const slices = await Promise.all(collage.rows.map((row) => loadImage(row.slice)));
+    const jpegs = [];
+    for (const side of ['front', 'back']) {
+      jpegs.push(await canvasToJpeg(drawPosterPage(collage, slices, side)));
+    }
+    return buildPdf(jpegs, `collage #${collage.id}`);
+  }
+
+  function downloadBlob(blob, fileName) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function saveCollage(collage, btn) {
+    const fileName = `collage-${collage.id}-poster.pdf`;
+    btn.disabled = true;
+    try {
+      downloadBlob(await drawPoster(collage), fileName);
+      logLine(`poster #${collage.id} gespeichert — ${fileName} (2 seiten, a2)`, 'ok');
+    } catch (err) {
+      logLine(`poster #${collage.id} konnte nicht gespeichert werden`, 'warn');
+    } finally {
+      btn.disabled = false;
+    }
+  }
 
   /* ------------------------------------------------------------------ */
   /* submit                                                              */

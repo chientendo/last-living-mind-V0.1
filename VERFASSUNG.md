@@ -43,6 +43,10 @@ Hintergrund. Ohne Entscheidung keine Vernichtung.
 **6. Rechenschaft bleibt an der Stele.**
 Das Protokoll — Annahme oder Ablehnung, Begründung, ID — steht sichtbar an der Stele.
 Kein Bon, kein Export, keine Mitnahme. Wer die Begründung will, muss zurückkommen.
+Ausnahme: Eine Collage aus dem Archiv darf als Poster mitgenommen werden — Vorderseite
+und Rückseite, mit den Protokollfragmenten, die auf ihren Streifen liegen. Sie gehört
+niemandem mehr allein; das aktive Blatt und sein vollständiges Protokoll bleiben an der
+Stele.
 
 **7. Was fällt, wird Material.**
 Jede abgelöste Aussage wird in zehn Streifen geschnitten; auf der Rückseite trägt jeder

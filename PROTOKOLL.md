@@ -13,6 +13,8 @@ geschnitten wird.
 
 1. **Kein Bon.** Das Protokoll wird nur auf das A4 gedruckt. Keine Kopie, kein Ausdruck
    zum Mitnehmen, kein QR-Code, keine URL, keine Perforation, keine Abrisskante.
+   Einzige Ausnahme (Verfassung, Regel 6): Collagen-Poster aus dem Archiv tragen die
+   Protokollfragmente ihrer Streifen mit.
 2. **Keine Zitate.** Eine abgelehnte Aussage wird nicht wiedergegeben — weder ganz noch
    in Teilen. Dokumentiert wird die Kategorie, nicht der Inhalt.
 3. **Keine Neutralität.** Das Protokoll zeigt Kriterien, aber nicht ihre Herkunft. Es

@@ -51,6 +51,9 @@ Collagen verklebt.
     Position wird zufällig aus den losen Streifen derselben Position gefüllt; Nachbarn
     stammen nie vom selben Blatt; jeder Streifen wird genau einmal verwendet. Auf der
     Rückseite entsteht so ein zusammengesetztes Gesicht. Ein Klick wendet die Collage.
+    `speichern` am Collagen-Kopf lädt ein Poster herunter: PDF mit zwei Seiten im
+    A2-Hochformat (Seite 1 Vorderseite, Seite 2 Rückseite, Versätze gespiegelt, damit
+    beidseitiger Druck deckt). Das ist die Ausnahme zu Regel 6 der Verfassung.
 11. Archiv und Zähler werden in IndexedDB gespeichert. Nach dem Neuladen ist die Stele
     leer; das nächste Blatt ist eine Erstbesetzung mit fortlaufender ID.
     `archiv: leeren` leert das Archiv nach einer Rückfrage (zweiter Klick).
@@ -83,6 +86,8 @@ Collagen verklebt.
 - Das Archiv liegt in IndexedDB (Datenbank `notiz-terminal`), Zugriffe in `try/catch`.
   Ohne IndexedDB (z. B. `data:`-Vorschau, gesperrter Speicher) gilt das Archiv nur für
   die Sitzung, und das Log meldet das.
+- Der Poster-Export baut das PDF selbst (je Seite ein Canvas-JPEG, keine Bibliothek)
+  und zeichnet die Bänder per Canvas nach; Maße in `u` (= 1cqw) wie im Blatt.
 - Das Gate ist im Prototyp simuliert und nimmt jede Aussage an. Es liefert keine Zahlen,
   also druckt das Protokoll die Kriterien ohne Werte (`—`) und einen festen Grund —
   nicht mit erfundenen Zahlen (siehe `PROTOKOLL.md`, Felder). Die echte Prüfinstanz ist
@@ -99,6 +104,7 @@ Collagen verklebt.
 - Neu laden: Archiv und Zähler bleiben, die Stele ist leer.
 - Konsole muss fehlerfrei bleiben.
 - Fallback ohne Kamera (Phantom-Porträt) mitprüfen.
+- Collage `speichern`: PDF öffnet mit zwei Seiten, Vorder- und Rückseite.
 
 ## Nicht ohne Rückfrage ändern
 
