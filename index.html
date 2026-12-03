@@ -156,7 +156,7 @@
 
   .machine {
     position: relative;
-    z-index: 2;
+    z-index: 4;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -289,13 +289,8 @@
     position: relative;
     width: 100%;
     max-width: 400px;
-    padding: 18px 20px 16px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--paper);
-    color: var(--ink);
-    font-family: var(--sans);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 14px 30px rgba(0, 0, 0, .06);
+    perspective: 1600px;
+    cursor: pointer;
     will-change: transform, opacity;
   }
 
@@ -310,6 +305,47 @@
     transition: transform .5s cubic-bezier(.55, 0, .95, .4), opacity .5s ease-in;
     transform: translateY(var(--feed, -420px));
     opacity: .85;
+  }
+
+  .card {
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 1.1s cubic-bezier(.45, 0, .2, 1);
+  }
+
+  .note.flipped .card { transform: rotateY(180deg); }
+
+  .face {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    box-shadow:
+      2px 2px 0 #e9e7e0,
+      3px 3px 0 #e1dfd7,
+      4px 4px 0 #d9d7cf,
+      0 16px 30px rgba(0, 0, 0, .07);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .front {
+    position: relative;
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 20px 16px;
+  }
+
+  .back {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 18px 14px;
+    transform: rotateY(180deg);
   }
 
   .note-head {
@@ -350,40 +386,43 @@
     color: var(--ink);
   }
 
-  .note-body {
+  .back-head,
+  .back-foot {
     display: flex;
-    gap: 16px;
-    align-items: flex-start;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
 
-  .photo {
-    flex: 0 0 auto;
+  .back .photo {
+    flex: 1;
+    min-height: 0;
     margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  .photo img {
+  .back .photo img {
     display: block;
-    width: 88px;
-    height: 88px;
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    aspect-ratio: 1;
     object-fit: cover;
     border: 1px solid var(--line);
     filter: saturate(.92) contrast(1.02);
   }
 
-  .photo figcaption {
-    margin-top: 6px;
-    font-size: 8px;
-    font-weight: 500;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
   .note-text {
-    flex: 1;
     margin: 0;
     display: -webkit-box;
-    -webkit-line-clamp: 9;
+    -webkit-line-clamp: 8;
     -webkit-box-orient: vertical;
     overflow: hidden;
     white-space: pre-wrap;
@@ -396,8 +435,8 @@
   }
 
   .protocol {
-    margin-top: 16px;
-    padding-top: 10px;
+    margin-top: auto;
+    padding-top: 14px;
     border-top: 1px solid var(--line);
     font-family: var(--mono);
     font-size: 7.5px;
@@ -462,7 +501,15 @@
   .strips {
     position: absolute;
     inset: 0;
-    z-index: 4;
+    z-index: 5;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .pile {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
     overflow: hidden;
     pointer-events: none;
   }
@@ -473,7 +520,12 @@
     will-change: transform, opacity;
   }
 
+  .pile .strip {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+  }
+
   .note-clone { box-shadow: none !important; }
+  .note-clone .face { box-shadow: none !important; }
 
   .flash {
     position: absolute;
@@ -593,9 +645,9 @@
     .sh-body { height: 78px; }
     .sh-vents { top: 12px; height: 20px; }
     .sh-slot { margin-bottom: 10px; }
-    .note { padding: 14px 16px 12px; }
+    .front { min-height: 340px; padding: 14px 16px 12px; }
+    .back { padding: 13px 14px 11px; }
     .note-head { margin-bottom: 10px; }
-    .photo img { width: 70px; height: 70px; }
     .note-text { font-size: 13px; -webkit-line-clamp: 7; }
     .protocol { margin-top: 12px; padding-top: 8px; font-size: 7px; }
     .protocol-head { font-size: 7px; }
@@ -610,9 +662,9 @@
     .sh-body { height: 62px; }
     .sh-vents { display: none; }
     .sh-slot { margin-bottom: 8px; }
-    .note { padding: 12px 14px 10px; }
+    .front { min-height: 300px; padding: 12px 14px 10px; }
+    .back { padding: 11px 12px 9px; }
     .note-text { -webkit-line-clamp: 5; }
-    .photo img { width: 58px; height: 58px; }
     .protocol { font-size: 6.6px; }
     .protocol-head { font-size: 6.4px; }
     .note-foot { font-size: 6.4px; }
@@ -632,7 +684,6 @@
     #input { font-size: 16px; }
     .term-hint { display: none; }
     .note-text { font-size: 13.5px; }
-    .photo img { width: 74px; height: 74px; }
     .protocol { font-size: 7px; }
     .protocol-head { font-size: 7px; }
   }
@@ -646,6 +697,7 @@
   @media (prefers-reduced-motion: reduce) {
     .note.printing { animation-duration: .01ms; }
     .note.feeding { transition-duration: .01ms; }
+    .card { transition-duration: .01ms; }
   }
 </style>
 </head>
@@ -676,11 +728,12 @@
         <div class="note-area" id="noteArea">
           <div class="hint" id="hint">
             <b>noch keine notiz</b>
-            <span>tippe unten eine aussage —<br>sie wird gedruckt, dann geshreddert.</span>
+            <span>tippe unten eine aussage —<br>sie wird gedruckt, gewendet, dann geshreddert.</span>
           </div>
         </div>
       </div>
 
+      <div class="pile" id="pile" aria-hidden="true"></div>
       <div class="strips" id="strips" aria-hidden="true"></div>
       <div class="flash" id="flash" aria-hidden="true"></div>
     </main>
@@ -709,6 +762,7 @@
   const stage = $('#stage');
   const noteArea = $('#noteArea');
   const stripsLayer = $('#strips');
+  const pileLayer = $('#pile');
   const shredder = $('#shredder');
   const hint = $('#hint');
   const logEl = $('#log');
@@ -726,9 +780,20 @@
   const dateStr = (d) => `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()}`;
   const timeStr = (d) => `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
 
+  const STRIP_COUNT = 16;
+  const FLIP_HOLD_FRONT = 7000;
+  const FLIP_HOLD_BACK = 4500;
+  const PILE_STEP = 8;
+  const PILE_MAX = 80;
+  const PILE_MAX_VISIBLE = 130;
+  const PILE_MAX_STRIPS = 96;
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
   let noteCount = 0;
   let currentNote = null;
   let currentText = '';
+  let pileLevel = 0;
   let busy = false;
 
   let cameraReady = false;
@@ -1162,40 +1227,70 @@
     el.dataset.no = id;
 
     el.innerHTML = `
-      <div class="note-head">
-        <span class="note-id">notiz #${id}</span>
-        <span class="note-meta"><b>${dateStr(stamp)}</b><i>${timeStr(stamp)}</i></span>
+      <div class="card">
+        <div class="face front">
+          <div class="note-head">
+            <span class="note-id">notiz #${id}</span>
+            <span class="note-meta"><b>${dateStr(stamp)}</b><i>${timeStr(stamp)}</i></span>
+          </div>
+          <p class="note-text"></p>
+          ${protocol}
+          <div class="barcode" aria-hidden="true"></div>
+          <div class="note-foot">— ende der aussage —</div>
+        </div>
+        <div class="face back">
+          <div class="back-head"><span>notiz #${id}</span><span>${dateStr(stamp)}</span></div>
+          <figure class="photo"><img alt="foto von dir" src="${photo}"></figure>
+          <div class="back-foot"><span>du</span><span>rückseite</span></div>
+        </div>
       </div>
-      <div class="note-body">
-        <figure class="photo">
-          <img alt="foto von dir" src="${photo}">
-          <figcaption>du</figcaption>
-        </figure>
-        <p class="note-text"></p>
-      </div>
-      ${protocol}
-      <div class="barcode" aria-hidden="true"></div>
-      <div class="note-foot">— ende der aussage —</div>
     `;
 
     el.querySelector('.note-text').textContent = text;
     el.addEventListener('animationend', () => el.classList.remove('printing'), { once: true });
+    el.addEventListener('click', () => flipManually(el));
 
     noteArea.appendChild(el);
+    startFlip(el);
     return el;
   }
 
+  function startFlip(noteEl) {
+    if (reducedMotion.matches) return;
+    stopFlip(noteEl);
+
+    const step = () => {
+      const next = !noteEl.classList.contains('flipped');
+      noteEl.classList.toggle('flipped', next);
+      noteEl.flipTimer = setTimeout(step, next ? FLIP_HOLD_BACK : FLIP_HOLD_FRONT);
+    };
+
+    const hold = noteEl.classList.contains('flipped') ? FLIP_HOLD_BACK : FLIP_HOLD_FRONT;
+    noteEl.flipTimer = setTimeout(step, hold);
+  }
+
+  function stopFlip(noteEl) {
+    clearTimeout(noteEl.flipTimer);
+    noteEl.flipTimer = null;
+  }
+
+  function flipManually(noteEl) {
+    stopFlip(noteEl);
+    noteEl.classList.toggle('flipped');
+    startFlip(noteEl);
+  }
+
   function spawnStrips(noteEl, rel) {
-    const count = 16;
-    const stripW = rel.w / count;
+    const stripW = rel.w / STRIP_COUNT;
     const stageRect = stage.getBoundingClientRect();
+    const stageH = stageRect.height;
     const startY = shredder.getBoundingClientRect().bottom - stageRect.top - 8;
-    const fall = stageRect.height - startY + 90;
+    const visibleBase = 46 + pileLevel;
 
     const nodes = [];
     const frag = document.createDocumentFragment();
 
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < STRIP_COUNT; i++) {
       const wrap = document.createElement('div');
       wrap.className = 'strip';
       wrap.style.left = (rel.left + i * stripW) + 'px';
@@ -1207,12 +1302,15 @@
       copy.className = 'note note-clone';
       copy.style.position = 'absolute';
       copy.style.left = (-i * stripW) + 'px';
-      copy.style.top = '0px';
+      copy.style.top = (-rand(0, 90)) + 'px';
       copy.style.width = rel.w + 'px';
       copy.style.height = rel.h + 'px';
       copy.style.margin = '0';
       copy.style.transform = 'none';
       copy.style.animation = 'none';
+
+      const back = copy.querySelector('.back');
+      if (back) back.remove();
 
       wrap.appendChild(copy);
       frag.appendChild(wrap);
@@ -1222,28 +1320,59 @@
     stripsLayer.appendChild(frag);
 
     nodes.forEach((node, i) => {
-      const drift = rand(-18, 18);
-      const rotate = rand(-10, 10);
-      const duration = rand(850, 1250);
+      const drift = rand(-68, 68);
+      const rotate = rand(-26, 26);
+      const duration = rand(900, 1250);
+      const visible = Math.min(visibleBase + rand(0, 46), PILE_MAX_VISIBLE, rel.h - 40);
+      const fall = stageH - startY - visible;
 
       const anim = node.animate([
-        { transform: 'translate3d(0, 0, 0) rotate(0deg)', opacity: 1 },
-        { transform: `translate3d(${drift * 0.5}px, ${fall * 0.5}px, 0) rotate(${rotate * 0.4}deg)`, opacity: 0.9, offset: 0.5 },
-        { transform: `translate3d(${drift}px, ${fall}px, 0) rotate(${rotate}deg)`, opacity: 0 }
+        { transform: 'translate3d(0, 0, 0) rotate(0deg)' },
+        { transform: `translate3d(${drift * 0.4}px, ${fall * 0.55}px, 0) rotate(${rotate * 0.35}deg)`, offset: 0.55 },
+        { transform: `translate3d(${drift}px, ${fall}px, 0) rotate(${rotate}deg)` }
       ], {
         duration,
-        delay: i * 13,
-        easing: 'cubic-bezier(.4, 0, .8, 1)',
+        delay: i * 12,
+        easing: 'cubic-bezier(.4, 0, .9, 1)',
         fill: 'both'
       });
 
-      anim.onfinish = () => node.remove();
+      anim.onfinish = () => settle();
+      setTimeout(settle, duration + i * 12 + 500);
+
+      function settle() {
+        if (node.dataset.settled) return;
+        node.dataset.settled = '1';
+        settleStrip(node, rel, drift, rotate, visible);
+      }
     });
 
-    setTimeout(() => nodes.forEach((node) => node.remove()), 3000);
+    pileLevel = Math.min(pileLevel + PILE_STEP, PILE_MAX);
+  }
+
+  function settleStrip(node, rel, drift, rotate, visible) {
+    node.getAnimations().forEach((anim) => anim.cancel());
+    node.style.left = (parseFloat(node.style.left) + drift) + 'px';
+    node.style.top = 'auto';
+    node.style.bottom = -(rel.h - visible) + 'px';
+    node.style.transform = `rotate(${rotate}deg)`;
+    pileLayer.appendChild(node);
+
+    while (pileLayer.childElementCount > PILE_MAX_STRIPS) {
+      pileLayer.firstElementChild.remove();
+    }
   }
 
   async function shred(noteEl) {
+    stopFlip(noteEl);
+
+    const card = noteEl.querySelector('.card');
+    if (card) {
+      card.style.transition = 'none';
+      card.style.transform = 'rotateY(0deg)';
+    }
+    noteEl.classList.remove('flipped');
+
     const stageRect = stage.getBoundingClientRect();
     const rect = noteEl.getBoundingClientRect();
     const rel = {
