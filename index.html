@@ -1,0 +1,1205 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>notiz-terminal</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body { height: 100%; margin: 0; }
+
+  body {
+    background:
+      radial-gradient(120% 80% at 50% 0%, #1a1d24 0%, #0d0f13 45%, #07080a 100%);
+    color: #e9e2d4;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  /* ---------------- top bar ---------------- */
+
+  .topbar {
+    position: relative;
+    z-index: 12;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: linear-gradient(#111419, #0b0d11);
+    border-bottom: 1px solid rgba(255, 255, 255, .07);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 11px;
+    letter-spacing: .26em;
+    color: #cfc6b4;
+    white-space: nowrap;
+    text-transform: lowercase;
+  }
+
+  .brand .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ffb454;
+    box-shadow: 0 0 12px rgba(255, 180, 84, .6);
+    animation: breathe 3.2s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%, 100% { opacity: .55; transform: scale(.9); }
+    50% { opacity: 1; transform: scale(1.15); }
+  }
+
+  .spacer { flex: 1; }
+
+  .cam {
+    position: relative;
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #15181d;
+    border: 1px solid rgba(255, 255, 255, .15);
+    box-shadow: inset 0 0 10px #000;
+    transition: border-color .3s, box-shadow .3s;
+  }
+
+  .cam video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+    filter: saturate(.85) contrast(1.05);
+    opacity: 0;
+    transition: opacity .5s;
+  }
+
+  .cam.live { border-color: rgba(143, 214, 164, .55); box-shadow: 0 0 0 2px rgba(143, 214, 164, .12); }
+  .cam.live video { opacity: 1; }
+
+  .cam::after {
+    content: "○";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #4b525c;
+    font-size: 14px;
+  }
+
+  .cam.live::after { display: none; }
+
+  .chip {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, .12);
+    background: rgba(255, 255, 255, .03);
+    color: #9aa2ae;
+    font: inherit;
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: lowercase;
+    padding: 7px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .2s, color .2s, border-color .2s;
+  }
+
+  .chip:hover { background: rgba(255, 255, 255, .07); color: #e6ded0; border-color: rgba(255, 255, 255, .22); }
+  .chip.on { color: #8fd6a4; border-color: rgba(143, 214, 164, .35); background: rgba(143, 214, 164, .07); }
+
+  /* ---------------- stage ---------------- */
+
+  .stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    padding: 14px 12px 0;
+  }
+
+  .stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: radial-gradient(70% 60% at 50% 15%, #000 0%, transparent 78%);
+    mask-image: radial-gradient(70% 60% at 50% 15%, #000 0%, transparent 78%);
+    pointer-events: none;
+  }
+
+  .stage::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 8%;
+    width: min(760px, 120vw);
+    height: 70%;
+    transform: translateX(-50%);
+    background: radial-gradient(closest-side, rgba(255, 178, 84, .10), transparent 72%);
+    pointer-events: none;
+  }
+
+  .machine {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(430px, 92vw);
+    padding-top: 4px;
+  }
+
+  /* ---------------- shredder ---------------- */
+
+  .shredder {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    filter: drop-shadow(0 22px 30px rgba(0, 0, 0, .55));
+    transition: filter .3s;
+  }
+
+  .sh-cap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 10px 10px 3px 3px;
+    background: linear-gradient(180deg, #3b414b, #252a32 70%, #1d2128);
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-bottom: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+  }
+
+  .led {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #57d07c;
+    box-shadow: 0 0 10px rgba(87, 208, 124, .75);
+    transition: background .2s, box-shadow .2s;
+  }
+
+  .sh-brand {
+    flex: 1;
+    text-align: center;
+    padding-left: 8px;
+    font-size: 8.5px;
+    letter-spacing: .3em;
+    color: #98a1ad;
+    white-space: nowrap;
+  }
+
+  .sh-screw {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #5c646f, #2a2f37);
+    box-shadow: inset 0 0 2px #000;
+  }
+
+  .sh-body {
+    position: relative;
+    height: 96px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    border-radius: 3px 3px 14px 14px;
+    border: 1px solid rgba(255, 255, 255, .08);
+    background: linear-gradient(180deg, #2e343d 0%, #1a1e24 35%, #101318 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .08),
+      inset 0 -20px 30px rgba(0, 0, 0, .55),
+      0 18px 26px rgba(0, 0, 0, .5);
+  }
+
+  .sh-vents {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 14px;
+    height: 26px;
+    border-radius: 4px;
+    background: repeating-linear-gradient(90deg, rgba(0, 0, 0, .55) 0 3px, transparent 3px 11px);
+    opacity: .55;
+  }
+
+  .sh-slot {
+    position: relative;
+    height: 18px;
+    margin: 0 20px 13px;
+    border-radius: 9px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #03050a, #0a0f15);
+    box-shadow: inset 0 4px 10px #000, 0 1px 0 rgba(255, 255, 255, .07);
+  }
+
+  .sh-slot span {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 6px;
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, rgba(255, 180, 84, .55), transparent);
+    filter: blur(.4px);
+    opacity: .55;
+    transition: background .2s, opacity .2s;
+  }
+
+  .shredder.active .led { background: #ff5a45; box-shadow: 0 0 14px rgba(255, 90, 69, .9); }
+  .shredder.active .sh-slot span { background: linear-gradient(90deg, transparent, rgba(255, 90, 69, .85), transparent); opacity: 1; }
+  .shredder.active { animation: shake .12s linear infinite; }
+
+  @keyframes shake {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(-1px, 1px); }
+    50% { transform: translate(1px, -1px); }
+    75% { transform: translate(-1px, -1px); }
+    100% { transform: translate(0, 0); }
+  }
+
+  .shredder.printing .led { background: #ffb454; box-shadow: 0 0 14px rgba(255, 180, 84, .9); }
+
+  /* ---------------- notes ---------------- */
+
+  .note-area {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding: 8px 0 34px;
+  }
+
+  .hint {
+    width: 100%;
+    max-width: 400px;
+    padding: 22px 20px;
+    border: 1px dashed rgba(255, 255, 255, .14);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, .015);
+    text-align: center;
+    color: #5d6672;
+    font-size: 11px;
+    line-height: 1.9;
+    letter-spacing: .05em;
+  }
+
+  .hint b {
+    display: block;
+    margin-bottom: 9px;
+    color: #8a929e;
+    font-size: 9.5px;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+  }
+
+  .hint span { display: block; }
+
+  .note {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    padding: 14px 16px 12px;
+    border-radius: 2px 2px 3px 3px;
+    color: #2a241c;
+    font-family: "Courier New", ui-monospace, monospace;
+    background:
+      repeating-linear-gradient(0deg, rgba(110, 90, 60, 0) 0 26px, rgba(110, 90, 60, .10) 26px 27px),
+      linear-gradient(180deg, #fbf6e9, #f3ead6);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .7),
+      inset 0 -18px 26px rgba(0, 0, 0, .16),
+      0 22px 45px rgba(0, 0, 0, .55),
+      0 4px 10px rgba(0, 0, 0, .35);
+    transform: translateY(0) rotate(var(--tilt, 0deg)) scaleY(1);
+    transform-origin: top center;
+    will-change: transform, opacity;
+  }
+
+  .note::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 16px;
+    background: linear-gradient(180deg, rgba(40, 30, 15, .26), transparent);
+    pointer-events: none;
+  }
+
+  .note.printing { animation: printOut .6s cubic-bezier(.2, .85, .3, 1) both; }
+
+  @keyframes printOut {
+    0% { opacity: 0; transform: translateY(-55px) rotate(var(--tilt, 0deg)) scaleY(.55); filter: brightness(.7); }
+    55% { opacity: 1; }
+    100% { opacity: 1; transform: translateY(0) rotate(var(--tilt, 0deg)) scaleY(1); filter: none; }
+  }
+
+  .note.feeding {
+    transition: transform .58s cubic-bezier(.55, 0, .95, .4), opacity .55s ease-in, filter .5s;
+    transform: translateY(var(--feed, -420px)) rotate(calc(var(--tilt, 0deg) * .3)) scaleY(.94);
+    opacity: .8;
+    filter: brightness(.75);
+  }
+
+  .note-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 7px;
+    margin-bottom: 11px;
+    border-bottom: 1px dashed rgba(70, 55, 35, .35);
+  }
+
+  .note-id {
+    padding-top: 2px;
+    font-size: 9px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: #7c6a50;
+  }
+
+  .note-meta { text-align: right; line-height: 1.15; }
+  .note-meta b { display: block; font-size: 11px; letter-spacing: .08em; color: #3a3025; }
+  .note-meta i { display: block; font-style: normal; font-size: 15px; letter-spacing: .06em; color: #5c4d38; }
+
+  .note-body { display: flex; gap: 13px; align-items: flex-start; }
+
+  .photo {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 5px 5px 2px;
+    background: #fffdf7;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .22);
+    transform: rotate(-2deg);
+  }
+
+  .photo img {
+    display: block;
+    width: 86px;
+    height: 86px;
+    object-fit: cover;
+    filter: saturate(.85) contrast(1.06);
+  }
+
+  .photo figcaption {
+    padding: 3px 0 2px;
+    font-size: 7.5px;
+    letter-spacing: .24em;
+    text-align: center;
+    text-transform: uppercase;
+    color: #8a7860;
+  }
+
+  .note-text {
+    flex: 1;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 9;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #2b241b;
+  }
+
+  .barcode {
+    height: 22px;
+    margin: 13px 0 6px;
+    opacity: .5;
+    background: repeating-linear-gradient(90deg,
+      #2f2a22 0 2px, transparent 2px 5px,
+      #2f2a22 5px 6px, transparent 6px 10px,
+      #2f2a22 10px 13px, transparent 13px 16px,
+      #2f2a22 16px 17px, transparent 17px 21px);
+  }
+
+  .note-foot {
+    text-align: center;
+    font-size: 8px;
+    letter-spacing: .34em;
+    text-transform: uppercase;
+    color: #94836a;
+  }
+
+  /* ---------------- shredded strips ---------------- */
+
+  .strips {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .strip {
+    position: absolute;
+    overflow: hidden;
+    will-change: transform, opacity;
+  }
+
+  .note-clone { box-shadow: none !important; }
+
+  .flash {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ---------------- terminal ---------------- */
+
+  .terminal {
+    position: relative;
+    z-index: 14;
+    flex: 0 0 auto;
+    background: linear-gradient(#0a0c10, #07080b);
+    border-top: 1px solid rgba(255, 255, 255, .08);
+    box-shadow: 0 -20px 40px rgba(0, 0, 0, .5);
+  }
+
+  .term-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    background: rgba(255, 255, 255, .015);
+    border-bottom: 1px solid rgba(255, 255, 255, .05);
+  }
+
+  .tdot { width: 9px; height: 9px; border-radius: 50%; background: #2a2f37; }
+  .tdot.r { background: #ff5f57; }
+  .tdot.y { background: #febc2e; }
+  .tdot.g { background: #28c840; }
+
+  .term-title {
+    margin-left: 8px;
+    font-size: 10.5px;
+    letter-spacing: .1em;
+    color: #6d7580;
+  }
+
+  .term-hint {
+    margin-left: auto;
+    font-size: 10px;
+    letter-spacing: .1em;
+    color: #4d545e;
+  }
+
+  .log {
+    height: 132px;
+    overflow-y: auto;
+    padding: 11px 16px 6px;
+    font-size: 12.5px;
+    line-height: 1.7;
+    scrollbar-width: thin;
+    scrollbar-color: #2a2f37 transparent;
+  }
+
+  .log::-webkit-scrollbar { width: 8px; }
+  .log::-webkit-scrollbar-thumb { background: #242a32; border-radius: 4px; }
+
+  .line { white-space: pre-wrap; word-break: break-word; }
+  .line .mark { color: #4f5865; }
+  .line.cmd { margin-top: 5px; color: #f3ecdd; }
+  .line.cmd::before { content: "$ "; color: #ffb454; }
+  .line.dim { color: #69727e; }
+  .line.ok { color: #8fd6a4; }
+  .line.warn { color: #ff8a76; }
+
+  .prompt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 16px 15px;
+    border-top: 1px solid rgba(255, 255, 255, .05);
+    background: rgba(255, 255, 255, .012);
+  }
+
+  .ps1 {
+    flex: 0 0 auto;
+    color: #ffb454;
+    font-size: 13px;
+    letter-spacing: .04em;
+    user-select: none;
+  }
+
+  #input {
+    flex: 1;
+    min-width: 0;
+    padding: 2px 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #f5eedf;
+    font: inherit;
+    font-size: 15px;
+    caret-color: #ffb454;
+  }
+
+  #input::placeholder { color: #4a515b; }
+  #input:disabled { opacity: .45; }
+
+  /* ---------------- compact / mobile ---------------- */
+
+  @media (max-height: 790px) {
+    .log { height: 98px; }
+    .sh-body { height: 78px; }
+    .sh-vents { top: 10px; height: 20px; }
+    .sh-slot { margin-bottom: 10px; height: 16px; }
+    .note { padding: 11px 13px 9px; }
+    .note-head { margin-bottom: 9px; }
+    .photo img { width: 70px; height: 70px; }
+    .note-text { font-size: 13px; -webkit-line-clamp: 7; }
+    .barcode { margin: 10px 0 5px; height: 18px; }
+    .note-area { padding-bottom: 22px; }
+    .hint { padding: 16px; }
+  }
+
+  @media (max-width: 520px) {
+    .topbar { padding: 8px 11px; gap: 8px; }
+    .brand { font-size: 10px; letter-spacing: .18em; }
+    .chip { font-size: 9.5px; padding: 6px 9px; }
+    .stage { padding: 10px 10px 0; }
+    .log { height: 104px; font-size: 11.5px; padding: 9px 12px 4px; }
+    .prompt { padding: 10px 12px 14px; }
+    .ps1 { font-size: 12px; }
+    #input { font-size: 16px; }
+    .term-hint { display: none; }
+    .note-text { font-size: 13.5px; }
+    .photo img { width: 74px; height: 74px; }
+  }
+
+  @media (max-width: 400px) {
+    .brand span:last-child { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .note.printing { animation-duration: .01ms; }
+    .brand .dot { animation: none; }
+    .shredder.active { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+
+    <header class="topbar">
+      <div class="brand"><span class="dot"></span><span>notiz-terminal</span></div>
+      <div class="spacer"></div>
+      <div class="cam" id="cam"><video id="video" playsinline muted autoplay></video></div>
+      <button class="chip" id="camBtn" type="button">kamera</button>
+      <button class="chip" id="soundBtn" type="button">ton</button>
+    </header>
+
+    <main class="stage" id="stage">
+      <div class="machine">
+        <div class="shredder" id="shredder">
+          <div class="sh-cap">
+            <span class="led" aria-hidden="true"></span>
+            <span class="sh-brand">SHRED-O-MAT 3000</span>
+            <span class="sh-screw" aria-hidden="true"></span>
+          </div>
+          <div class="sh-body">
+            <div class="sh-vents" aria-hidden="true"></div>
+            <div class="sh-slot" aria-hidden="true"><span></span></div>
+          </div>
+        </div>
+
+        <div class="note-area" id="noteArea">
+          <div class="hint" id="hint">
+            <b>noch keine notiz</b>
+            <span>tippe unten eine aussage —<br>sie wird gedruckt, dann geshreddert.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="strips" id="strips" aria-hidden="true"></div>
+      <div class="flash" id="flash" aria-hidden="true"></div>
+    </main>
+
+    <section class="terminal">
+      <div class="term-bar">
+        <span class="tdot r"></span><span class="tdot y"></span><span class="tdot g"></span>
+        <span class="term-title">notiz-terminal — /dev/aussage</span>
+        <span class="term-hint">⏎ = drucken</span>
+      </div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <form class="prompt" id="form" autocomplete="off">
+        <label class="ps1" for="input">aussage&nbsp;❯</label>
+        <input id="input" name="aussage" type="text" maxlength="280" autocomplete="off"
+               autocapitalize="sentences" spellcheck="false" placeholder="was ist gerade wahr?" />
+      </form>
+    </section>
+
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+
+  const stage = $('#stage');
+  const noteArea = $('#noteArea');
+  const stripsLayer = $('#strips');
+  const shredder = $('#shredder');
+  const hint = $('#hint');
+  const logEl = $('#log');
+  const form = $('#form');
+  const input = $('#input');
+  const video = $('#video');
+  const camWrap = $('#cam');
+  const camBtn = $('#camBtn');
+  const soundBtn = $('#soundBtn');
+  const flash = $('#flash');
+
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const rand = (min, max) => min + Math.random() * (max - min);
+  const p2 = (n) => String(n).padStart(2, '0');
+  const dateStr = (d) => `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()}`;
+  const timeStr = (d) => `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
+
+  let noteCount = 0;
+  let currentNote = null;
+  let busy = false;
+
+  let cameraReady = false;
+  let cameraBlocked = false;
+  let cameraPromise = null;
+
+  let soundOn = true;
+  try { soundOn = localStorage.getItem('nt-sound') !== 'off'; } catch (err) { /* file:// ohne storage */ }
+
+  /* ------------------------------------------------------------------ */
+  /* log                                                                 */
+  /* ------------------------------------------------------------------ */
+
+  function logLine(text, kind = 'dim') {
+    const el = document.createElement('div');
+    el.className = 'line ' + kind;
+
+    if (kind === 'cmd') {
+      el.textContent = text;
+    } else {
+      const mark = document.createElement('span');
+      mark.className = 'mark';
+      mark.textContent = '▸ ';
+      el.appendChild(mark);
+      el.appendChild(document.createTextNode(text));
+    }
+
+    logEl.appendChild(el);
+    while (logEl.childElementCount > 80) logEl.firstElementChild.remove();
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* sound                                                               */
+  /* ------------------------------------------------------------------ */
+
+  let actx = null;
+
+  function audio() {
+    if (!soundOn) return null;
+    if (!actx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      try { actx = new Ctx(); } catch (err) { return null; }
+    }
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+
+  function noiseBurst(ac, { dur = 0.4, freq = 1200, q = 1, vol = 0.06, when = 0, type = 'bandpass' } = {}) {
+    const frames = Math.max(1, Math.ceil(ac.sampleRate * dur));
+    const buffer = ac.createBuffer(1, frames, ac.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < frames; i++) data[i] = Math.random() * 2 - 1;
+
+    const src = ac.createBufferSource();
+    src.buffer = buffer;
+
+    const filter = ac.createBiquadFilter();
+    filter.type = type;
+    filter.frequency.value = freq;
+    filter.Q.value = q;
+
+    const gain = ac.createGain();
+    const t = ac.currentTime + when;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+    src.connect(filter).connect(gain).connect(ac.destination);
+    src.start(t);
+    src.stop(t + dur + 0.02);
+  }
+
+  function blip(ac, { freq = 220, dur = 0.12, vol = 0.05, when = 0, type = 'sine', slideTo = null } = {}) {
+    const t = ac.currentTime + when;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+    osc.connect(gain).connect(ac.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  function sfxClick() {
+    const ac = audio();
+    if (!ac) return;
+    noiseBurst(ac, { dur: 0.055, freq: 3000, q: 1.6, vol: 0.045, type: 'highpass' });
+  }
+
+  function sfxPrint() {
+    const ac = audio();
+    if (!ac) return;
+    for (let i = 0; i < 5; i++) {
+      noiseBurst(ac, { dur: 0.045, freq: 2400, q: 2.5, vol: 0.03, when: i * 0.075 });
+    }
+    noiseBurst(ac, { dur: 0.4, freq: 1500, q: 0.7, vol: 0.03 });
+    blip(ac, { freq: 150, dur: 0.09, vol: 0.035, type: 'triangle', slideTo: 90 });
+  }
+
+  function sfxShred() {
+    const ac = audio();
+    if (!ac) return;
+    const t = ac.currentTime;
+
+    noiseBurst(ac, { dur: 1.05, freq: 900, q: 0.8, vol: 0.08 });
+    noiseBurst(ac, { dur: 0.5, freq: 3200, q: 0.6, vol: 0.03, type: 'highpass' });
+
+    const osc = ac.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(86, t);
+
+    const lfo = ac.createOscillator();
+    lfo.frequency.value = 17;
+    const lfoGain = ac.createGain();
+    lfoGain.gain.value = 15;
+    lfo.connect(lfoGain).connect(osc.frequency);
+
+    const filter = ac.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 420;
+
+    const gain = ac.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.06, t + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.05);
+
+    osc.connect(filter).connect(gain).connect(ac.destination);
+    osc.start(t);
+    lfo.start(t);
+    osc.stop(t + 1.1);
+    lfo.stop(t + 1.1);
+  }
+
+  function updateSoundBtn() {
+    soundBtn.textContent = soundOn ? '♪ ton an' : '♪ ton aus';
+    soundBtn.classList.toggle('on', soundOn);
+  }
+
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    try { localStorage.setItem('nt-sound', soundOn ? 'on' : 'off'); } catch (err) { /* egal */ }
+    updateSoundBtn();
+    if (soundOn) sfxClick();
+    input.focus();
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* camera                                                              */
+  /* ------------------------------------------------------------------ */
+
+  function updateCamBtn() {
+    camBtn.textContent = cameraReady ? '● kamera an' : '○ kamera aus';
+    camBtn.classList.toggle('on', cameraReady);
+    camWrap.classList.toggle('live', cameraReady);
+  }
+
+  async function startCamera() {
+    if (cameraReady) return true;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      cameraBlocked = true;
+      updateCamBtn();
+      logLine('dieser browser gibt keine kamera frei — es wird ein phantom-porträt', 'warn');
+      return false;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 720 } },
+        audio: false
+      });
+
+      video.srcObject = stream;
+      try { await video.play(); } catch (err) { /* autoplay */ }
+
+      if (!video.videoWidth) {
+        await new Promise((resolve) => {
+          const done = () => resolve();
+          video.addEventListener('loadedmetadata', done, { once: true });
+          setTimeout(done, 1200);
+        });
+      }
+
+      cameraReady = true;
+      cameraBlocked = false;
+      updateCamBtn();
+      logLine('kamera aktiv — dein gesicht kommt auf den zettel', 'ok');
+      return true;
+    } catch (err) {
+      cameraReady = false;
+      cameraBlocked = true;
+      updateCamBtn();
+      const reason = err && err.name ? err.name : 'fehler';
+      logLine(`kamera nicht verfügbar (${reason}) — phantom-porträt wird verwendet`, 'warn');
+      return false;
+    }
+  }
+
+  function ensureCamera() {
+    if (cameraReady) return Promise.resolve(true);
+    if (cameraBlocked) return Promise.resolve(false);
+    if (!cameraPromise) {
+      cameraPromise = startCamera().finally(() => { cameraPromise = null; });
+    }
+    return cameraPromise;
+  }
+
+  camBtn.addEventListener('click', async () => {
+    if (cameraReady) {
+      if (video.srcObject) video.srcObject.getTracks().forEach((track) => track.stop());
+      video.srcObject = null;
+      cameraReady = false;
+      updateCamBtn();
+      logLine('kamera aus', 'dim');
+    } else {
+      cameraBlocked = false;
+      await ensureCamera();
+    }
+    input.focus();
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* photo                                                               */
+  /* ------------------------------------------------------------------ */
+
+  function drawPhantom(ctx, S) {
+    const bg = ctx.createLinearGradient(0, 0, S, S);
+    bg.addColorStop(0, '#5a4636');
+    bg.addColorStop(0.55, '#8a6647');
+    bg.addColorStop(1, '#2a211c');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, S, S);
+
+    const glow = ctx.createRadialGradient(S * 0.5, S * 0.3, S * 0.04, S * 0.5, S * 0.45, S * 0.72);
+    glow.addColorStop(0, 'rgba(255, 196, 120, .45)');
+    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, S, S);
+
+    ctx.fillStyle = 'rgba(18, 14, 12, .86)';
+    ctx.beginPath();
+    ctx.arc(S * 0.5, S * 0.43, S * 0.175, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.ellipse(S * 0.5, S * 1.03, S * 0.40, S * 0.36, 0, Math.PI, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(0, 0, 0, .10)';
+    for (let y = 0; y < S; y += 4) ctx.fillRect(0, y, S, 1);
+  }
+
+  function grade(ctx, S) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'soft-light';
+    const tint = ctx.createLinearGradient(0, 0, 0, S);
+    tint.addColorStop(0, 'rgba(255, 200, 130, .32)');
+    tint.addColorStop(1, 'rgba(60, 80, 120, .32)');
+    ctx.fillStyle = tint;
+    ctx.fillRect(0, 0, S, S);
+    ctx.restore();
+
+    const vignette = ctx.createRadialGradient(S / 2, S / 2, S * 0.25, S / 2, S / 2, S * 0.75);
+    vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vignette.addColorStop(1, 'rgba(0, 0, 0, .45)');
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, S, S);
+
+    ctx.save();
+    ctx.globalAlpha = 0.06;
+    for (let i = 0; i < 1500; i++) {
+      ctx.fillStyle = Math.random() > 0.5 ? '#ffffff' : '#000000';
+      ctx.fillRect(Math.random() * S, Math.random() * S, 1, 1);
+    }
+    ctx.restore();
+  }
+
+  function capturePhoto() {
+    const S = 480;
+    const canvas = document.createElement('canvas');
+    canvas.width = S;
+    canvas.height = S;
+    const ctx = canvas.getContext('2d');
+
+    if (cameraReady && video.videoWidth) {
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+      const side = Math.min(vw, vh);
+      const sx = (vw - side) / 2;
+      const sy = Math.max(0, (vh - side) * 0.35);
+
+      ctx.save();
+      ctx.translate(S, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, sx, sy, side, side, 0, 0, S, S);
+      ctx.restore();
+    } else {
+      drawPhantom(ctx, S);
+    }
+
+    grade(ctx, S);
+    return canvas.toDataURL('image/jpeg', 0.86);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* notes                                                               */
+  /* ------------------------------------------------------------------ */
+
+  function createNote(text, photo, stamp) {
+    noteCount += 1;
+
+    if (hint && hint.parentNode) hint.remove();
+
+    const el = document.createElement('article');
+    el.className = 'note printing';
+    el.dataset.no = String(noteCount).padStart(3, '0');
+    el.style.setProperty('--tilt', rand(-1.1, 1.1).toFixed(2) + 'deg');
+
+    el.innerHTML = `
+      <div class="note-head">
+        <span class="note-id">notiz #${el.dataset.no}</span>
+        <span class="note-meta"><b>${dateStr(stamp)}</b><i>${timeStr(stamp)}</i></span>
+      </div>
+      <div class="note-body">
+        <figure class="photo">
+          <img alt="foto von dir" src="${photo}">
+          <figcaption>du</figcaption>
+        </figure>
+        <p class="note-text"></p>
+      </div>
+      <div class="barcode" aria-hidden="true"></div>
+      <div class="note-foot">— ende der aussage —</div>
+    `;
+
+    el.querySelector('.note-text').textContent = text;
+    el.addEventListener('animationend', () => el.classList.remove('printing'), { once: true });
+
+    noteArea.appendChild(el);
+    return el;
+  }
+
+  function spawnStrips(noteEl, rel) {
+    const count = 16;
+    const stripW = rel.w / count;
+    const stageRect = stage.getBoundingClientRect();
+    const startY = shredder.getBoundingClientRect().bottom - stageRect.top - 8;
+    const fall = stageRect.height - startY + 90;
+
+    const nodes = [];
+    const frag = document.createDocumentFragment();
+
+    for (let i = 0; i < count; i++) {
+      const wrap = document.createElement('div');
+      wrap.className = 'strip';
+      wrap.style.left = (rel.left + i * stripW) + 'px';
+      wrap.style.top = startY + 'px';
+      wrap.style.width = (stripW + 0.6) + 'px';
+      wrap.style.height = rel.h + 'px';
+
+      const copy = noteEl.cloneNode(true);
+      copy.className = 'note note-clone';
+      copy.style.position = 'absolute';
+      copy.style.left = (-i * stripW) + 'px';
+      copy.style.top = '0px';
+      copy.style.width = rel.w + 'px';
+      copy.style.height = rel.h + 'px';
+      copy.style.margin = '0';
+      copy.style.transform = 'none';
+      copy.style.animation = 'none';
+
+      wrap.appendChild(copy);
+      frag.appendChild(wrap);
+      nodes.push(wrap);
+    }
+
+    stripsLayer.appendChild(frag);
+
+    nodes.forEach((node, i) => {
+      const drift = rand(-18, 18);
+      const rotate = rand(-10, 10);
+      const duration = rand(850, 1250);
+
+      const anim = node.animate([
+        { transform: 'translate3d(0, 0, 0) rotate(0deg)', opacity: 1 },
+        { transform: `translate3d(${drift * 0.5}px, ${fall * 0.5}px, 0) rotate(${rotate * 0.4}deg)`, opacity: 0.9, offset: 0.5 },
+        { transform: `translate3d(${drift}px, ${fall}px, 0) rotate(${rotate}deg)`, opacity: 0 }
+      ], {
+        duration,
+        delay: i * 13,
+        easing: 'cubic-bezier(.4, 0, .8, 1)',
+        fill: 'both'
+      });
+
+      anim.onfinish = () => node.remove();
+    });
+
+    setTimeout(() => nodes.forEach((node) => node.remove()), 3000);
+  }
+
+  async function shred(noteEl) {
+    const stageRect = stage.getBoundingClientRect();
+    const rect = noteEl.getBoundingClientRect();
+    const rel = {
+      left: rect.left - stageRect.left + (rect.width - noteEl.offsetWidth) / 2,
+      top: rect.top - stageRect.top + (rect.height - noteEl.offsetHeight) / 2,
+      w: noteEl.offsetWidth,
+      h: noteEl.offsetHeight
+    };
+
+    noteEl.style.setProperty('--feed', `-${rel.h + 30}px`);
+    void noteEl.offsetWidth;
+    noteEl.classList.add('feeding');
+
+    shredder.classList.add('active');
+    sfxShred();
+
+    await wait(560);
+    spawnStrips(noteEl, rel);
+    noteEl.remove();
+
+    await wait(340);
+    shredder.classList.remove('active');
+
+    await wait(430);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* submit                                                              */
+  /* ------------------------------------------------------------------ */
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (busy) return;
+
+    const text = input.value.trim();
+    if (!text) {
+      input.focus();
+      return;
+    }
+
+    busy = true;
+    input.value = '';
+    input.disabled = true;
+    logLine(text, 'cmd');
+
+    const stamp = new Date();
+
+    flash.animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 280, easing: 'ease-out' });
+    sfxClick();
+
+    if (!cameraReady && !cameraBlocked) {
+      logLine('kamera wird angefragt …', 'dim');
+      await Promise.race([ensureCamera(), wait(2200)]);
+    }
+
+    const photo = capturePhoto();
+
+    if (currentNote) {
+      const old = currentNote;
+      currentNote = null;
+      logLine(`notiz #${old.dataset.no} wandert in den shredder`, 'warn');
+      await shred(old);
+    }
+
+    const note = createNote(text, photo, stamp);
+    currentNote = note;
+
+    shredder.classList.add('printing');
+    setTimeout(() => shredder.classList.remove('printing'), 700);
+    sfxPrint();
+
+    logLine(`notiz #${note.dataset.no} gedruckt — ${dateStr(stamp)}, ${timeStr(stamp)}`, 'ok');
+
+    busy = false;
+    input.disabled = false;
+    input.focus();
+  }
+
+  form.addEventListener('submit', handleSubmit);
+
+  /* ------------------------------------------------------------------ */
+  /* start                                                               */
+  /* ------------------------------------------------------------------ */
+
+  updateCamBtn();
+  updateSoundBtn();
+
+  logLine('notiz-terminal v1.0 — bereit', 'ok');
+  logLine('tippe eine aussage und drücke ⏎', 'dim');
+  logLine('jede neue notiz schreddert die vorherige', 'dim');
+
+  window.addEventListener('pointerdown', () => {
+    if (!cameraReady && !cameraBlocked) ensureCamera();
+  }, { once: true });
+
+  stage.addEventListener('click', () => input.focus());
+  setTimeout(() => input.focus(), 250);
+
+})();
+</script>
+</body>
+</html>
