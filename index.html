@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>notiz-terminal</title>
+<title>Last Living Mind</title>
 <style>
   :root {
     --bg: #e6e5e0;
@@ -36,7 +36,7 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  button, input { font: inherit; color: inherit; }
+  button, input, select { font: inherit; color: inherit; }
 
   :focus-visible {
     outline: 2px solid var(--accent);
@@ -72,7 +72,6 @@
     font-weight: 500;
     letter-spacing: .2em;
     text-transform: uppercase;
-    color: var(--ink);
     white-space: nowrap;
     text-overflow: ellipsis;
   }
@@ -147,12 +146,233 @@
   .chip.warn,
   .chip.warn:hover { color: var(--accent); border-color: var(--accent); }
 
+  .chip[hidden] { display: none; }
+
   /* ---------------- workspace ---------------- */
 
   .workspace {
     flex: 1 1 auto;
     min-height: 0;
     display: flex;
+  }
+
+  .col-head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 48px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .col-title {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+
+  .col-count {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .col-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  .label {
+    margin: 0 0 8px;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ---------------- parcours ---------------- */
+
+  .course {
+    flex: 0 0 clamp(300px, 28vw, 400px);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+  }
+
+  .course .col-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .question {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.35;
+  }
+
+  .runsheet {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .rs-row {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 12px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .rs-row:first-child { border-top: 0; }
+
+  .rs-no,
+  .rs-state {
+    font-family: var(--mono);
+    font-size: 10px;
+  }
+
+  .rs-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+  .rs-row.active { color: var(--ink); }
+  .rs-row.active .rs-state { color: var(--accent); }
+  .rs-row.ok { color: var(--ink); }
+  .rs-row.fail .rs-state { color: var(--accent); }
+
+  .arena {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .paper {
+    padding: 14px 16px;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px var(--line), 0 8px 18px rgba(0, 0, 0, .06);
+  }
+
+  .paper-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .card-name {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.15;
+  }
+
+  .card-role {
+    margin: 0 0 12px;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .card-text {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .card-weak {
+    margin: 12px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  .strip-text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .paper.fail { box-shadow: inset 2px 0 0 var(--accent), inset 0 0 0 1px var(--line), 0 8px 18px rgba(0, 0, 0, .06); }
+
+  .pending .strip-text::after {
+    content: "";
+    animation: dots 1.2s steps(4, end) infinite;
+  }
+
+  @keyframes dots {
+    0% { content: ""; }
+    25% { content: " ."; }
+    50% { content: " . ."; }
+    75% { content: " . . ."; }
+  }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .countdown {
+    font-family: var(--mono);
+    font-size: 56px;
+    line-height: 1;
+  }
+
+  .meter {
+    position: relative;
+    height: 4px;
+    margin: 14px 0 4px;
+    background: var(--line);
+  }
+
+  .meter span {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    background: var(--ink);
+  }
+
+  .meter i {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    width: 1px;
+    background: var(--accent);
+  }
+
+  .slip {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
   }
 
   /* ---------------- stage ---------------- */
@@ -178,8 +398,6 @@
     align-items: center;
     width: min(520px, calc(100cqw - 32px), calc((100cqh - var(--sh-h) - 48px) / 1.4142));
   }
-
-  /* ---------------- shredder ---------------- */
 
   .shredder {
     position: relative;
@@ -237,8 +455,7 @@
     right: 26px;
     top: 16px;
     height: 26px;
-    background: repeating-linear-gradient(0deg,
-      #c4c1b8 0 1px, transparent 1px 6px);
+    background: repeating-linear-gradient(0deg, #c4c1b8 0 1px, transparent 1px 6px);
   }
 
   .sh-slot {
@@ -262,40 +479,18 @@
   }
 
   .shredder.active .led,
-  .shredder.printing .led { background: var(--accent); }
+  .shredder.printing .led,
+  .shredder.judging .led { background: var(--accent); }
 
   .shredder.active .sh-slot span { background: var(--accent); }
 
-  /* ---------------- sheet (A4, zehn Bänder) ---------------- */
+  /* ---------------- blatt (A4, zehn Bänder) ---------------- */
 
   .note-area {
     position: relative;
     z-index: 2;
     width: 100%;
   }
-
-  .hint {
-    width: 100%;
-    aspect-ratio: 1 / 1.4142;
-    padding: 20px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.7;
-  }
-
-  .hint b {
-    display: block;
-    margin-bottom: 8px;
-    color: var(--ink);
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: .16em;
-    text-transform: uppercase;
-  }
-
-  .hint span { display: block; }
 
   .note {
     position: relative;
@@ -333,7 +528,6 @@
   .front {
     position: relative;
     background: var(--paper);
-    color: var(--ink);
     box-shadow: inset 0 0 0 1px var(--line);
   }
 
@@ -415,11 +609,8 @@
     min-width: 0;
     overflow: hidden;
     white-space: nowrap;
-    font-family: var(--sans);
     font-size: 3.8cqw;
-    font-weight: 400;
     line-height: 1.15;
-    color: var(--ink);
   }
 
   .band-head {
@@ -507,55 +698,12 @@
   /* ---------------- archiv ---------------- */
 
   .gallery {
-    flex: 0 0 clamp(280px, 28vw, 380px);
+    flex: 0 0 clamp(260px, 24vw, 360px);
     min-height: 0;
     display: flex;
     flex-direction: column;
     background: var(--surface);
     border-left: 1px solid var(--line);
-  }
-
-  .g-head {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    height: 48px;
-    padding: 0 16px;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .g-title {
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: .16em;
-    text-transform: uppercase;
-    color: var(--ink);
-  }
-
-  .g-count {
-    font-family: var(--mono);
-    font-size: 9px;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-
-  .g-body {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    padding: 16px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--line-strong) transparent;
-  }
-
-  .g-section {
-    margin: 0 0 8px;
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: .16em;
-    text-transform: uppercase;
-    color: var(--muted);
   }
 
   .g-loose {
@@ -619,16 +767,10 @@
 
   .collage-head {
     grid-column: 1 / -1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
     font-family: var(--mono);
     font-size: 9px;
     color: var(--muted);
   }
-
-  .collage-head .chip { height: 24px; padding: 0 8px; font-family: var(--sans); font-size: 8px; }
 
   .collage-card {
     padding: 0 6px;
@@ -695,52 +837,22 @@
     border-top: 1px solid var(--line);
   }
 
-  .term-bar {
-    display: flex;
-    align-items: center;
-    height: 34px;
-    padding: 0 24px;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .term-title {
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: var(--ink);
-  }
-
-  .term-hint {
-    margin-left: auto;
-    font-size: 9px;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
   .log {
-    height: 132px;
+    height: 120px;
     overflow-y: auto;
     padding: 12px 24px 6px;
     font-family: var(--mono);
     font-size: 12px;
     line-height: 1.65;
-    color: var(--ink);
     scrollbar-width: thin;
     scrollbar-color: var(--line-strong) transparent;
   }
 
-  .log::-webkit-scrollbar { width: 8px; }
-  .log::-webkit-scrollbar-thumb { background: var(--line-strong); }
-  .log::-webkit-scrollbar-track { background: transparent; }
-
   .line { white-space: pre-wrap; word-break: break-word; }
   .line .mark { color: var(--line-strong); }
-  .line.cmd { margin-top: 6px; color: var(--ink); }
+  .line.cmd { margin-top: 6px; }
   .line.cmd::before { content: "› "; color: var(--accent); }
   .line.dim { color: var(--muted); }
-  .line.ok { color: var(--ink); }
   .line.warn { color: var(--accent); }
 
   .prompt {
@@ -778,7 +890,6 @@
     border: 0;
     outline: 0;
     background: transparent;
-    color: var(--ink);
     font-family: var(--mono);
     font-size: 14px;
     caret-color: var(--accent);
@@ -787,34 +898,70 @@
   #input::placeholder { color: var(--muted); }
   #input:disabled { opacity: .4; }
 
-  /* ---------------- compact / mobile ---------------- */
+  /* ---------------- modell-dialog ---------------- */
+
+  dialog {
+    width: min(420px, calc(100vw - 32px));
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  dialog::backdrop { background: rgba(26, 26, 24, .25); }
+
+  dialog form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+  }
+
+  dialog label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  dialog select,
+  dialog input {
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--paper);
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+
+  .dialog-note {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  /* ---------------- kompakt / mobil ---------------- */
 
   @media (max-height: 790px) {
-    :root { --sh-body: 78px; }
-    .log { height: 98px; }
-    .sh-vents { top: 12px; height: 20px; }
+    :root { --sh-body: 70px; }
+    .log { height: 88px; }
+    .sh-vents { display: none; }
     .sh-slot { margin-bottom: 10px; }
   }
 
-  @media (max-height: 720px) {
-    :root { --sh-body: 62px; }
-    .log { height: 78px; }
-    .sh-vents { display: none; }
-    .sh-slot { margin-bottom: 8px; }
-  }
-
-  @media (max-width: 760px) {
-    .workspace {
-      flex-direction: column;
-      overflow-y: auto;
-    }
-    .stage { flex: 0 0 100%; }
-    .gallery {
-      flex: 0 0 auto;
-      border-left: 0;
-      border-top: 1px solid var(--line);
-    }
-    .g-body { overflow: visible; }
+  @media (max-width: 1100px) {
+    body { overflow: auto; }
+    .app { height: auto; min-height: 100dvh; }
+    .workspace { flex-direction: column; }
+    .course, .gallery { flex: 0 0 auto; border: 0; border-top: 1px solid var(--line); }
+    .course { order: 2; }
+    .stage { order: 1; flex: 0 0 86vh; }
+    .gallery { order: 3; }
+    .col-body { overflow: visible; }
+    .terminal { position: sticky; bottom: 0; }
   }
 
   @media (max-width: 520px) {
@@ -822,22 +969,15 @@
     .brand { font-size: 9.5px; letter-spacing: .14em; }
     .chip { height: 28px; padding: 0 8px; font-size: 8.5px; }
     .stage { padding: 16px 10px 0; }
-    .log { height: 104px; padding: 10px 14px 4px; font-size: 11.5px; }
-    .term-bar { padding: 0 14px; }
-    .prompt { padding: 10px 14px 14px; }
-    .ps1 { font-size: 8.5px; }
+    .log { height: 84px; padding: 10px 14px 4px; font-size: 11.5px; }
+    .prompt { padding: 10px 14px 14px; gap: 8px; }
     #input { font-size: 16px; }
-    .term-hint { display: none; }
-  }
-
-  @media (max-width: 400px) {
-    .brand { font-size: 9px; }
-    .chip { font-size: 8px; letter-spacing: .06em; }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .card { transition-duration: .01ms; }
     .collage.glued { animation: none; }
+    .pending .strip-text::after { animation: none; content: " …"; }
   }
 </style>
 </head>
@@ -845,70 +985,103 @@
   <div class="app">
 
     <header class="topbar">
-      <div class="brand">notiz-terminal</div>
+      <div class="brand">last living mind</div>
       <div class="spacer"></div>
       <div class="cam" id="cam"><video id="video" playsinline muted autoplay></video></div>
+      <button class="chip" id="modelBtn" type="button">modell</button>
       <button class="chip" id="camBtn" type="button">kamera</button>
-      <button class="chip" id="soundBtn" type="button">ton</button>
+      <button class="chip" id="toneBtn" type="button">ton</button>
     </header>
 
     <div class="workspace" id="workspace">
+      <aside class="course" aria-label="parcours">
+        <div class="col-head">
+          <span class="col-title">parcours</span>
+          <span class="col-count" id="runCount"></span>
+        </div>
+        <div class="col-body" id="courseBody">
+          <section>
+            <h2 class="label">frage</h2>
+            <p class="question" id="questionEl">…</p>
+          </section>
+          <section>
+            <h2 class="label">laufzettel</h2>
+            <ol class="runsheet" id="runsheetEl"></ol>
+          </section>
+          <section class="arena" id="arenaEl" aria-live="polite"></section>
+        </div>
+      </aside>
+
       <main class="stage" id="stage">
         <div class="machine">
           <div class="shredder" id="shredder">
             <div class="sh-cap">
               <span class="led" aria-hidden="true"></span>
-              <span class="sh-brand">shredder / typ 3000</span>
+              <span class="sh-brand">stele / geltende meinung</span>
             </div>
             <div class="sh-body">
               <div class="sh-vents" aria-hidden="true"></div>
               <div class="sh-slot" aria-hidden="true"><span></span></div>
             </div>
           </div>
-
-          <div class="note-area" id="noteArea">
-            <div class="hint" id="hint">
-              <b>noch keine notiz</b>
-              <span>tippe unten eine aussage —<br>sie wird gedruckt, gewendet, dann geschnitten.<br>die streifen gehen ins archiv.</span>
-            </div>
-          </div>
+          <div class="note-area" id="noteArea"></div>
         </div>
-
         <div class="flash" id="flash" aria-hidden="true"></div>
       </main>
 
       <aside class="gallery" id="gallery" aria-label="archiv">
-        <div class="g-head">
-          <span class="g-title">archiv</span>
-          <span class="g-count" id="galleryCount"></span>
+        <div class="col-head">
+          <span class="col-title">archiv</span>
+          <span class="col-count" id="galleryCount"></span>
           <span class="spacer"></span>
           <button class="chip" id="resetBtn" type="button">archiv: leeren</button>
         </div>
-        <div class="g-body" id="galleryBody">
-          <h2 class="g-section">lose streifen</h2>
+        <div class="col-body" id="galleryBody">
+          <h2 class="label">lose streifen</h2>
           <div class="g-loose" id="looseList"></div>
-          <h2 class="g-section">collagen</h2>
+          <h2 class="label">collagen</h2>
           <div class="g-collages" id="collageList"></div>
         </div>
       </aside>
     </div>
 
     <section class="terminal">
-      <div class="term-bar">
-        <span class="term-title">notiz-terminal — /dev/aussage</span>
-        <span class="term-hint">⏎ = drucken</span>
-      </div>
-      <div class="log" id="log" aria-live="polite"></div>
+      <div class="log" id="logEl" aria-live="polite"></div>
       <form class="prompt" id="form" autocomplete="off">
-        <label class="ps1" for="input">aussage</label>
-        <input id="input" name="aussage" type="text" maxlength="280" autocomplete="off"
-               autocapitalize="sentences" spellcheck="false" placeholder="was ist gerade wahr?" />
+        <label class="ps1" for="input" id="ps1El">bereit</label>
+        <input id="input" name="eingabe" type="text" maxlength="280" autocomplete="off"
+               autocapitalize="sentences" spellcheck="false" disabled />
+        <button class="chip" id="micBtn" type="button" hidden>sprechen</button>
       </form>
     </section>
 
   </div>
 
   <div class="fly" id="flyLayer" aria-hidden="true"></div>
+
+  <dialog id="modelDialog">
+    <form method="dialog" id="modelForm">
+      <h2 class="label">modell</h2>
+      <label>
+        <span class="label">anbieter</span>
+        <select id="providerSelect">
+          <option value="lokal">lokal (ollama / openai-kompatibel)</option>
+          <option value="claude">claude</option>
+          <option value="andere">andere api</option>
+        </select>
+      </label>
+      <label>
+        <span class="label">modellname</span>
+        <input id="modelInput" list="modelList" spellcheck="false" />
+        <datalist id="modelList"></datalist>
+      </label>
+      <p class="dialog-note" id="modelNote"></p>
+      <div class="actions">
+        <button class="chip" value="cancel" type="submit">abbrechen</button>
+        <button class="chip on" value="save" type="submit">übernehmen</button>
+      </div>
+    </form>
+  </dialog>
 
 <script>
 (() => {
@@ -921,21 +1094,33 @@
   const noteArea = $('#noteArea');
   const flyLayer = $('#flyLayer');
   const shredder = $('#shredder');
-  const hint = $('#hint');
-  const logEl = $('#log');
+  const logEl = $('#logEl');
   const form = $('#form');
   const input = $('#input');
+  const ps1El = $('#ps1El');
+  const micBtn = $('#micBtn');
   const video = $('#video');
   const camWrap = $('#cam');
   const camBtn = $('#camBtn');
-  const soundBtn = $('#soundBtn');
+  const toneBtn = $('#toneBtn');
+  const modelBtn = $('#modelBtn');
   const flash = $('#flash');
+  const questionEl = $('#questionEl');
+  const runsheetEl = $('#runsheetEl');
+  const arenaEl = $('#arenaEl');
+  const courseBody = $('#courseBody');
+  const runCountEl = $('#runCount');
   const galleryEl = $('#gallery');
   const galleryBodyEl = $('#galleryBody');
   const galleryCountEl = $('#galleryCount');
   const looseListEl = $('#looseList');
   const collageListEl = $('#collageList');
   const resetBtn = $('#resetBtn');
+  const modelDialog = $('#modelDialog');
+  const providerSelect = $('#providerSelect');
+  const modelInput = $('#modelInput');
+  const modelList = $('#modelList');
+  const modelNote = $('#modelNote');
 
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const rand = (min, max) => min + Math.random() * (max - min);
@@ -943,27 +1128,36 @@
   const p2 = (n) => String(n).padStart(2, '0');
   const dateStr = (d) => `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()}`;
   const timeStr = (d) => `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
+  const flat = (text) => (text || '').replace(/\s*\n\s*/g, ' ').trim();
+  const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
   // Ein Blatt: A4 hoch, zehn gleich hohe Bänder, jedes Band eine Zeile.
   const BAND_COUNT = 10;
   const A4_RATIO = Math.SQRT2;
   const NOTE_ID_DIGITS = 4;
+  const START_ID = '0000';
   const FLIP_HOLD_FRONT = 7000;
   const FLIP_HOLD_BACK = 4500;
+  const MAX_STATEMENT = 280;
+  const MAX_ANSWER = 400;
+  const REJECT_HOLD_MS = 6000;
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let noteCount = 0;
   let collageCount = 0;
+  let rejectionCount = 0;
   let currentNote = null;
   let busy = false;
 
-  let cameraReady = false;
-  let cameraBlocked = false;
-  let cameraPromise = null;
-
-  let soundOn = true;
-  try { soundOn = localStorage.getItem('nt-sound') !== 'off'; } catch (err) { /* file:// ohne storage */ }
+  const store = {
+    get(key, fallback) {
+      try { return localStorage.getItem(key) ?? fallback; } catch (err) { return fallback; }
+    },
+    set(key, value) {
+      try { localStorage.setItem(key, value); } catch (err) { /* file:// ohne storage */ }
+    }
+  };
 
   /* ------------------------------------------------------------------ */
   /* log                                                                 */
@@ -979,117 +1173,139 @@
       const mark = document.createElement('span');
       mark.className = 'mark';
       mark.textContent = '· ';
-      el.appendChild(mark);
-      el.appendChild(document.createTextNode(text));
+      el.append(mark, document.createTextNode(text));
     }
 
     logEl.appendChild(el);
-    while (logEl.childElementCount > 80) logEl.firstElementChild.remove();
+    while (logEl.childElementCount > 120) logEl.firstElementChild.remove();
     logEl.scrollTop = logEl.scrollHeight;
   }
 
   /* ------------------------------------------------------------------ */
-  /* sound                                                               */
+  /* eingabe                                                             */
   /* ------------------------------------------------------------------ */
 
-  let actx = null;
+  // Der Parcours fragt linear: ask() wartet, bis Enter gedrückt wird.
+  let pendingAsk = null;
+  let spokenInput = false;
 
-  function audio() {
-    if (!soundOn) return null;
-    if (!actx) {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return null;
-      try { actx = new Ctx(); } catch (err) { return null; }
-    }
-    if (actx.state === 'suspended') actx.resume();
-    return actx;
+  function ask(label, { placeholder = '', initial = '', maxLength = MAX_STATEMENT, allowEmpty = false } = {}) {
+    ps1El.textContent = label;
+    input.placeholder = placeholder;
+    input.maxLength = maxLength;
+    input.value = initial;
+    input.disabled = false;
+    spokenInput = false;
+    micBtn.disabled = false;
+    setTimeout(() => input.focus(), 30);
+    return new Promise((resolve) => { pendingAsk = { resolve, allowEmpty }; });
   }
 
-  function noiseBurst(ac, { dur = 0.4, freq = 1200, q = 1, vol = 0.06, when = 0, type = 'bandpass' } = {}) {
-    const frames = Math.max(1, Math.ceil(ac.sampleRate * dur));
-    const buffer = ac.createBuffer(1, frames, ac.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < frames; i++) data[i] = Math.random() * 2 - 1;
-
-    const src = ac.createBufferSource();
-    src.buffer = buffer;
-
-    const filter = ac.createBiquadFilter();
-    filter.type = type;
-    filter.frequency.value = freq;
-    filter.Q.value = q;
-
-    const gain = ac.createGain();
-    const t = ac.currentTime + when;
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(vol, t + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-
-    src.connect(filter).connect(gain).connect(ac.destination);
-    src.start(t);
-    src.stop(t + dur + 0.02);
+  function lockInput(label = 'prüfung') {
+    ps1El.textContent = label;
+    input.value = '';
+    input.placeholder = '';
+    input.disabled = true;
+    micBtn.disabled = true;
+    stopListening();
   }
 
-  function blip(ac, { freq = 220, dur = 0.12, vol = 0.05, when = 0, type = 'sine', slideTo = null } = {}) {
-    const t = ac.currentTime + when;
-    const osc = ac.createOscillator();
-    const gain = ac.createGain();
-
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, t);
-    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
-
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(vol, t + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-
-    osc.connect(gain).connect(ac.destination);
-    osc.start(t);
-    osc.stop(t + dur + 0.02);
-  }
-
-  function sfxClick() {
-    const ac = audio();
-    if (!ac) return;
-    noiseBurst(ac, { dur: 0.055, freq: 3000, q: 1.6, vol: 0.045, type: 'highpass' });
-  }
-
-  // Ein Tick pro Zeile, solange der Druckkopf läuft.
-  function sfxPrint(durationMs) {
-    const ac = audio();
-    if (!ac) return;
-    const seconds = durationMs / 1000;
-    for (let i = 0; i < BAND_COUNT; i++) {
-      noiseBurst(ac, { dur: 0.045, freq: 2400, q: 2.5, vol: 0.03, when: i * seconds / BAND_COUNT });
-    }
-    noiseBurst(ac, { dur: seconds, freq: 1500, q: 0.7, vol: 0.016 });
-    blip(ac, { freq: 150, dur: 0.09, vol: 0.035, type: 'triangle', slideTo: 90 });
-  }
-
-  // Ein kurzer Klick pro Schnitt.
-  function sfxCut() {
-    const ac = audio();
-    if (!ac) return;
-    noiseBurst(ac, { dur: 0.07, freq: 2600, q: 1.2, vol: 0.05, type: 'highpass' });
-    blip(ac, { freq: 180, dur: 0.06, vol: 0.03, type: 'triangle', slideTo: 110 });
-  }
-
-  function updateSoundBtn() {
-    soundBtn.textContent = soundOn ? 'ton: an' : 'ton: aus';
-    soundBtn.classList.toggle('on', soundOn);
-  }
-
-  soundBtn.addEventListener('click', () => {
-    soundOn = !soundOn;
-    try { localStorage.setItem('nt-sound', soundOn ? 'on' : 'off'); } catch (err) { /* egal */ }
-    updateSoundBtn();
-    if (soundOn) sfxClick();
-    input.focus();
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!pendingAsk) return;
+    const value = input.value.trim();
+    if (!value && !pendingAsk.allowEmpty) return;
+    const { resolve } = pendingAsk;
+    pendingAsk = null;
+    const viaSpeech = spokenInput;
+    lockInput();
+    resolve({ text: value, viaSpeech });
   });
 
   /* ------------------------------------------------------------------ */
-  /* camera                                                              */
+  /* sprache: eingabe (web speech) und stimmen (speechSynthesis)        */
   /* ------------------------------------------------------------------ */
+
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+
+  function stopListening() {
+    if (!recognition) return;
+    try { recognition.stop(); } catch (err) { /* schon beendet */ }
+    recognition = null;
+    micBtn.classList.remove('on');
+  }
+
+  micBtn.hidden = !Recognition;
+  micBtn.addEventListener('click', () => {
+    if (recognition) {
+      stopListening();
+      return;
+    }
+    const base = input.value ? input.value + ' ' : '';
+    try {
+      recognition = new Recognition();
+      recognition.lang = 'de-DE';
+      recognition.interimResults = true;
+      recognition.onresult = (event) => {
+        const heard = Array.from(event.results).map((result) => result[0].transcript).join('');
+        input.value = (base + heard).slice(0, input.maxLength);
+        spokenInput = true;
+      };
+      recognition.onerror = (event) => logLine(`spracheingabe: ${event.error}`, 'warn');
+      recognition.onend = () => { recognition = null; micBtn.classList.remove('on'); input.focus(); };
+      recognition.start();
+      micBtn.classList.add('on');
+    } catch (err) {
+      recognition = null;
+      logLine('spracheingabe nicht verfügbar', 'warn');
+    }
+  });
+
+  let toneOn = store.get('llm-ton', 'an') !== 'aus';
+  let voices = [];
+  const loadVoices = () => { voices = 'speechSynthesis' in window ? speechSynthesis.getVoices() : []; };
+  if ('speechSynthesis' in window) {
+    loadVoices();
+    speechSynthesis.addEventListener('voiceschanged', loadVoices);
+  }
+
+  // Stimme aus `## Stimme`; fehlt sie auf dem Rechner, nimmt sie irgendeine deutsche.
+  function speak(text, voice = {}) {
+    if (!toneOn || !('speechSynthesis' in window) || !text) return Promise.resolve();
+    return new Promise((resolve) => {
+      const utterance = new SpeechSynthesisUtterance(text);
+      const german = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('de'));
+      const wanted = (voice.name || '').toLowerCase();
+      utterance.voice = (wanted && german.find((v) => v.name.toLowerCase().includes(wanted))) || german[0] || null;
+      utterance.lang = 'de-DE';
+      utterance.rate = Number(voice.tempo) || 1;
+      utterance.pitch = Number(voice.hoehe) || 1;
+      const guard = setTimeout(resolve, 3000 + text.length * 110);
+      utterance.onend = utterance.onerror = () => { clearTimeout(guard); resolve(); };
+      speechSynthesis.speak(utterance);
+    });
+  }
+
+  function updateToneBtn() {
+    toneBtn.textContent = toneOn ? 'ton: an' : 'ton: aus';
+    toneBtn.classList.toggle('on', toneOn);
+  }
+
+  toneBtn.addEventListener('click', () => {
+    toneOn = !toneOn;
+    store.set('llm-ton', toneOn ? 'an' : 'aus');
+    if (!toneOn && 'speechSynthesis' in window) speechSynthesis.cancel();
+    updateToneBtn();
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* kamera                                                              */
+  /* ------------------------------------------------------------------ */
+
+  let cameraReady = false;
+  let cameraBlocked = false;
+  let cameraPromise = null;
 
   function updateCamBtn() {
     camBtn.textContent = cameraReady ? 'kamera: an' : 'kamera: aus';
@@ -1111,14 +1327,11 @@
         video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 720 } },
         audio: false
       });
-
       const timeout = new Promise((resolve) => setTimeout(() => resolve(null), 8000));
       const stream = await Promise.race([request, timeout]);
 
       if (!stream) {
-        request
-          .then((lateStream) => lateStream.getTracks().forEach((track) => track.stop()))
-          .catch(() => {});
+        request.then((late) => late.getTracks().forEach((track) => track.stop())).catch(() => {});
         const timeoutError = new Error('kamera-timeout');
         timeoutError.name = 'TimeoutError';
         throw timeoutError;
@@ -1129,23 +1342,21 @@
 
       if (!video.videoWidth) {
         await new Promise((resolve) => {
-          const done = () => resolve();
-          video.addEventListener('loadedmetadata', done, { once: true });
-          setTimeout(done, 1200);
+          video.addEventListener('loadedmetadata', resolve, { once: true });
+          setTimeout(resolve, 1200);
         });
       }
 
       cameraReady = true;
       cameraBlocked = false;
       updateCamBtn();
-      logLine('kamera aktiv — dein gesicht kommt auf den zettel', 'ok');
+      logLine('kamera aktiv — dein gesicht kommt auf das blatt, wenn du gewinnst', 'ok');
       return true;
     } catch (err) {
       cameraReady = false;
       cameraBlocked = true;
       updateCamBtn();
-      const reason = err && err.name ? err.name : 'fehler';
-      logLine(`kamera nicht verfügbar (${reason}) — phantom-porträt wird verwendet`, 'warn');
+      logLine(`kamera nicht verfügbar (${err && err.name ? err.name : 'fehler'}) — phantom-porträt`, 'warn');
       return false;
     }
   }
@@ -1153,9 +1364,7 @@
   function ensureCamera() {
     if (cameraReady) return Promise.resolve(true);
     if (cameraBlocked) return Promise.resolve(false);
-    if (!cameraPromise) {
-      cameraPromise = startCamera().finally(() => { cameraPromise = null; });
-    }
+    if (!cameraPromise) cameraPromise = startCamera().finally(() => { cameraPromise = null; });
     return cameraPromise;
   }
 
@@ -1170,14 +1379,12 @@
       cameraBlocked = false;
       await ensureCamera();
     }
-    input.focus();
   });
 
   /* ------------------------------------------------------------------ */
-  /* photo                                                               */
+  /* porträt                                                             */
   /* ------------------------------------------------------------------ */
 
-  // Porträt im A4-Hochformat, schwarz-weiß, kontrastreich (PROTOKOLL.md, Rückseite).
   const PHOTO_W = 480;
   const PHOTO_H = Math.round(PHOTO_W * A4_RATIO);
   const PHOTO_CONTRAST = 1.35;
@@ -1201,7 +1408,6 @@
     ctx.beginPath();
     ctx.ellipse(w * 0.5, h * 0.38, w * 0.19, w * 0.24, 0, 0, Math.PI * 2);
     ctx.fill();
-
     ctx.beginPath();
     ctx.ellipse(w * 0.5, h * 0.98, w * 0.46, h * 0.3, 0, Math.PI, Math.PI * 2);
     ctx.fill();
@@ -1255,23 +1461,17 @@
     return slices;
   }
 
-  function capturePhoto() {
+  function capturePhoto(usePhantom = false) {
     const canvas = document.createElement('canvas');
     canvas.width = PHOTO_W;
     canvas.height = PHOTO_H;
     const ctx = canvas.getContext('2d');
 
-    if (cameraReady && video.videoWidth) {
-      drawCameraFrame(ctx, PHOTO_W, PHOTO_H);
-    } else {
-      drawPhantom(ctx, PHOTO_W, PHOTO_H);
-    }
+    if (!usePhantom && cameraReady && video.videoWidth) drawCameraFrame(ctx, PHOTO_W, PHOTO_H);
+    else drawPhantom(ctx, PHOTO_W, PHOTO_H);
 
     applyMonochrome(ctx, PHOTO_W, PHOTO_H);
-    return {
-      full: canvas.toDataURL('image/jpeg', 0.86),
-      slices: sliceIntoBands(canvas)
-    };
+    return { full: canvas.toDataURL('image/jpeg', 0.86), slices: sliceIntoBands(canvas) };
   }
 
   /* ------------------------------------------------------------------ */
@@ -1305,7 +1505,6 @@
   }
 
   // Die Aussage läuft mit „ · “ wiederholt über alle zehn Zeilen.
-  // Umbruch an Wortgrenzen; die letzte Zeile endet hart, auch mitten im Wort.
   function layoutLines(text) {
     const tokens = [...text.split(/\s+/).filter(Boolean), REPEAT_SEPARATOR];
     let index = 0;
@@ -1357,39 +1556,30 @@
   /* blatt                                                               */
   /* ------------------------------------------------------------------ */
 
-  // Der Prototyp hat kein Gate: Kriterien ja, Zahlen nein (PROTOKOLL.md, Felder).
-  const GATE_CRITERIA = ['relevanz', 'konsistenz', 'begründung', 'provokation'];
-  const GATE_NO_VALUE = '—';
-  const ANNAHME_REASON = 'höhere anschlussfähigkeit bei geringerem provokationsanteil';
-
-  // Felder in der Reihenfolge der Textbausteine A und B.
-  function protocolFields({ stamp, textLength, previousId }) {
-    const first = !previousId;
+  // Band 10 trägt das Kurzprotokoll; das volle Protokoll druckt der Parcours als Zettel.
+  function protocolFields(strip) {
+    if (strip.noteId === START_ID) {
+      return [['setzung', 'startaussage (fragen.md)'], ['parcours', 'keiner'], ['schnitt', 'nicht ausgelöst']];
+    }
+    const stamp = new Date(strip.stamp);
     return [
       ['zeit', `${dateStr(stamp)} ${timeStr(stamp)}`],
-      ['eingang', `tastatur, ${textLength} z.`],
-      ['prüfmaßstab', 'intern (v4.2)'],
-      ['einsicht', 'teilweise'],
-      ['prüfung', 'bestanden'],
-      ...(first ? [] : GATE_CRITERIA.map((name) => [name, GATE_NO_VALUE])),
-      ['entscheidung', 'annahme'],
-      ...(first ? [] : [['ablösung', `#${previousId}`]]),
-      ['grund', first ? 'keine vorherige meinung' : ANNAHME_REASON],
-      ['schnitt', first ? 'nicht ausgelöst' : 'durch besucher*in ausgelöst']
+      ['eingang', `${strip.input || 'tastatur'}, ${strip.textLength} z.`],
+      ['parcours', strip.course || '—'],
+      ['ablösung', `#${strip.previousId}`],
+      ['schnitt', 'durch besucher*in ausgelöst']
     ];
   }
 
-  const protocolTitle = (previousId) => `system-protokoll / ${previousId ? 'annahme' : 'erstbesetzung'}`;
-
-  function buildProtocol(meta) {
-    const run = protocolFields(meta).map(([key, value]) => `<span>${key} <b>${value}</b></span>`).join(' · ');
+  function buildProtocol(strip) {
+    const title = strip.noteId === START_ID ? 'system-protokoll / startaussage' : 'system-protokoll / annahme';
+    const run = protocolFields(strip)
+      .map(([key, value]) => `<span>${escapeHtml(key)} <b>${escapeHtml(value)}</b></span>`)
+      .join(' · ');
 
     return `
       <div class="protocol">
-        <div class="protocol-head">
-          <span>${protocolTitle(meta.previousId)}</span>
-          <span>#${meta.noteId}</span>
-        </div>
+        <div class="protocol-head"><span>${title}</span><span>#${escapeHtml(strip.noteId)}</span></div>
         <div class="protocol-run">${run}</div>
       </div>
     `;
@@ -1402,6 +1592,8 @@
       stamp: data.stamp,
       textLength: data.textLength,
       previousId: data.previousId,
+      input: data.input,
+      course: data.protocol ? data.protocol.short : '',
       pos,
       line,
       slice: data.slices[pos]
@@ -1415,10 +1607,9 @@
     const stamp = new Date(strip.stamp);
 
     if (strip.pos === 0) {
-      band.classList.add('band-first');
       const head = document.createElement('div');
       head.className = 'band-head';
-      head.innerHTML = `<span>notiz #${strip.noteId} · geltende meinung</span><span>${dateStr(stamp)} ${timeStr(stamp)}</span>`;
+      head.innerHTML = `<span>notiz #${escapeHtml(strip.noteId)} · geltende meinung</span><span>${dateStr(stamp)} ${timeStr(stamp)}</span>`;
       band.appendChild(head);
     }
 
@@ -1435,12 +1626,7 @@
 
     if (strip.pos === BAND_COUNT - 1) {
       band.classList.add('band-last');
-      band.insertAdjacentHTML('beforeend', buildProtocol({
-        noteId: strip.noteId,
-        stamp,
-        textLength: strip.textLength,
-        previousId: strip.previousId
-      }));
+      band.insertAdjacentHTML('beforeend', buildProtocol(strip));
     }
 
     return band;
@@ -1459,8 +1645,6 @@
   }
 
   function createNote(data) {
-    if (hint && hint.parentNode) hint.remove();
-
     const el = document.createElement('article');
     el.className = 'note';
     el.dataset.no = data.id;
@@ -1488,6 +1672,21 @@
 
     noteArea.appendChild(el);
     return el;
+  }
+
+  function makeNoteData({ id, text, previousId, photo, input: via, protocol }) {
+    return {
+      id,
+      stamp: new Date().toISOString(),
+      text,
+      textLength: text.length,
+      previousId,
+      input: via,
+      protocol,
+      lines: layoutLines(text),
+      photo: photo.full,
+      slices: photo.slices
+    };
   }
 
   /* ------------------------------------------------------------------ */
@@ -1526,37 +1725,44 @@
     void noteEl.offsetWidth;
   }
 
+  // Der Vorgänger zeigt beim Sprechen sein Gesicht.
+  function showPortrait(noteEl) {
+    stopFlip(noteEl);
+    noteEl.classList.add('flipped');
+  }
+
   /* ------------------------------------------------------------------ */
   /* drucken                                                             */
   /* ------------------------------------------------------------------ */
 
-  // Das Blatt hängt am Schlitz und wächst nach unten; der Druckkopf läuft mit.
   const PRINT_MS = 1400;
+  const PAPER_PRINT_MS = 450;
 
   function settle(animation) {
     return animation.finished.catch(() => {});
   }
 
+  // Wachsen von oben nach unten — für Blatt, Karte und Streifen.
+  function reveal(el, duration) {
+    if (reducedMotion.matches) return Promise.resolve();
+    return settle(el.animate([
+      { clipPath: 'inset(0 -40px 100% -40px)' },
+      { clipPath: 'inset(0 -40px -40px -40px)' }
+    ], { duration, easing: 'linear' }));
+  }
+
   async function printNote(noteEl) {
     shredder.classList.add('printing');
-    sfxPrint(PRINT_MS);
 
     if (!reducedMotion.matches) {
       const head = document.createElement('div');
       head.className = 'print-head';
       noteArea.appendChild(head);
-
-      const timing = { duration: PRINT_MS, easing: 'linear' };
-      const reveal = noteEl.animate([
-        { clipPath: 'inset(0 -40px 100% -40px)' },
-        { clipPath: 'inset(0 -40px -40px -40px)' }
-      ], timing);
       head.animate([
         { transform: 'translateY(0)' },
         { transform: `translateY(${noteEl.offsetHeight}px)` }
-      ], timing);
-
-      await settle(reveal);
+      ], { duration: PRINT_MS, easing: 'linear' });
+      await reveal(noteEl, PRINT_MS);
       head.remove();
     }
 
@@ -1568,8 +1774,6 @@
   /* schneiden                                                           */
   /* ------------------------------------------------------------------ */
 
-  // Das Blatt bleibt stehen; die Klinge fährt von unten nach oben,
-  // hält an jeder Fuge und lässt das Band darunter fallen.
   const BLADE_STEP_MS = 180;
   const BLADE_PAUSE_MS = 110;
   const BLADE_OVERHANG = 10;
@@ -1619,8 +1823,8 @@
     const r = el.getBoundingClientRect();
     const body = galleryBodyEl.getBoundingClientRect();
     const area = workspaceEl.getBoundingClientRect();
-    const top = Math.max(body.top, area.top);
-    const bottom = Math.min(body.bottom, area.bottom);
+    const top = Math.max(body.top, area.top, 0);
+    const bottom = Math.min(body.bottom, area.bottom, window.innerHeight);
     return r.width > 0 && r.bottom > top && r.top < bottom;
   }
 
@@ -1687,7 +1891,6 @@
 
     for (let pos = BAND_COUNT - 1; pos >= 0; pos--) {
       await moveBlade(blade, rect.top + pos * bandH);
-      sfxCut();
       landings.push(dropPiece(pieces[pos], strips[pos]));
       await wait(BLADE_PAUSE_MS);
     }
@@ -1705,11 +1908,11 @@
   /* ------------------------------------------------------------------ */
 
   // IndexedDB, weil zehn Fotostreifen pro Blatt localStorage sprengen.
-  const DB_NAME = 'notiz-terminal';
+  const DB_NAME = 'last-living-mind';
   const DB_STORE = 'archiv';
   const DB_KEY = 'zustand';
 
-  const archive = { loose: [], collages: [] };
+  const archive = { loose: [], collages: [], current: null };
   let db = null;
 
   function openArchiveDb() {
@@ -1745,8 +1948,10 @@
       tx.objectStore(DB_STORE).put({
         noteCount,
         collageCount,
+        rejectionCount,
         loose: archive.loose,
-        collages: archive.collages
+        collages: archive.collages,
+        current: archive.current
       }, DB_KEY);
       tx.onerror = () => logLine('archiv: speichern fehlgeschlagen', 'warn');
     } catch (err) {
@@ -1766,12 +1971,14 @@
     if (state) {
       noteCount = Number(state.noteCount) || 0;
       collageCount = Number(state.collageCount) || 0;
+      rejectionCount = Number(state.rejectionCount) || 0;
       archive.loose = Array.isArray(state.loose) ? state.loose : [];
       archive.collages = Array.isArray(state.collages) ? state.collages : [];
+      archive.current = state.current || null;
     }
 
     renderGallery();
-    logLine(`archiv geladen — ${archive.loose.length} lose streifen, ${archive.collages.length} collagen`, 'dim');
+    logLine(`archiv geladen — ${archive.loose.length} lose streifen, ${archive.collages.length} collagen, ${rejectionCount} abgewiesen`, 'dim');
   }
 
   /* ------------------------------------------------------------------ */
@@ -1795,7 +2002,7 @@
   }
 
   function updateGalleryCount() {
-    galleryCountEl.textContent = `${archive.loose.length} lose · ${archive.collages.length} collagen`;
+    galleryCountEl.textContent = `${archive.loose.length} lose · ${archive.collages.length} collagen · ${rejectionCount} abgewiesen`;
   }
 
   function renderLooseStrip(strip, arriving) {
@@ -1857,14 +2064,7 @@
 
     const head = document.createElement('div');
     head.className = 'collage-head';
-    const caption = document.createElement('span');
-    caption.textContent = `collage #${collage.id} · ${dateStr(new Date(collage.created))}`;
-    const saveBtn = document.createElement('button');
-    saveBtn.type = 'button';
-    saveBtn.className = 'chip collage-save';
-    saveBtn.dataset.collage = collage.id;
-    saveBtn.textContent = 'speichern';
-    head.append(caption, saveBtn);
+    head.textContent = `collage #${collage.id} · ${dateStr(new Date(collage.created))}`;
 
     const cardWrap = document.createElement('div');
     cardWrap.className = 'collage-card';
@@ -1940,12 +2140,6 @@
   });
 
   galleryEl.addEventListener('click', (event) => {
-    const saveBtn = event.target.closest('.collage-save');
-    if (saveBtn) {
-      const collage = archive.collages.find((item) => item.id === saveBtn.dataset.collage);
-      if (collage) saveCollage(collage, saveBtn);
-      return;
-    }
     const label = event.target.closest('.g-label, .collage-labels span');
     if (label) {
       stickyNote = stickyNote === label.dataset.note ? null : label.dataset.note;
@@ -2004,15 +2198,6 @@
     resetBtn.classList.remove('warn');
   }
 
-  function clearArchive() {
-    archive.loose = [];
-    archive.collages = [];
-    stickyNote = null;
-    saveArchive();
-    renderGallery();
-    logLine('archiv geleert', 'warn');
-  }
-
   resetBtn.addEventListener('click', () => {
     if (busy) return;
     if (!resetArmed) {
@@ -2023,358 +2208,838 @@
       return;
     }
     disarmReset();
-    clearArchive();
+    archive.loose = [];
+    archive.collages = [];
+    rejectionCount = 0;
+    stickyNote = null;
+    saveArchive();
+    renderGallery();
+    logLine('archiv geleert — das hängende blatt bleibt', 'warn');
   });
 
   /* ------------------------------------------------------------------ */
-  /* archiv: collage speichern                                           */
+  /* einrichtung: fragen.md, parcours.md, filter/*.md                    */
   /* ------------------------------------------------------------------ */
 
-  // Poster als PDF: Seite 1 Vorderseite, Seite 2 Rückseite (Ausnahme zu Regel 6).
-  // Format A2 hoch, beidseitig druckbar (Wenden an der langen Kante): Die Collage
-  // steht mittig, Versätze sind auf der Rückseite gespiegelt, damit sie deckt.
-  // Maße wie im Blatt: 1 u entspricht 1cqw, ein Band ist 14,142 u hoch.
-  const POSTER_PX_W = 2480;
-  const POSTER_PX_H = Math.round(POSTER_PX_W * Math.SQRT2);
-  const POSTER_PT_W = 1190.55;
-  const POSTER_PT_H = 1683.78;
-  const POSTER_COLLAGE_W = 1984;
-  const POSTER_CAPTION_SIZE = 30;
-  const POSTER_LABEL_SIZE = 24;
-  const POSTER_LABEL_GAP = 40;
-  const POSTER_HAIRLINE = 2;
-  const POSTER_JPEG_QUALITY = 0.92;
-  const EXPORT_OFFSET_SCALE = POSTER_COLLAGE_W / 260;
-  const EXPORT_SANS = '"Helvetica Neue", Helvetica, Arial, sans-serif';
-  const EXPORT_MONO = '"SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace';
+  const MECHANICS = ['urteil', 'rueckfragen', 'vorgaenger', 'saal', 'immer'];
+  const MODEL_MECHANICS = ['urteil', 'rueckfragen', 'vorgaenger'];
 
-  const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  // Eingebaut für den Fall, dass die Seite ohne Server (file://) geöffnet wird.
+  const DEFAULT_SETUP = {
+    question: 'Ergänze oder widerlege den Satz, der gerade hängt.',
+    startText: 'Wahr ist, was zuletzt stehen bleibt.',
+    course: [
+      ['tuersteher', 'Der Türsteher', 'T', 'prüft den Zugang', 'urteil', 'Kurz und klar, sonst bleibst du draußen.'],
+      ['archivarin', 'Die Archivarin', 'A', 'prüft Behauptungen', 'urteil', 'Woher weißt du das?'],
+      ['skeptikerin', 'Die Skeptikerin', 'S', 'stellt drei Rückfragen', 'rueckfragen', 'Drei Fragen.'],
+      ['saal', 'Der Saal', 'Sa', 'die Anwesenden entscheiden', 'saal', 'Acht Sekunden. Wer widerspricht, ruft jetzt.'],
+      ['vorgaenger', 'Der Vorgänger', 'V', 'das hängende Blatt verteidigt sich', 'vorgaenger', 'Warum soll ich fallen?']
+    ].map(([id, name, kuerzel, rolle, mechanik, angriff]) => ({
+      id, name, kuerzel, rolle, mechanik, angriff, playable: true,
+      beschreibung: '', schwaeche: '', prompt: '', urteil: '', dauer: 8, schwelle: 0.12, fragen: 3, stimme: {}
+    })),
+    finalIds: ['tuersteher', 'archivarin']
+  };
 
-  function loadImage(src) {
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = () => resolve(null);
-      img.src = src;
-    });
-  }
+  let setup = DEFAULT_SETUP;
+  let filesLoaded = false;
 
-  function wrapText(ctx, text, maxWidth) {
-    const lines = [];
-    let line = '';
-    text.split(' ').forEach((word) => {
-      const candidate = line ? `${line} ${word}` : word;
-      if (line && ctx.measureText(candidate).width > maxWidth) {
-        lines.push(line);
-        line = word;
-      } else {
-        line = candidate;
+  function parseSections(md) {
+    const sections = {};
+    let title = '';
+    let current = null;
+    for (const line of md.replace(/<!--[\s\S]*?-->/g, '').split('\n')) {
+      const h2 = line.match(/^##\s+(.+)/);
+      if (h2) {
+        current = h2[1].trim().toLowerCase();
+        sections[current] = [];
+        continue;
       }
-    });
-    if (line) lines.push(line);
-    return lines;
-  }
-
-  function drawProtocol(ctx, row, x, y, width, u) {
-    const size = 1.25 * u;
-    const lineH = size * 1.3;
-    ctx.font = `${size}px ${EXPORT_MONO}`;
-    ctx.textBaseline = 'top';
-
-    ctx.fillStyle = cssVar('--ink');
-    ctx.textAlign = 'left';
-    ctx.fillText(protocolTitle(row.previousId).toUpperCase(), x, y);
-    ctx.textAlign = 'right';
-    ctx.fillText(`#${row.noteId}`, x + width, y);
-
-    const run = protocolFields({
-      stamp: new Date(row.stamp),
-      textLength: row.textLength,
-      previousId: row.previousId
-    }).map(([key, value]) => `${key} ${value}`).join(' · ');
-
-    ctx.fillStyle = cssVar('--muted');
-    ctx.textAlign = 'left';
-    wrapText(ctx, run, width).forEach((text, i) => ctx.fillText(text, x, y + (i + 1) * lineH));
-  }
-
-  function drawBandFront(ctx, row, x, y, width) {
-    const u = width / 100;
-    const height = 14.142 * u;
-    const lineSize = 3.8 * u;
-    const lastBand = row.pos === BAND_COUNT - 1;
-    const lineTop = lastBand ? y + 1.4 * u : y + (height - lineSize * 1.15) / 2;
-    const baseline = lineTop + lineSize * 0.95;
-
-    ctx.fillStyle = cssVar('--paper');
-    ctx.fillRect(x, y, width, height);
-
-    ctx.textBaseline = 'alphabetic';
-    ctx.font = `${1.6 * u}px ${EXPORT_MONO}`;
-    ctx.fillStyle = cssVar('--muted');
-    ctx.textAlign = 'right';
-    ctx.fillText(String(row.pos + 1), x + 9 * u, baseline);
-
-    ctx.font = `${lineSize}px ${EXPORT_SANS}`;
-    ctx.fillStyle = cssVar('--ink');
-    ctx.textAlign = 'left';
-    ctx.fillText(row.line, x + 11 * u, baseline, 84 * u);
-
-    if (row.pos === 0) {
-      const stamp = new Date(row.stamp);
-      ctx.font = `${1.5 * u}px ${EXPORT_MONO}`;
-      ctx.fillStyle = cssVar('--muted');
-      ctx.textBaseline = 'top';
-      ctx.textAlign = 'left';
-      ctx.fillText(`notiz #${row.noteId} · geltende meinung`.toUpperCase(), x + 5 * u, y + 1.4 * u);
-      ctx.textAlign = 'right';
-      ctx.fillText(`${dateStr(stamp)} ${timeStr(stamp)}`, x + 95 * u, y + 1.4 * u);
-    }
-
-    if (lastBand) drawProtocol(ctx, row, x + 5 * u, lineTop + lineSize * 1.15 + 0.9 * u, 90 * u, u);
-  }
-
-  // Zeichnet eine Posterseite: 'front' mit Bändern, 'back' mit Porträt-Scheiben.
-  function drawPosterPage(collage, slices, side) {
-    const width = POSTER_COLLAGE_W;
-    const bandH = width * 0.14142;
-    const left = (POSTER_PX_W - width) / 2;
-    const top = (POSTER_PX_H - bandH * BAND_COUNT) / 2;
-    const front = side === 'front';
-
-    const canvas = document.createElement('canvas');
-    canvas.width = POSTER_PX_W;
-    canvas.height = POSTER_PX_H;
-    const ctx = canvas.getContext('2d');
-    ctx.imageSmoothingQuality = 'high';
-
-    ctx.fillStyle = cssVar('--bg');
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    ctx.font = `${POSTER_CAPTION_SIZE}px ${EXPORT_MONO}`;
-    ctx.fillStyle = cssVar('--muted');
-    ctx.textBaseline = 'bottom';
-    ctx.textAlign = 'left';
-    const sideName = front ? 'vorderseite' : 'rückseite';
-    ctx.fillText(`collage #${collage.id} · ${dateStr(new Date(collage.created))} — ${sideName}`, left, top - POSTER_CAPTION_SIZE);
-
-    collage.rows.forEach((row, pos) => {
-      const y = top + pos * bandH;
-      const offset = row.offset * EXPORT_OFFSET_SCALE;
-      const x = front ? left + offset : left - offset;
-
-      if (front) drawBandFront(ctx, row, x, y, width);
-      if (!front && slices[pos]) ctx.drawImage(slices[pos], x, y, width, bandH);
-
-      if (pos > 0) {
-        ctx.fillStyle = front ? cssVar('--line-strong') : 'rgba(255, 255, 255, .6)';
-        ctx.fillRect(x, y, width, POSTER_HAIRLINE);
+      const h1 = line.match(/^#\s+(.+)/);
+      if (h1 && !title) {
+        title = h1[1].trim();
+        continue;
       }
-
-      // Herkunft am Rand; auf der Rückseite gespiegelt hinter derselben Kante.
-      ctx.font = `${POSTER_LABEL_SIZE}px ${EXPORT_MONO}`;
-      ctx.fillStyle = cssVar('--muted');
-      ctx.textBaseline = 'middle';
-      ctx.textAlign = front ? 'left' : 'right';
-      const labelX = front ? left + width + POSTER_LABEL_GAP : left - POSTER_LABEL_GAP;
-      ctx.fillText(stripLabel(row), labelX, y + bandH / 2);
-    });
-
-    return canvas;
-  }
-
-  async function canvasToJpeg(canvas) {
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', POSTER_JPEG_QUALITY));
-    if (!blob) throw new Error('kein bild');
-    return new Uint8Array(await blob.arrayBuffer());
-  }
-
-  // Minimales PDF ohne Bibliothek: je Seite ein JPEG, seitenfüllend.
-  function buildPdf(jpegs, title) {
-    const encoder = new TextEncoder();
-    const parts = [];
-    const offsets = [];
-    let length = 0;
-
-    const push = (chunk) => {
-      const bytes = typeof chunk === 'string' ? encoder.encode(chunk) : chunk;
-      parts.push(bytes);
-      length += bytes.length;
-    };
-    const openObject = (id) => {
-      offsets[id] = length;
-      push(`${id} 0 obj\n`);
-    };
-
-    const pageIds = jpegs.map((_, i) => 4 + i * 3);
-    const objectCount = 3 + jpegs.length * 3;
-
-    push('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
-    openObject(1);
-    push('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
-    openObject(2);
-    push(`<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${jpegs.length} >>\nendobj\n`);
-    openObject(3);
-    push(`<< /Title (${title}) /Producer (notiz-terminal) >>\nendobj\n`);
-
-    jpegs.forEach((jpeg, i) => {
-      const pageId = pageIds[i];
-      const content = `q ${POSTER_PT_W} 0 0 ${POSTER_PT_H} 0 0 cm /Im0 Do Q`;
-
-      openObject(pageId);
-      push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${POSTER_PT_W} ${POSTER_PT_H}] `);
-      push(`/Resources << /XObject << /Im0 ${pageId + 2} 0 R >> >> /Contents ${pageId + 1} 0 R >>\nendobj\n`);
-
-      openObject(pageId + 1);
-      push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream\nendobj\n`);
-
-      openObject(pageId + 2);
-      push(`<< /Type /XObject /Subtype /Image /Width ${POSTER_PX_W} /Height ${POSTER_PX_H} `);
-      push(`/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`);
-      push(jpeg);
-      push('\nendstream\nendobj\n');
-    });
-
-    const xrefStart = length;
-    push(`xref\n0 ${objectCount + 1}\n0000000000 65535 f \n`);
-    for (let id = 1; id <= objectCount; id += 1) {
-      push(`${String(offsets[id]).padStart(10, '0')} 00000 n \n`);
+      if (current) sections[current].push(line);
     }
-    push(`trailer\n<< /Size ${objectCount + 1} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`);
-
-    return new Blob(parts, { type: 'application/pdf' });
+    Object.keys(sections).forEach((key) => { sections[key] = sections[key].join('\n').trim(); });
+    return { title, sections };
   }
 
-  async function drawPoster(collage) {
-    const slices = await Promise.all(collage.rows.map((row) => loadImage(row.slice)));
-    const jpegs = [];
-    for (const side of ['front', 'back']) {
-      jpegs.push(await canvasToJpeg(drawPosterPage(collage, slices, side)));
-    }
-    return buildPdf(jpegs, `collage #${collage.id}`);
+  const parseFields = (text) => Object.fromEntries((text || '').split('\n')
+    .map((line) => line.match(/^\s*([a-zäöüß]+):\s*(.*)$/i))
+    .filter(Boolean)
+    .map((m) => [m[1].toLowerCase(), m[2].trim()]));
+
+  const listItems = (text) => (text || '').split('\n')
+    .map((line) => line.match(/^\s*(?:\d+\.|-)\s+([a-z0-9-]+)\s*$/))
+    .filter(Boolean)
+    .map((m) => m[1]);
+
+  async function fetchText(path) {
+    const response = await fetch(path, { cache: 'no-store' });
+    if (!response.ok) throw new Error(`${path}: http ${response.status}`);
+    return response.text();
   }
 
-  function downloadBlob(blob, fileName) {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  function characterFromMd(id, md) {
+    const { title, sections } = parseSections(md);
+    const card = parseFields(sections.karte);
+    return {
+      id,
+      name: title || id,
+      kuerzel: card.kuerzel || id.slice(0, 2).toUpperCase(),
+      rolle: card.rolle || '',
+      mechanik: card.mechanik || 'urteil',
+      kontext: card.kontext || 'voll',
+      playable: card.spielbar !== 'nein',
+      grund: card.grund || '',
+      dauer: Number(card.dauer) || 8,
+      schwelle: Number(card.schwelle) || 0.12,
+      fragen: Number(card.fragen) || 3,
+      beschreibung: flat(sections.beschreibung),
+      angriff: flat(sections.angriff),
+      prompt: sections.prompt || '',
+      urteil: sections.urteil || '',
+      schwaeche: flat(sections['schwäche'] || sections.schwaeche),
+      stimme: parseFields(sections.stimme)
+    };
   }
 
-  async function saveCollage(collage, btn) {
-    const fileName = `collage-${collage.id}-poster.pdf`;
-    btn.disabled = true;
+  // Selbstprüfung: Was fehlt, steht im Log, statt still falsch zu spielen.
+  function checkCharacter(char) {
+    const problems = [];
+    if (!MECHANICS.includes(char.mechanik)) problems.push(`mechanik »${char.mechanik}« unbekannt`);
+    if (!char.angriff) problems.push('## Angriff fehlt');
+    if (MODEL_MECHANICS.includes(char.mechanik) && !char.prompt) problems.push('## Prompt fehlt');
+    if (MODEL_MECHANICS.includes(char.mechanik) && !char.urteil) problems.push('## Urteil fehlt');
+    return problems;
+  }
+
+  async function loadCharacter(id) {
+    return characterFromMd(id, await fetchText(`filter/${id}.md`));
+  }
+
+  async function loadSetup() {
     try {
-      downloadBlob(await drawPoster(collage), fileName);
-      logLine(`poster #${collage.id} gespeichert — ${fileName} (2 seiten, a2)`, 'ok');
+      const questions = parseSections(await fetchText('fragen.md')).sections;
+      const course = parseSections(await fetchText('parcours.md')).sections;
+      const courseIds = listItems(course.gegner);
+      const finalIds = listItems(course.schlusskontrolle);
+      if (!courseIds.length) throw new Error('parcours.md nennt keine gegner');
+
+      const loaded = await Promise.all(courseIds.map(loadCharacter));
+      const playable = loaded.filter((char) => {
+        if (char.playable) return true;
+        logLine(`${char.name} abgewiesen: spielbar: nein — ${char.grund || 'kein grund angegeben'}`, 'warn');
+        return false;
+      });
+      playable.forEach((char) => {
+        const problems = checkCharacter(char);
+        if (problems.length) logLine(`filter/${char.id}.md: ${problems.join(', ')}`, 'warn');
+      });
+
+      setup = {
+        question: flat(questions.frage) || DEFAULT_SETUP.question,
+        startText: flat(questions.startaussage) || DEFAULT_SETUP.startText,
+        course: playable,
+        finalIds
+      };
+      filesLoaded = true;
+      logLine(`parcours: ${playable.map((char) => char.name).join(' → ')}`, 'dim');
     } catch (err) {
-      logLine(`poster #${collage.id} konnte nicht gespeichert werden`, 'warn');
-    } finally {
-      btn.disabled = false;
+      setup = DEFAULT_SETUP;
+      logLine(`dateien nicht lesbar (${err.message}) — eingebaute standardfiguren`, 'warn');
+      logLine('über start.command öffnen: http://localhost:8020', 'warn');
     }
   }
 
   /* ------------------------------------------------------------------ */
-  /* submit                                                              */
+  /* modell                                                              */
   /* ------------------------------------------------------------------ */
 
-  const archiveReady = loadArchive();
+  const PROVIDER_DEFAULT_MODEL = {
+    lokal: 'qwen3-vl:8b-instruct',
+    claude: 'claude-sonnet-5-5',
+    andere: ''
+  };
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-    if (busy) return;
+  let modelChoice = { provider: 'lokal', model: PROVIDER_DEFAULT_MODEL.lokal };
+  try {
+    const saved = JSON.parse(store.get('llm-modell', 'null'));
+    if (saved && saved.provider && saved.model) modelChoice = saved;
+  } catch (err) { /* alter wert */ }
 
-    const text = input.value.trim();
-    if (!text) {
-      input.focus();
+  function updateModelBtn() {
+    modelBtn.textContent = `modell: ${modelChoice.model || '—'}`;
+    modelBtn.classList.toggle('on', filesLoaded);
+  }
+
+  async function fetchJson(url, options) {
+    const response = await fetch(url, options);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || `http ${response.status}`);
+    return data;
+  }
+
+  async function fillModelList(provider) {
+    modelList.replaceChildren();
+    try {
+      const { models } = await fetchJson(`/api/models?provider=${provider}`);
+      models.forEach((id) => {
+        const option = document.createElement('option');
+        option.value = id;
+        modelList.appendChild(option);
+      });
+      modelNote.textContent = `${models.length} modelle gefunden. schlüssel und adressen stehen in config.local.json.`;
+    } catch (err) {
+      modelNote.textContent = `${err.message}. schlüssel und adressen stehen in config.local.json.`;
+    }
+  }
+
+  modelBtn.addEventListener('click', async () => {
+    providerSelect.value = modelChoice.provider;
+    modelInput.value = modelChoice.model;
+    modelNote.textContent = '…';
+    modelDialog.showModal();
+    try {
+      const ready = await fetchJson('/api/config');
+      [...providerSelect.options].forEach((option) => {
+        option.disabled = !(ready[option.value] && ready[option.value].ready);
+      });
+    } catch (err) {
+      modelNote.textContent = 'server nicht erreichbar — über start.command öffnen.';
       return;
     }
+    fillModelList(providerSelect.value);
+  });
 
-    busy = true;
-    input.value = '';
-    input.disabled = true;
-    logLine(text, 'cmd');
+  providerSelect.addEventListener('change', () => {
+    modelInput.value = PROVIDER_DEFAULT_MODEL[providerSelect.value] || '';
+    fillModelList(providerSelect.value);
+  });
 
-    await archiveReady;
-    const stamp = new Date();
+  modelDialog.addEventListener('close', () => {
+    if (modelDialog.returnValue !== 'save' || !modelInput.value.trim()) return;
+    modelChoice = { provider: providerSelect.value, model: modelInput.value.trim() };
+    store.set('llm-modell', JSON.stringify(modelChoice));
+    updateModelBtn();
+    logLine(`modell: ${modelChoice.provider} / ${modelChoice.model}`, 'ok');
+  });
 
-    flash.animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 280, easing: 'ease-out' });
-    sfxClick();
-
-    if (!cameraReady && !cameraBlocked) {
-      logLine('kamera wird angefragt …', 'dim');
-      await Promise.race([ensureCamera(), wait(3000)]);
-    }
-
-    const photo = capturePhoto();
-    const previous = currentNote;
-    let landed = Promise.resolve();
-
-    if (previous) {
-      currentNote = null;
-      logLine(`notiz #${previous.dataset.no} wird geschnitten — klinge von unten nach oben`, 'warn');
-      ({ landed } = await shred(previous));
-    }
-
-    noteCount += 1;
-    const note = createNote({
-      id: String(noteCount).padStart(NOTE_ID_DIGITS, '0'),
-      stamp: stamp.toISOString(),
-      textLength: text.length,
-      previousId: previous ? previous.dataset.no : null,
-      lines: layoutLines(text),
-      photo: photo.full,
-      slices: photo.slices
+  async function callModel(system, user) {
+    const data = await fetchJson('/api/llm', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        provider: modelChoice.provider,
+        model: modelChoice.model,
+        system,
+        messages: [{ role: 'user', content: user }],
+        json: true
+      })
     });
-    currentNote = note;
-    saveArchive();
-
-    await printNote(note);
-    logLine(`notiz #${note.dataset.no} gedruckt — ${dateStr(stamp)}, ${timeStr(stamp)}`, 'ok');
-
-    await landed;
-    if (previous) {
-      logLine(`10 streifen von #${previous.dataset.no} im archiv`, 'dim');
-      const collage = glueCollage();
-      if (collage) {
-        const sources = [...new Set(collage.rows.map((row) => `#${row.noteId}`))].join(', ');
-        logLine(`collage #${collage.id} geklebt — aus ${sources}`, 'ok');
-      }
-    }
-
-    busy = false;
-    input.disabled = false;
-    input.focus();
+    return data.text || '';
   }
 
-  form.addEventListener('submit', handleSubmit);
+  function parseJsonReply(text) {
+    const match = text.match(/\{[\s\S]*\}/);
+    if (!match) return null;
+    try { return JSON.parse(match[0]); } catch (err) { return null; }
+  }
+
+  // Unbrauchbares JSON: einmal neu fragen. Danach (oder ohne Verbindung) null → Operator.
+  async function askModelJson(system, user, isValid) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      let text;
+      try {
+        text = await callModel(system, user);
+      } catch (err) {
+        logLine(`modell nicht erreichbar: ${err.message}`, 'warn');
+        return null;
+      }
+      const reply = parseJsonReply(text);
+      if (reply && isValid(reply)) return reply;
+      logLine(`modell: antwort unbrauchbar (versuch ${attempt})`, 'warn');
+    }
+    return null;
+  }
+
+  const VERDICTS = ['bestanden', 'anpassen', 'gescheitert'];
+
+  const VERDICT_FORMAT = `Antworte ausschließlich mit einem JSON-Objekt, ohne weiteren Text:
+{"urteil": "bestanden" | "anpassen" | "gescheitert", "begruendung": "höchstens zwei kurze Sätze in deiner Rolle, an die Person gerichtet", "forderung": "nur bei anpassen: was genau geändert werden muss, sonst leer"}`;
+
+  function systemFor(char, task) {
+    return `${char.prompt}\n\nEntscheidungsregel:\n${char.urteil}\n\n${task}`;
+  }
+
+  // `kontext: aussage` zeigt dem Modell nur die neue Fassung, nicht das hängende Blatt.
+  function contextFor(statement, versionNo, char = {}) {
+    if (char.kontext === 'aussage') return `Neue Aussage (Fassung ${versionNo}): ${statement}`;
+    const hanging = currentNote.noteData;
+    return `Frage an der Stele: ${setup.question}\nGeltende Aussage (#${hanging.id}): ${hanging.text}\nNeue Aussage (Fassung ${versionNo}): ${statement}`;
+  }
+
+  async function modelVerdict(char, user) {
+    const reply = await askModelJson(systemFor(char, VERDICT_FORMAT), user,
+      (r) => VERDICTS.includes(String(r.urteil).toLowerCase()));
+    if (!reply) return null;
+    return {
+      urteil: String(reply.urteil).toLowerCase(),
+      begruendung: String(reply.begruendung || ''),
+      forderung: String(reply.forderung || '')
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* parcours: druck auf papier                                          */
+  /* ------------------------------------------------------------------ */
+
+  function paper(label, extraClass = '') {
+    const el = document.createElement('div');
+    el.className = `paper ${extraClass}`.trim();
+    const head = document.createElement('div');
+    head.className = 'paper-label';
+    const left = document.createElement('span');
+    left.textContent = label;
+    head.appendChild(left);
+    el.appendChild(head);
+    return el;
+  }
+
+  function addText(el, text, className = 'strip-text') {
+    const p = document.createElement('p');
+    p.className = className;
+    p.textContent = text;
+    el.appendChild(p);
+    return p;
+  }
+
+  async function printPaper(el) {
+    arenaEl.appendChild(el);
+    courseBody.scrollTop = courseBody.scrollHeight;
+    await reveal(el, PAPER_PRINT_MS);
+    courseBody.scrollTop = courseBody.scrollHeight;
+    return el;
+  }
+
+  async function printStrip(label, text, extraClass = '') {
+    const el = paper(label, extraClass);
+    addText(el, text);
+    return printPaper(el);
+  }
+
+  function pendingStrip(label) {
+    const el = paper(label, 'pending');
+    addText(el, 'prüft');
+    arenaEl.appendChild(el);
+    courseBody.scrollTop = courseBody.scrollHeight;
+    shredder.classList.add('judging');
+    return () => { el.remove(); shredder.classList.remove('judging'); };
+  }
+
+  async function printCard(char, position) {
+    arenaEl.replaceChildren();
+    const el = paper(position);
+    el.querySelector('.paper-label').insertAdjacentHTML('beforeend', `<span>${escapeHtml(char.kuerzel)}</span>`);
+    addText(el, char.name, 'card-name');
+    addText(el, char.rolle, 'card-role');
+    if (char.beschreibung) addText(el, char.beschreibung, 'card-text');
+    if (char.schwaeche) addText(el, `schwäche: ${char.schwaeche}`, 'card-weak');
+    await printPaper(el);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* parcours: laufzettel                                                */
+  /* ------------------------------------------------------------------ */
+
+  const STATE_MARK = { offen: '—', aktiv: 'läuft', bestanden: '✓', anpassen: '↻', gescheitert: '✗' };
+  const SHORT_MARK = { bestanden: '✓', anpassen: '↻', gescheitert: '✗' };
+
+  function renderRunsheet() {
+    const rows = [...setup.course.map((char, i) => [String(i + 1), char.name]), ['∑', 'schlusskontrolle']];
+    runsheetEl.replaceChildren(...rows.map(([no, name]) => {
+      const li = document.createElement('li');
+      li.className = 'rs-row';
+      li.innerHTML = '<span class="rs-no"></span><span class="rs-name"></span><span class="rs-state"></span>';
+      li.querySelector('.rs-no').textContent = no;
+      li.querySelector('.rs-name').textContent = name;
+      li.querySelector('.rs-state').textContent = STATE_MARK.offen;
+      return li;
+    }));
+  }
+
+  function markRow(index, state, version) {
+    const li = runsheetEl.children[index];
+    if (!li) return;
+    li.classList.toggle('active', state === 'aktiv');
+    li.classList.toggle('ok', state === 'bestanden' || state === 'anpassen');
+    li.classList.toggle('fail', state === 'gescheitert');
+    const mark = STATE_MARK[state] || state;
+    li.querySelector('.rs-state').textContent = version === undefined ? mark : `${mark} f${version}`;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* parcours: gegner                                                    */
+  /* ------------------------------------------------------------------ */
+
+  let operatorPending = null;
+
+  // Ohne Modell entscheidet der Operator: Taste J oder N.
+  async function operatorVerdict(char) {
+    const el = paper(`${char.name} · urteil ausstehend`);
+    addText(el, 'kein modell erreichbar. operator entscheidet: J = bestanden, N = gescheitert.');
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    const yesBtn = document.createElement('button');
+    yesBtn.type = 'button';
+    yesBtn.className = 'chip';
+    yesBtn.textContent = 'j: bestanden';
+    const noBtn = document.createElement('button');
+    noBtn.type = 'button';
+    noBtn.className = 'chip warn';
+    noBtn.textContent = 'n: gescheitert';
+    actions.append(yesBtn, noBtn);
+    el.appendChild(actions);
+
+    // Erst zuhören, dann drucken: eine frühe Taste geht nicht verloren.
+    const decided = new Promise((resolve) => {
+      operatorPending = resolve;
+      yesBtn.addEventListener('click', () => resolve('bestanden'));
+      noBtn.addEventListener('click', () => resolve('gescheitert'));
+    });
+    await printPaper(el);
+    const urteil = await decided;
+    operatorPending = null;
+    el.remove();
+    return { urteil, begruendung: 'durch operator entschieden', forderung: '', operator: true };
+  }
+
+  async function playVerdict(char, statement, versionNo) {
+    const done = pendingStrip(`${char.name} · urteil`);
+    const verdict = await modelVerdict(char, contextFor(statement, versionNo, char));
+    done();
+    return verdict || operatorVerdict(char);
+  }
+
+  async function playQuestions(char, statement, versionNo, run) {
+    const count = char.fragen;
+    const done = pendingStrip(`${char.name} · rückfragen`);
+    const reply = await askModelJson(
+      systemFor(char, `Stelle jetzt genau ${count} Rückfragen zur neuen Aussage. Antworte ausschließlich mit JSON: {"fragen": ["…"]}`),
+      contextFor(statement, versionNo),
+      (r) => Array.isArray(r.fragen) && r.fragen.length > 0
+    );
+    done();
+    if (!reply) return operatorVerdict(char);
+
+    const pairs = [];
+    const questions = reply.fragen.slice(0, count)
+      .map((q) => (typeof q === 'string' ? q : (q && (q.frage || q.text)) || JSON.stringify(q)));
+    for (let i = 0; i < questions.length; i++) {
+      const label = `rückfrage ${i + 1}/${questions.length}`;
+      await printStrip(label, questions[i]);
+      await speak(questions[i], char.stimme);
+      const answer = await ask(`antwort ${i + 1}/${questions.length}`, { placeholder: 'deine antwort', maxLength: MAX_ANSWER });
+      logLine(answer.text, 'cmd');
+      if (answer.viaSpeech) run.input = 'sprache';
+      pairs.push(`${i + 1}. Frage: ${questions[i]}\n   Antwort: ${answer.text}`);
+    }
+
+    lockInput();
+    const doneJudge = pendingStrip(`${char.name} · urteil`);
+    const verdict = await modelVerdict(char, `${contextFor(statement, versionNo)}\n\nRückfragen und Antworten:\n${pairs.join('\n')}`);
+    doneJudge();
+    return verdict || operatorVerdict(char);
+  }
+
+  async function playPredecessor(char, statement, versionNo, run) {
+    showPortrait(currentNote);
+    const done = pendingStrip(`${char.name} · spricht`);
+    const reply = await askModelJson(
+      systemFor(char, 'Sprich jetzt als die geltende Aussage, zwei bis drei Sätze. Antworte ausschließlich mit JSON: {"rede": "…"}'),
+      contextFor(statement, versionNo),
+      (r) => typeof r.rede === 'string' && r.rede.trim()
+    );
+    done();
+    if (!reply) {
+      startFlip(currentNote);
+      return operatorVerdict(char);
+    }
+
+    await printStrip(`#${currentNote.noteData.id} spricht`, reply.rede);
+    await speak(reply.rede, char.stimme);
+    const answer = await ask('begründung', { placeholder: 'warum soll das hängende blatt fallen?', maxLength: MAX_ANSWER });
+    logLine(answer.text, 'cmd');
+    if (answer.viaSpeech) run.input = 'sprache';
+
+    const doneJudge = pendingStrip(`${char.name} · urteil`);
+    const verdict = await modelVerdict(char, `${contextFor(statement, versionNo)}\n\nDeine Rede: ${reply.rede}\nBegründung, warum du fallen sollst: ${answer.text}`);
+    doneJudge();
+    startFlip(currentNote);
+    return verdict || operatorVerdict(char);
+  }
+
+  // Der Saal: Countdown; Pegel über der Schwelle oder Einspruch lässt durchfallen.
+  async function playHall(char) {
+    const el = paper(`${char.name} · ${char.dauer} sekunden`);
+    const count = addText(el, String(char.dauer), 'countdown');
+    const meter = document.createElement('div');
+    meter.className = 'meter';
+    meter.innerHTML = '<span></span><i></i>';
+    meter.querySelector('i').style.left = `${Math.min(100, char.schwelle * 100 * 4)}%`;
+    el.appendChild(meter);
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    const objectBtn = document.createElement('button');
+    objectBtn.type = 'button';
+    objectBtn.className = 'chip warn';
+    objectBtn.textContent = 'einspruch (leertaste)';
+    actions.appendChild(objectBtn);
+    el.appendChild(actions);
+    await printPaper(el);
+    await wait(500); // Nachhall der Stimme nicht als Einspruch werten
+
+    let stream = null;
+    let audioCtx = null;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    } catch (err) {
+      logLine('saal: mikrofon nicht verfügbar — nur einspruch per knopf', 'warn');
+    }
+
+    return new Promise((resolve) => {
+      let finished = false;
+      let frame = 0;
+      const ends = Date.now() + char.dauer * 1000;
+
+      const onKey = (event) => {
+        if (event.code !== 'Space' || pendingAsk) return;
+        event.preventDefault();
+        finish('gescheitert', 'einspruch aus dem saal');
+      };
+
+      function finish(urteil, begruendung) {
+        if (finished) return;
+        finished = true;
+        cancelAnimationFrame(frame);
+        clearInterval(ticker);
+        document.removeEventListener('keydown', onKey);
+        if (stream) stream.getTracks().forEach((track) => track.stop());
+        if (audioCtx) audioCtx.close().catch(() => {});
+        resolve({ urteil, begruendung, forderung: '' });
+      }
+
+      if (stream && audioCtx) {
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 1024;
+        audioCtx.createMediaStreamSource(stream).connect(analyser);
+        const samples = new Float32Array(analyser.fftSize);
+        const bar = meter.querySelector('span');
+        const listen = () => {
+          analyser.getFloatTimeDomainData(samples);
+          const rms = Math.sqrt(samples.reduce((sum, s) => sum + s * s, 0) / samples.length);
+          bar.style.width = `${Math.min(100, rms * 100 * 4)}%`;
+          if (rms > char.schwelle) {
+            finish('gescheitert', `laut im saal (pegel ${rms.toFixed(2)})`);
+            return;
+          }
+          frame = requestAnimationFrame(listen);
+        };
+        listen();
+      }
+
+      const ticker = setInterval(() => {
+        const left = Math.max(0, Math.ceil((ends - Date.now()) / 1000));
+        count.textContent = String(left);
+        if (left === 0) finish('bestanden', `${char.dauer} sekunden stille`);
+      }, 200);
+
+      objectBtn.addEventListener('click', () => finish('gescheitert', 'einspruch aus dem saal'));
+      document.addEventListener('keydown', onKey);
+    });
+  }
+
+  function playCharacter(char, statement, versionNo, run) {
+    switch (char.mechanik) {
+      case 'immer': return Promise.resolve({ urteil: 'bestanden', begruendung: 'keine prüfung', forderung: '' });
+      case 'saal': return playHall(char);
+      case 'rueckfragen': return playQuestions(char, statement, versionNo, run);
+      case 'vorgaenger': return playPredecessor(char, statement, versionNo, run);
+      default: return playVerdict(char, statement, versionNo);
+    }
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (!operatorPending || pendingAsk) return;
+    const key = event.key.toLowerCase();
+    if (key === 'j') operatorPending('bestanden');
+    if (key === 'n') operatorPending('gescheitert');
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* parcours: ablauf                                                    */
+  /* ------------------------------------------------------------------ */
+
+  let runNo = 0;
+
+  async function printVerdict(char, verdict, versionNo) {
+    const label = `${char.name} · ${verdict.urteil}${verdict.operator ? ' (operator)' : ''} · fassung ${versionNo}`;
+    await printStrip(label, verdict.begruendung || '—', verdict.urteil === 'gescheitert' ? 'fail' : '');
+    logLine(`${char.name}: ${verdict.urteil} — ${verdict.begruendung}`, verdict.urteil === 'gescheitert' ? 'warn' : 'ok');
+    await speak(verdict.begruendung, char.stimme);
+  }
+
+  // Eine Fassung ändern; bei `anpassen` muss sie sich wirklich ändern.
+  async function reviseStatement(run, label, mustChange) {
+    const current = run.versions[run.versions.length - 1];
+    for (;;) {
+      const answer = await ask(label, {
+        placeholder: mustChange ? 'fassung anpassen' : '⏎ behält die fassung',
+        initial: current
+      });
+      if (mustChange && answer.text === current) {
+        logLine('die forderung verlangt eine geänderte fassung', 'warn');
+        continue;
+      }
+      if (answer.viaSpeech) run.input = 'sprache';
+      if (answer.text !== current) {
+        run.versions.push(answer.text);
+        logLine(answer.text, 'cmd');
+      }
+      return answer.text;
+    }
+  }
+
+  async function meet(char, run, position, rowIndex) {
+    const versionNo = run.versions.length - 1;
+    const statement = run.versions[versionNo];
+    markRow(rowIndex, 'aktiv');
+    await printCard(char, position);
+    await printStrip('angriff', char.angriff);
+    await speak(char.angriff, char.stimme);
+
+    const verdict = await playCharacter(char, statement, versionNo, run);
+    run.entries.push({ id: char.id, name: char.name, kuerzel: char.kuerzel, ...verdict, fassung: versionNo });
+    await printVerdict(char, verdict, versionNo);
+    return verdict;
+  }
+
+  // Schlusskontrolle: nur wer eine ältere Fassung gesehen hat, prüft neu.
+  async function finalCheck(run) {
+    const rowIndex = setup.course.length;
+    const latest = run.versions.length - 1;
+    markRow(rowIndex, 'aktiv');
+
+    for (const id of setup.finalIds) {
+      const char = setup.course.find((c) => c.id === id);
+      if (!char) continue;
+      const seen = run.entries.filter((e) => e.id === id).pop();
+      if (seen && seen.fassung === latest) {
+        run.finals.push(`${char.kuerzel} unverändert`);
+        continue;
+      }
+      const verdict = await meet(char, run, 'schlusskontrolle', rowIndex);
+      // In der Schlusskontrolle gibt es keine Anpassung mehr.
+      if (verdict.urteil !== 'bestanden') {
+        run.finals.push(`${char.kuerzel} ${SHORT_MARK[verdict.urteil]}`);
+        markRow(rowIndex, 'gescheitert', latest);
+        return false;
+      }
+      run.finals.push(`${char.kuerzel} ✓f${latest}`);
+    }
+    markRow(rowIndex, 'bestanden', latest);
+    return true;
+  }
+
+  function shortProtocol(run) {
+    const course = run.entries.map((e) => `${e.kuerzel}${SHORT_MARK[e.urteil]}${e.fassung}${e.operator ? '*' : ''}`).join(' ');
+    return run.finals.length ? `${course} · schluss ${run.finals.join(' ')}` : course;
+  }
+
+  function fullProtocol(run, title, extra) {
+    const now = new Date();
+    const lines = [
+      title,
+      `zeit: ${dateStr(now)} ${timeStr(now)}`,
+      `modell: ${filesLoaded ? `${modelChoice.provider} / ${modelChoice.model}` : 'keins (operator)'}`,
+      '',
+      ...run.entries.map((e, i) => `${i + 1} ${e.name}: ${e.urteil}${e.operator ? ' (operator)' : ''}, fassung ${e.fassung}\n  ${e.begruendung}`),
+      '',
+      ...run.versions.map((text, i) => `fassung ${i}: ${text}`),
+      '',
+      ...extra
+    ];
+    return lines.join('\n');
+  }
+
+  async function reject(run, char) {
+    rejectionCount += 1;
+    saveArchive();
+    updateGalleryCount();
+    const failed = run.entries[run.entries.length - 1];
+    const slip = paper('system-protokoll / ablehnung', 'fail');
+    addText(slip, [
+      `gescheitert an: ${char.name}, fassung ${failed.fassung}`,
+      `grund: ${failed.begruendung}`,
+      'entscheidung: keine annahme',
+      `geltende meinung: #${currentNote.noteData.id} bleibt stehen`,
+      'schnitt: nicht ausgelöst',
+      'hinweis: die aussage wird nicht gedruckt, nicht geschnitten, nicht archiviert.'
+    ].join('\n'), 'slip');
+    await printPaper(slip);
+    logLine(`versuch ${runNo} abgewiesen bei ${char.name} — neustart bei null`, 'warn');
+
+    lockInput('neustart');
+    await Promise.race([
+      wait(REJECT_HOLD_MS),
+      new Promise((resolve) => document.addEventListener('keydown', resolve, { once: true }))
+    ]);
+  }
+
+  async function accept(run) {
+    const text = run.versions[run.versions.length - 1];
+    markRow(setup.course.length, 'bestanden', run.versions.length - 1);
+    await printStrip('parcours bestanden', 'Das hängende Blatt fällt, sobald du übernimmst. Dein Gesicht kommt auf die Rückseite.');
+    await ask('schnitt', { placeholder: 'ich übernehme — ⏎ löst den schnitt aus', allowEmpty: true });
+
+    busy = true;
+    await Promise.race([ensureCamera(), wait(3000)]);
+    flash.animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 280, easing: 'ease-out' });
+    const photo = capturePhoto();
+
+    const previous = currentNote;
+    currentNote = null;
+    logLine(`notiz #${previous.dataset.no} wird geschnitten — klinge von unten nach oben`, 'warn');
+    const { landed } = await shred(previous);
+
+    noteCount += 1;
+    const id = String(noteCount).padStart(NOTE_ID_DIGITS, '0');
+    const short = shortProtocol(run);
+    const data = makeNoteData({
+      id,
+      text,
+      previousId: previous.dataset.no,
+      photo,
+      input: run.input,
+      protocol: { short, versions: run.versions, entries: run.entries }
+    });
+    currentNote = createNote(data);
+    archive.current = data;
+    saveArchive();
+    await printNote(currentNote);
+    logLine(`notiz #${id} gedruckt — ${short}`, 'ok');
+
+    const slip = paper(`system-protokoll / annahme · #${id}`);
+    addText(slip, fullProtocol(run, `frage: ${setup.question}`, [
+      `ablösung: #${previous.dataset.no}`,
+      'schnitt: durch besucher*in ausgelöst'
+    ]), 'slip');
+    await printPaper(slip);
+
+    await landed;
+    logLine(`10 streifen von #${previous.dataset.no} im archiv`, 'dim');
+    const collage = glueCollage();
+    if (collage) {
+      const sources = [...new Set(collage.rows.map((row) => `#${row.noteId}`))].join(', ');
+      logLine(`collage #${collage.id} geklebt — aus ${sources}`, 'ok');
+    }
+    busy = false;
+  }
+
+  async function runCourse() {
+    for (;;) {
+      runNo += 1;
+      runCountEl.textContent = `versuch ${runNo}`;
+      renderRunsheet();
+      const run = { versions: [], entries: [], finals: [], input: 'tastatur' };
+
+      const first = await ask('fassung 0', { placeholder: 'deine aussage zur frage' });
+      run.versions.push(first.text);
+      if (first.viaSpeech) run.input = 'sprache';
+      logLine(first.text, 'cmd');
+      if (!cameraReady && !cameraBlocked) ensureCamera();
+
+      let failedAt = null;
+      let justRevised = true;
+      for (let i = 0; i < setup.course.length; i++) {
+        const char = setup.course[i];
+        if (!justRevised) await reviseStatement(run, `fassung ${run.versions.length}`, false);
+        justRevised = false;
+
+        const verdict = await meet(char, run, `gegner ${i + 1}/${setup.course.length}`, i);
+        markRow(i, verdict.urteil, run.entries[run.entries.length - 1].fassung);
+        if (verdict.urteil === 'gescheitert') {
+          failedAt = char;
+          break;
+        }
+        if (verdict.urteil === 'anpassen') {
+          await printStrip('forderung', verdict.forderung || 'Ändere deine Aussage.');
+          await speak(verdict.forderung, char.stimme);
+          await reviseStatement(run, `fassung ${run.versions.length} (anpassen)`, true);
+          justRevised = true;
+        }
+      }
+
+      if (!failedAt && !(await finalCheck(run))) failedAt = { name: 'schlusskontrolle' };
+      if (failedAt) {
+        await reject(run, failedAt);
+        continue;
+      }
+      await accept(run);
+    }
+  }
 
   /* ------------------------------------------------------------------ */
   /* start                                                               */
   /* ------------------------------------------------------------------ */
 
-  updateCamBtn();
-  updateSoundBtn();
+  async function hangInitialNote() {
+    if (archive.current) {
+      currentNote = createNote(archive.current);
+      startFlip(currentNote);
+      logLine(`es hängt #${archive.current.id}`, 'dim');
+      return;
+    }
+    const data = makeNoteData({
+      id: START_ID,
+      text: setup.startText,
+      previousId: null,
+      photo: capturePhoto(true),
+      input: 'system',
+      protocol: null
+    });
+    currentNote = createNote(data);
+    archive.current = data;
+    saveArchive();
+    await printNote(currentNote);
+    logLine(`startaussage #${START_ID} gedruckt`, 'dim');
+  }
 
-  logLine('notiz-terminal v2.0 — bereit', 'ok');
-  logLine('tippe eine aussage und drücke ⏎', 'dim');
-  logLine('jede neue notiz schneidet die vorherige in zehn streifen', 'dim');
-  logLine('prüfinstanz: prototyp (annahme)', 'dim');
+  async function start() {
+    updateCamBtn();
+    updateToneBtn();
+    updateModelBtn();
+    logLine('last living mind — parcours v0.2', 'ok');
+
+    await Promise.all([loadArchive(), loadSetup()]);
+    updateModelBtn();
+    questionEl.textContent = setup.question;
+    if (filesLoaded) logLine(`modell: ${modelChoice.provider} / ${modelChoice.model}`, 'dim');
+    else logLine('ohne server entscheidet der operator mit J / N', 'warn');
+
+    await hangInitialNote();
+    logLine('schreibe deine aussage und drücke ⏎. fünf gegner, je ein versuch.', 'dim');
+    runCourse();
+  }
 
   window.addEventListener('pointerdown', () => {
     if (!cameraReady && !cameraBlocked) ensureCamera();
   }, { once: true });
 
-  input.addEventListener('input', () => {
-    if (!cameraReady && !cameraBlocked) ensureCamera();
-  });
-
-  stage.addEventListener('click', () => input.focus());
-  setTimeout(() => input.focus(), 250);
+  start();
 
 })();
 </script>
