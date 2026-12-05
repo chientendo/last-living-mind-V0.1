@@ -1,6 +1,6 @@
 # Der Vorgänger
 
-Gegner 5 im Parcours, der letzte. Er wird mit der Zeit nicht stärker.
+Gegner 4 im Parcours, der letzte. Er wird mit der Zeit nicht stärker.
 
 ## Karte
 

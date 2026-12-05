@@ -11,7 +11,7 @@ Prüfschritt im Browser.
 ## Projekt
 
 **Last Living Mind, Version 0.2 – Gegner-Parcours.** Besucher*innen beantworten an
-einer Stele eine Frage. Ihre Aussage muss fünf Filter-Figuren bezwingen; erst dann
+einer Stele eine Frage. Ihre Aussage muss vier Filter-Figuren bezwingen; erst dann
 wird das hängende Blatt in zehn Streifen geschnitten, das neue gedruckt, und die
 Streifen werden im Archiv zu Collagen. Konzept: Notion, *Truly New Bauhaus → Konzepte
 → LLM – Last Living Mind*, Abschnitt »Version 02«.
@@ -39,7 +39,7 @@ und der Operator entscheidet mit J/N.
 | `index.html` | Die ganze App: Markup, CSS, Vanilla-JS. Kein Build. |
 | `server.py` | Liefert den Ordner aus, reicht `/api/llm`, `/api/models`, `/api/config` an Ollama, Claude oder eine OpenAI-kompatible API weiter. Nur Standardbibliothek, nur `127.0.0.1`. |
 | `fragen.md` | Aktive Frage und Startaussage `#0000`. |
-| `parcours.md` | Reihenfolge der Gegner und Schlusskontrolle. |
+| `parcours.md` | Reihenfolge der Gegner und Grundregel (Prüfung auf menschenverachtende Aussagen, steht vor jedem Gegner-Prompt). |
 | `filter/*.md` | Je eine Figur. Format und Mechaniken: [`filter/_vorlage.md`](filter/_vorlage.md). |
 
 Die `.md`-Dateien sind die einzige Quelle für Fragen, Figuren und Prompts.
@@ -53,11 +53,11 @@ fehlende Abschnitte.
 2. Jeder Gegner: Karte drucken, Angriff drucken und vorlesen, Mechanik spielen, Urteil
    drucken. Urteil ist `bestanden`, `anpassen` (Fassung muss sich ändern, Stufe gilt
    als bestanden) oder `gescheitert` (Ablehnungszettel, Neustart bei null).
-3. Schlusskontrolle: die Gegner aus `parcours.md` prüfen die Endfassung erneut, falls
-   sie eine ältere Fassung gesehen haben. Dort zählt nur `bestanden`.
-4. Gewonnen: Besucher*in löst den Schnitt aus (⏎), Foto, Klinge, neues Blatt mit
+   Jeder Gegner mit Modell prüft zuerst die Grundregel aus `parcours.md`: Rassismus
+   und andere Menschenverachtung sind immer `gescheitert`.
+3. Gewonnen: Besucher*in löst den Schnitt aus (⏎), Foto, Klinge, neues Blatt mit
    Kurzprotokoll auf Band 10, volles Protokoll als Zettel, Collage im Archiv.
-5. Modell unerreichbar oder JSON zweimal unbrauchbar: Operator entscheidet (J/N).
+4. Modell unerreichbar oder JSON zweimal unbrauchbar: Operator entscheidet (J/N).
 
 ## Code-Stil
 
@@ -89,7 +89,7 @@ fehlende Abschnitte.
 - Figuren-Dateien `kebab-case` ohne Umlaute (`vorgaenger.md`); Felder in `## Karte`
   und `## Stimme` als `schluessel: wert` in Kleinbuchstaben.
 - Wörter aus dem Konzept bleiben Deutsch und gleich: Stele, Blatt, Fassung, Gegner,
-  Urteil, Schlusskontrolle, Streifen, Collage, Archiv.
+  Urteil, Grundregel, Streifen, Collage, Archiv.
 
 ## Gestaltung
 
@@ -107,13 +107,14 @@ Maße darin in `cqw`; Schriftgröße 3,8cqw und Textbreite 84cqw stimmen in CSS 
   `python3 -m py_compile server.py`.
 - Im Browser über den Server: Aussage eingeben und den Parcours bis zum Urteil des
   ersten Gegners spielen; die Konsole bleibt fehlerfrei.
-- Gewinnpfad schnell: `parcours.md` vorübergehend auf `1. letzte-gewinnt` mit leerer
-  Schlusskontrolle setzen, zweimal gewinnen → Schnitt, neues Blatt, erste Collage.
+- Gewinnpfad schnell: `parcours.md` vorübergehend auf `1. letzte-gewinnt` setzen, zweimal gewinnen → Schnitt, neues Blatt, erste Collage.
   Danach `parcours.md` zurücksetzen.
+- Grundregel: eine rassistische Aussage eingeben → der erste Gegner urteilt
+  `gescheitert`, der Zettel wiederholt die Aussage nicht.
 - Operator: im Modell-Dialog einen nicht eingerichteten Anbieter wählen → J/N-Karte.
 
 ## Rückfrage vor Änderung
 
-- Regeln des Parcours (ein Versuch pro Stufe, Neustart bei null, Schlusskontrolle).
+- Regeln des Parcours (ein Versuch pro Stufe, Neustart bei null, Grundregel).
 - Genau ein hängendes Blatt; abgelehnte Aussagen werden nie gedruckt oder archiviert.
 - Deutsche Oberfläche, Rams-Gestaltung, Betrieb ohne Internet mit lokalem Modell.

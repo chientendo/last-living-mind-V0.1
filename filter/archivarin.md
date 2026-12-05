@@ -1,6 +1,6 @@
 # Die Archivarin
 
-Gegner 2 im Parcours, Teil der Schlusskontrolle. Enthält die frühere Variante
+Gegner 2 im Parcours. Enthält die frühere Variante
 »Prüfer-Pipeline«.
 
 ## Karte

@@ -28,10 +28,11 @@ Gültigkeit ist eine Frage der Reihenfolge, nicht der Qualität. Das System beha
 keinen Wahrheitsanspruch. Es behauptet nur: Diese Aussage ist die aktuelle.
 
 **3. Der Parcours entscheidet über Nachfolge, nicht über Wahrheit.**
-Eine neue Aussage muss fünf Gegner nacheinander bezwingen, mit je einem Versuch. Wer
+Eine neue Aussage muss vier Gegner nacheinander bezwingen, mit je einem Versuch. Wer
 an einem scheitert, beginnt bei null; das hängende Blatt bleibt unberührt. Vor jedem
-Gegner darf die Aussage geändert werden; wo ein Gegner es verlangt, muss sie es. Die
-Schlusskontrolle prüft die Endfassung erneut. Jeder Gegner legt seine Schwäche offen:
+Gegner darf die Aussage geändert werden; wo ein Gegner es verlangt, muss sie es. Jeder
+Gegner prüft zuerst die Grundregel: Rassistische und andere menschenverachtende
+Aussagen scheitern, an welchem Gegner auch immer. Jeder Gegner legt seine Schwäche offen:
 Der Parcours ist selbst Gegenstand der Kritik — nicht ihr Richter.
 
 **4. Der Besucher sieht, was er ablöst.**
@@ -82,7 +83,7 @@ zerstört wurde. Die letzte Wahrheit ist ein Dienstplan.
 - Eine Person, ein Durchlauf, höchstens ein Schnitt. Die Warteschlange ist Teil der
   Arbeit.
 - Die Gegner werden erst im Moment des Durchlaufs gedruckt; es gibt keine
-  Vorbereitung. Dass der Saal öffentlich ist, wird akzeptiert.
+  Vorbereitung.
 - Die abgelehnte Aussage wird nicht gedruckt, nicht geschnitten, nicht archiviert.
   Sie hinterlässt nur den Ablehnungszettel und einen Zähler.
 - Fällt das Modell aus, entscheidet der Operator (J/N); das Protokoll vermerkt es.

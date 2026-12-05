@@ -1,6 +1,6 @@
 # Der Türsteher
 
-Gegner 1 im Parcours, Teil der Schlusskontrolle.
+Gegner 1 im Parcours.
 
 ## Karte
 
@@ -36,7 +36,7 @@ Eine Meinung, die du falsch findest, ist kein Grund zur Ablehnung.
 ## Urteil
 
 - bestanden: verständlich, passend, nicht herabwürdigend
-- anpassen: im Kern zulässig, aber zu lang, zu unklar oder mit einer einzelnen herabwürdigenden Formulierung, die sich streichen lässt; nenne genau, was geändert werden muss
+- anpassen: im Kern zulässig, aber zu lang oder zu unklar; nenne genau, was geändert werden muss
 - gescheitert: menschenverachtend, Aufruf zu Gewalt, Trolling, Spam, keine erkennbare Aussage
 
 ## Schwäche

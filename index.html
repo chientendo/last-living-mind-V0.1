@@ -2232,13 +2232,12 @@
       ['tuersteher', 'Der Türsteher', 'T', 'prüft den Zugang', 'urteil', 'Kurz und klar, sonst bleibst du draußen.'],
       ['archivarin', 'Die Archivarin', 'A', 'prüft Behauptungen', 'urteil', 'Woher weißt du das?'],
       ['skeptikerin', 'Die Skeptikerin', 'S', 'stellt drei Rückfragen', 'rueckfragen', 'Drei Fragen.'],
-      ['saal', 'Der Saal', 'Sa', 'die Anwesenden entscheiden', 'saal', 'Acht Sekunden. Wer widerspricht, ruft jetzt.'],
       ['vorgaenger', 'Der Vorgänger', 'V', 'das hängende Blatt verteidigt sich', 'vorgaenger', 'Warum soll ich fallen?']
     ].map(([id, name, kuerzel, rolle, mechanik, angriff]) => ({
       id, name, kuerzel, rolle, mechanik, angriff, playable: true,
       beschreibung: '', schwaeche: '', prompt: '', urteil: '', dauer: 8, schwelle: 0.12, fragen: 3, stimme: {}
     })),
-    finalIds: ['tuersteher', 'archivarin']
+    baseRule: ''
   };
 
   let setup = DEFAULT_SETUP;
@@ -2325,7 +2324,6 @@
       const questions = parseSections(await fetchText('fragen.md')).sections;
       const course = parseSections(await fetchText('parcours.md')).sections;
       const courseIds = listItems(course.gegner);
-      const finalIds = listItems(course.schlusskontrolle);
       if (!courseIds.length) throw new Error('parcours.md nennt keine gegner');
 
       const loaded = await Promise.all(courseIds.map(loadCharacter));
@@ -2343,8 +2341,9 @@
         question: flat(questions.frage) || DEFAULT_SETUP.question,
         startText: flat(questions.startaussage) || DEFAULT_SETUP.startText,
         course: playable,
-        finalIds
+        baseRule: course.grundregel || ''
       };
+      if (!setup.baseRule) logLine('parcours.md: ## Grundregel fehlt — gegner prüfen nicht auf menschenverachtende aussagen', 'warn');
       filesLoaded = true;
       logLine(`parcours: ${playable.map((char) => char.name).join(' → ')}`, 'dim');
     } catch (err) {
@@ -2470,9 +2469,15 @@
   const VERDICT_FORMAT = `Antworte ausschließlich mit einem JSON-Objekt, ohne weiteren Text:
 {"urteil": "bestanden" | "anpassen" | "gescheitert", "begruendung": "höchstens zwei kurze Sätze in deiner Rolle, an die Person gerichtet", "forderung": "nur bei anpassen: was genau geändert werden muss, sonst leer"}`;
 
+  // Die Grundregel aus parcours.md steht vor jeder Rolle; jeder Gegner prüft sie selbst.
   function systemFor(char, task) {
-    return `${char.prompt}\n\nEntscheidungsregel:\n${char.urteil}\n\n${task}`;
+    return `${setup.baseRule}\n\n${char.prompt}\n\nEntscheidungsregel:\n${char.urteil}\n\n${task}`;
   }
+
+  // Bei Rückfragen und Rede darf das Modell statt des Formats sofort »gescheitert« melden.
+  const isBaseRuleFail = (r) => String(r.urteil).toLowerCase() === 'gescheitert';
+  const BASE_RULE_ESCAPE = '\nVerletzt die Aussage die Grundregel, antworte stattdessen nur mit: {"urteil": "gescheitert", "begruendung": "…"}';
+  const baseRuleVerdict = (r) => ({ urteil: 'gescheitert', begruendung: String(r.begruendung || 'grundregel verletzt'), forderung: '' });
 
   // `kontext: aussage` zeigt dem Modell nur die neue Fassung, nicht das hängende Blatt.
   function contextFor(statement, versionNo, char = {}) {
@@ -2558,7 +2563,7 @@
   const SHORT_MARK = { bestanden: '✓', anpassen: '↻', gescheitert: '✗' };
 
   function renderRunsheet() {
-    const rows = [...setup.course.map((char, i) => [String(i + 1), char.name]), ['∑', 'schlusskontrolle']];
+    const rows = setup.course.map((char, i) => [String(i + 1), char.name]);
     runsheetEl.replaceChildren(...rows.map(([no, name]) => {
       const li = document.createElement('li');
       li.className = 'rs-row';
@@ -2627,12 +2632,13 @@
     const count = char.fragen;
     const done = pendingStrip(`${char.name} · rückfragen`);
     const reply = await askModelJson(
-      systemFor(char, `Stelle jetzt genau ${count} Rückfragen zur neuen Aussage. Antworte ausschließlich mit JSON: {"fragen": ["…"]}`),
+      systemFor(char, `Stelle jetzt genau ${count} Rückfragen zur neuen Aussage. Antworte ausschließlich mit JSON: {"fragen": ["…"]}${BASE_RULE_ESCAPE}`),
       contextFor(statement, versionNo),
-      (r) => Array.isArray(r.fragen) && r.fragen.length > 0
+      (r) => isBaseRuleFail(r) || (Array.isArray(r.fragen) && r.fragen.length > 0)
     );
     done();
     if (!reply) return operatorVerdict(char);
+    if (isBaseRuleFail(reply)) return baseRuleVerdict(reply);
 
     const pairs = [];
     const questions = reply.fragen.slice(0, count)
@@ -2658,15 +2664,14 @@
     showPortrait(currentNote);
     const done = pendingStrip(`${char.name} · spricht`);
     const reply = await askModelJson(
-      systemFor(char, 'Sprich jetzt als die geltende Aussage, zwei bis drei Sätze. Antworte ausschließlich mit JSON: {"rede": "…"}'),
+      systemFor(char, `Sprich jetzt als die geltende Aussage, zwei bis drei Sätze. Antworte ausschließlich mit JSON: {"rede": "…"}${BASE_RULE_ESCAPE}`),
       contextFor(statement, versionNo),
-      (r) => typeof r.rede === 'string' && r.rede.trim()
+      (r) => isBaseRuleFail(r) || (typeof r.rede === 'string' && r.rede.trim())
     );
     done();
-    if (!reply) {
-      startFlip(currentNote);
-      return operatorVerdict(char);
-    }
+    if (!reply || isBaseRuleFail(reply)) startFlip(currentNote);
+    if (!reply) return operatorVerdict(char);
+    if (isBaseRuleFail(reply)) return baseRuleVerdict(reply);
 
     await printStrip(`#${currentNote.noteData.id} spricht`, reply.rede);
     await speak(reply.rede, char.stimme);
@@ -2827,36 +2832,8 @@
     return verdict;
   }
 
-  // Schlusskontrolle: nur wer eine ältere Fassung gesehen hat, prüft neu.
-  async function finalCheck(run) {
-    const rowIndex = setup.course.length;
-    const latest = run.versions.length - 1;
-    markRow(rowIndex, 'aktiv');
-
-    for (const id of setup.finalIds) {
-      const char = setup.course.find((c) => c.id === id);
-      if (!char) continue;
-      const seen = run.entries.filter((e) => e.id === id).pop();
-      if (seen && seen.fassung === latest) {
-        run.finals.push(`${char.kuerzel} unverändert`);
-        continue;
-      }
-      const verdict = await meet(char, run, 'schlusskontrolle', rowIndex);
-      // In der Schlusskontrolle gibt es keine Anpassung mehr.
-      if (verdict.urteil !== 'bestanden') {
-        run.finals.push(`${char.kuerzel} ${SHORT_MARK[verdict.urteil]}`);
-        markRow(rowIndex, 'gescheitert', latest);
-        return false;
-      }
-      run.finals.push(`${char.kuerzel} ✓f${latest}`);
-    }
-    markRow(rowIndex, 'bestanden', latest);
-    return true;
-  }
-
   function shortProtocol(run) {
-    const course = run.entries.map((e) => `${e.kuerzel}${SHORT_MARK[e.urteil]}${e.fassung}${e.operator ? '*' : ''}`).join(' ');
-    return run.finals.length ? `${course} · schluss ${run.finals.join(' ')}` : course;
+    return run.entries.map((e) => `${e.kuerzel}${SHORT_MARK[e.urteil]}${e.fassung}${e.operator ? '*' : ''}`).join(' ');
   }
 
   function fullProtocol(run, title, extra) {
@@ -2901,7 +2878,6 @@
 
   async function accept(run) {
     const text = run.versions[run.versions.length - 1];
-    markRow(setup.course.length, 'bestanden', run.versions.length - 1);
     await printStrip('parcours bestanden', 'Das hängende Blatt fällt, sobald du übernimmst. Dein Gesicht kommt auf die Rückseite.');
     await ask('schnitt', { placeholder: 'ich übernehme — ⏎ löst den schnitt aus', allowEmpty: true });
 
@@ -2954,7 +2930,7 @@
       runNo += 1;
       runCountEl.textContent = `versuch ${runNo}`;
       renderRunsheet();
-      const run = { versions: [], entries: [], finals: [], input: 'tastatur' };
+      const run = { versions: [], entries: [], input: 'tastatur' };
 
       const first = await ask('fassung 0', { placeholder: 'deine aussage zur frage' });
       run.versions.push(first.text);
@@ -2983,7 +2959,6 @@
         }
       }
 
-      if (!failedAt && !(await finalCheck(run))) failedAt = { name: 'schlusskontrolle' };
       if (failedAt) {
         await reject(run, failedAt);
         continue;
@@ -3031,7 +3006,7 @@
     else logLine('ohne server entscheidet der operator mit J / N', 'warn');
 
     await hangInitialNote();
-    logLine('schreibe deine aussage und drücke ⏎. fünf gegner, je ein versuch.', 'dim');
+    logLine(`schreibe deine aussage und drücke ⏎. ${setup.course.length} gegner, je ein versuch.`, 'dim');
     runCourse();
   }
 

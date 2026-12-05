@@ -35,8 +35,8 @@ Der Satz, mit dem die Figur angreift. Er wird als Streifen gedruckt und vorgeles
 
 ## Prompt
 
-Systemprompt für das Modell, in der Du-Form an die Figur gerichtet. Das
-Antwortformat (JSON) ergänzt die Seite selbst.
+Systemprompt für das Modell, in der Du-Form an die Figur gerichtet. Die Grundregel aus
+`parcours.md` und das Antwortformat (JSON) ergänzt die Seite selbst.
 
 ## Urteil
 

@@ -1,6 +1,7 @@
 # Der Saal
 
-Gegner 4 im Parcours. Enthält die frühere Variante »Raumveto«. Spielt ohne Modell:
+Nicht im Parcours (Bank). Enthält die frühere Variante »Raumveto«. Spielt ohne Modell
+und prüft deshalb die Grundregel nicht:
 Die Anwesenden sind der Gegner.
 
 ## Karte

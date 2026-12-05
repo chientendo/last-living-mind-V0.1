@@ -48,7 +48,7 @@ setzung startaussage (fragen.md) · parcours keiner · schnitt nicht ausgelöst
 ```
 SYSTEM-PROTOKOLL / ANNAHME                     #0007
 zeit 05.12.2026 14:07:22 · eingang tastatur, 61 z.
-· parcours T✓0 A↻0 S✓1 Sa✓1 V✓1 · schluss T✓f1 A✓f1
+· parcours T✓0 A↻0 S✓1 V✓1
 · ablösung #0006 · schnitt durch besucher*in ausgelöst
 ```
 
@@ -87,8 +87,8 @@ schnitt: nicht ausgelöst
 hinweis: die aussage wird nicht gedruckt, nicht geschnitten, nicht archiviert.
 ```
 
-Scheitert die Endfassung in der Schlusskontrolle, steht dort
-`gescheitert an: schlusskontrolle`.
+Scheitert die Aussage an der Grundregel, nennt `grund` die Grundregel, nicht die
+Aussage.
 
 ---
 
