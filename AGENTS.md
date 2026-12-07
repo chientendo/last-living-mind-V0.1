@@ -2,115 +2,112 @@
 
 ## Projekt
 
-**notiz-terminal** — eine einzelne, offline lauffähige Web-App in `index.html`.
+**Last Living Mind, Version 0.3** — eine einzelne Web-App in `index.html`, umgesetzt
+nach dem Konzept »Version 01« auf der Notion-Seite *Truly New Bauhaus → Konzepte →
+LLM – Last Living Mind*: eine Frage, die letzte Meinung steht. Es gibt kein Gate:
+Jede Aussage wird angenommen.
 
-Der Nutzer tippt unten im Terminal eine Aussage und drückt Enter. Daraus entsteht ein
-A4-Blatt mit zehn Zeilen, Protokoll und Porträt. Das vorherige Blatt wird dabei in zehn
-Streifen geschnitten; die Streifen gehen ins Archiv nebenan und werden dort zu
-Collagen verklebt.
+Die Stele fragt »Was soll deiner Meinung nach sterben?«. Besucher*innen antworten per
+Tastatur oder Mikrofon. Jede Aussage wird angenommen: Das hängende Blatt wird sofort
+in zehn Streifen geschnitten, die auf den Schnipselhaufen unter dem Blatt fallen, und
+das neue Blatt wird gedruckt. Ab dem
+zweiten Schnitt wählt das Modell aus dem Haufen je Position einen Streifen; sie werden
+zu einer Collage geklebt und kommen ins Archiv.
 
 ## Start
 
-- Kein Build, keine Installation, kein Server nötig.
-- `index.html` direkt im Browser öffnen (Doppelklick bzw. `file://`).
-- Kamera: Der Browser fragt beim ersten Druck nach Freigabe. Ohne Kamera erscheint
-  ein „Phantom-Porträt“, damit die App trotzdem funktioniert.
+```bash
+python3 server.py
+```
+
+Dann `http://localhost:8030` öffnen (oder `start.command` im Finder doppelklicken).
+`server.py` liefert den Ordner aus und reicht `/api/llm`, `/api/models`, `/api/config`
+an Ollama, Claude oder eine OpenAI-kompatible API weiter (nur Standardbibliothek, nur
+`127.0.0.1`). Schlüssel stehen in `config.local.json` (Vorlage:
+`config.example.json`, nie committen). Ohne Server (`file://`) läuft die Seite mit
+eingebauter Frage, Collagen werden zufällig geklebt.
+
+Schrift: **c-dog** muss auf dem Rechner installiert sein; sie wird nicht mitgeliefert.
+Fehlt sie, fällt die Seite auf Helvetica zurück.
 
 ## Dateien
 
 | Datei            | Inhalt                                                              |
 | ---------------- | ------------------------------------------------------------------- |
 | `index.html`     | Komplette App: Markup, CSS und Vanilla-JS in einer Datei.            |
+| `server.py`      | Lokaler Server und Modell-Proxy (aus Version 0.2, Port 8030).        |
+| `fragen.md`      | Die Frage, je Sprache ein Abschnitt (`## Frage`, `## Frage (en)` …). |
+| `modell.md`      | System-Prompt für die Collage (`## Collage`).                        |
 | `VERFASSUNG.md`  | Regelwerk der Installation: sieben Regeln, Ende, Betrieb.            |
 | `PROTOKOLL.md`   | Vorlage für das System-Protokoll an der Stele.                      |
 | `AGENTS.md`      | Diese Datei.                                                         |
 
+Frage und Prompts gehören in die `.md`-Dateien, nicht in den Code. `index.html` liest
+sie beim Laden; im Code steht nur der Rückfall für `file://`.
+
 ## Verhalten (Soll)
 
-1. Eingabe im Prompt `aussage ›` + Enter (max. 280 Zeichen).
-2. Foto wird per `getUserMedia` aufgenommen: gespiegelt, im A4-Hochformat
-   zugeschnitten, schwarz-weiß und kontrastreich, in zehn waagerechte Scheiben geteilt.
-3. Das Blatt ist A4 hoch und besteht aus **zehn gleich hohen Bändern**, je eine Zeile,
-   links nummeriert. Die Aussage läuft mit ` · ` wiederholt über alle zehn Zeilen;
-   Umbruch an Wortgrenzen, die letzte Zeile endet hart. Band 1 trägt klein den Kopf,
-   Band 10 unter Zeile 10 das System-Protokoll. Eine Frage gibt es im Prototyp nicht.
-4. Existiert bereits ein Blatt, wird es zuerst geschnitten: Es bleibt stehen, eine
-   Klinge fährt von unten nach oben und hält an jeder Fuge. Jedes Band fällt einzeln
-   (Band 10 zuerst) und gleitet von der Bühne in die Galerie.
-5. Danach wird das neue Blatt gedruckt: Es hängt am Schlitz und wächst von oben nach
-   unten; der Druckkopf läuft mit, Zeile 1 erscheint zuerst.
-6. Es existiert immer **genau ein** aktives Blatt. Es dreht sich alle paar Sekunden auf
-   die Rückseite (randloses Porträt mit Schnittmarken); ein Klick wendet es sofort.
-7. Das Terminal-Log protokolliert Eingaben, Kamera-, Schnitt- und Archiv-Ereignisse.
-8. Das Protokoll folgt den Textbausteinen A/B in `PROTOKOLL.md`; es wird mit dem Blatt
-   geschnitten und liegt danach auf Streifen 10.
-9. Die Galerie rechts (auf dem Handy unter der Bühne) zeigt oben die losen Streifen,
-   darunter die Collagen. Jeder Streifen trägt seine Herkunft (`#0003/7`); Hover oder
-   Klick auf die Herkunft hebt alle Streifen desselben Blatts hervor.
-10. Collagen: Ab dem zweiten Schnitt wird pro Schnitt eine Collage geklebt. Jede
-    Position wird zufällig aus den losen Streifen derselben Position gefüllt; Nachbarn
-    stammen nie vom selben Blatt; jeder Streifen wird genau einmal verwendet. Auf der
-    Rückseite entsteht so ein zusammengesetztes Gesicht. Ein Klick wendet die Collage.
-    `speichern` am Collagen-Kopf lädt ein Poster herunter: PDF mit zwei Seiten im
-    A2-Hochformat (Seite 1 Vorderseite, Seite 2 Rückseite, Versätze gespiegelt, damit
-    beidseitiger Druck deckt). Das ist die Ausnahme zu Regel 6 der Verfassung.
-11. Archiv und Zähler werden in IndexedDB gespeichert. Nach dem Neuladen ist die Stele
-    leer; das nächste Blatt ist eine Erstbesetzung mit fortlaufender ID.
-    `archiv: leeren` leert das Archiv nach einer Rückfrage (zweiter Klick).
+1. Die Frage steht als Headline über Drucker und Blatt. Eingabe im Prompt
+   `aussage ›` + Enter (max. 280 Zeichen) oder über `sprechen` (Web Speech; Chrome
+   erkennt online, das Log sagt es beim ersten Mal).
+2. Kein Gate: Jede Aussage wird ungeprüft angenommen. Foto per `getUserMedia`
+   (gespiegelt, A4 hoch, schwarz-weiß, zehn Scheiben), ohne Kamera ein
+   Phantom-Porträt. Hängt ein Blatt, wird es sofort geschnitten (Verfassung, Regel 5):
+   Die Klinge fährt von unten nach oben, jedes Band fällt einzeln auf den Haufen. Danach wird das neue Blatt gedruckt.
+3. Das Blatt ist A4 hoch mit **zehn gleich hohen Bändern**, je eine Zeile, links
+   nummeriert. Die Aussage läuft mit ` · ` wiederholt über alle zehn Zeilen; Umbruch
+   an Wortgrenzen, die letzte Zeile endet hart. Band 1 trägt den Kopf, Band 10 das
+   System-Protokoll (Eingang, `prüfmaßstab keiner`, Ablösung, Schnitt).
+4. Es existiert immer **genau ein** aktives Blatt. Es dreht sich alle paar Sekunden auf
+   die Rückseite (Porträt mit Schnittmarken); ein Klick wendet es sofort.
+5. Der Schnipselhaufen sind die losen Streifen: leicht gedreht, Lage und Drehung aus
+   der Streifen-ID, sichtbar die obersten 40. Hover zeigt die Herkunft (`#0003/7`).
+6. Collagen: Ab dem zweiten Schnitt wird pro Schnitt eine Collage geklebt. Das Modell
+   wählt je Position einen Streifen so, dass ein zusammenhängender Zehnzeiler
+   entsteht; Nachbarn stammen nie vom selben Blatt, jeder Streifen wird genau einmal
+   verwendet. Ohne Modell oder bei ungültiger Auswahl: Zufall. Die Streifen verlassen
+   den Haufen; auf der Rückseite entsteht ein zusammengesetztes Gesicht.
+7. Archiv-Board: Der Chip `archiv` öffnet eine Vollbild-Fläche mit allen Collagen.
+   Ziehen verschiebt, Mausrad oder Pinch zoomt, Klick wendet. Die Suche nach ID
+   markiert die Streifen einer Aussage auf dem Board und im Haufen. `speichern` lädt
+   ein Poster: PDF mit zwei Seiten im A2-Hochformat (Ausnahme zu Regel 6).
+8. Sprachschalter `de / en / fr` im Titelband: übersetzt Oberfläche, Log und Frage,
+    die Spracherkennung folgt. Blatt, Protokoll und Poster bleiben deutsch. Neue
+    Sprache: Eintrag in `I18N` und `## Frage (xx)` in `fragen.md`.
+9. Archiv und Zähler liegen in IndexedDB (`last-living-mind`). Nach dem Neuladen ist
+    die Stele leer; das nächste Blatt ist eine Erstbesetzung mit fortlaufender ID.
+    `archiv: leeren` im Board leert nach einer Rückfrage (zweiter Klick).
 
-## Technik & Regeln
-
-- **Keine externen Abhängigkeiten**: keine Bibliotheken, Fonts, CDNs oder
-  Netzwerkaufrufe. Die Datei muss offline funktionieren.
-- Alles in `index.html` halten; keine Build-Kette einführen.
-- UI-Sprache: Deutsch. Die Fläche folgt der Designsprache von Dieter Rams, das Log
-  bleibt eine Terminal-Ausgabe.
-- Nutzertexte immer per `textContent` einsetzen, nicht ungefiltert per `innerHTML`.
-- Animationen über CSS bzw. Web Animations API; `prefers-reduced-motion` beachten.
 - Kamera-Stream beim Deaktivieren sauber stoppen (`getTracks().forEach(t => t.stop())`).
-- Sound ist optional (WebAudio), per Button stummschaltbar. Präferenz in
-  `localStorage`, Zugriffe wegen `file://` immer in `try/catch`.
-- Das Blatt liegt ohne Zufallsneigung im Raster. Alle Größen im Blatt sind in `cqw`
-  angegeben (das Blatt ist ein Container), damit Blatt, Streifen und Collagen in jeder
-  Breite gleich aussehen. Das Band (`renderBand`) ist die gemeinsame Einheit.
+- Sound (WebAudio), Sprache und Modell werden in `localStorage` gemerkt, Zugriffe in
+  `try/catch`.
+- Alle Größen im Blatt sind in `cqw`; das Band (`renderBand`) ist die gemeinsame
+  Einheit für Blatt, Haufen und Collage.
 - Der Zeilenumbruch wird per Canvas `measureText` bei 1000 px Referenzbreite
-  berechnet; Schriftgröße (3,8cqw) und Textbreite (84cqw) in CSS und JS müssen
-  zusammenpassen.
-- Das Blatt ist eine 3D-Karte (`preserve-3d`): Vorderseite zehn Bänder, Rückseite
-  Porträt. Beim Schneiden wird die Karte auf die Vorderseite gedreht und nur diese
-  geklont: zehn Stücke in der festen Ebene `#flyLayer` (Viewport-Koordinaten).
-- Die Drehung läuft über CSS-Transition und `setTimeout`; `prefers-reduced-motion`
-  schaltet sie ab, ein Klick wendet das Blatt dann manuell. Mit reduzierter Bewegung
-  entfallen auch Druck-, Klingen- und Fallanimation: Die Streifen liegen sofort im
-  Archiv, das neue Blatt erscheint fertig.
-- Das Archiv liegt in IndexedDB (Datenbank `notiz-terminal`), Zugriffe in `try/catch`.
-  Ohne IndexedDB (z. B. `data:`-Vorschau, gesperrter Speicher) gilt das Archiv nur für
-  die Sitzung, und das Log meldet das.
-- Der Poster-Export baut das PDF selbst (je Seite ein Canvas-JPEG, keine Bibliothek)
-  und zeichnet die Bänder per Canvas nach; Maße in `u` (= 1cqw) wie im Blatt.
-- Das Gate ist im Prototyp simuliert und nimmt jede Aussage an. Es liefert keine Zahlen,
-  also druckt das Protokoll die Kriterien ohne Werte (`—`) und einen festen Grund —
-  nicht mit erfundenen Zahlen (siehe `PROTOKOLL.md`, Felder). Die echte Prüfinstanz ist
-  der Installation vorbehalten.
+  berechnet (`LINE_FONT`, Helvetica); Schriftgröße (3,8cqw) und Textbreite (84cqw) in CSS
+  und JS müssen zusammenpassen. Der Poster-Export zeichnet mit derselben Schrift.
+- `prefers-reduced-motion`: keine Druck-, Klingen- und Fallanimation; die Streifen
+  liegen sofort auf dem Haufen, das neue Blatt erscheint fertig.
 
 ## Testen
 
-- Schneller Syntaxcheck des Script-Blocks mit `node --check`.
-- Im Browser: Aussage eingeben, Enter, prüfen ob das Blatt von oben nach unten
-  gedruckt wird; zweite Aussage eingeben und prüfen, ob die Klinge von unten nach oben
-  schneidet und zehn Streifen in der Galerie landen; dritte Aussage: erste Collage.
-- Prüfen, ob das Blatt nach einigen Sekunden auf die Porträt-Seite dreht und ob eine
-  Collage per Klick ihr zusammengesetztes Gesicht zeigt.
-- Neu laden: Archiv und Zähler bleiben, die Stele ist leer.
-- Konsole muss fehlerfrei bleiben.
-- Fallback ohne Kamera (Phantom-Porträt) mitprüfen.
-- Collage `speichern`: PDF öffnet mit zwei Seiten, Vorder- und Rückseite.
+- Syntax: Script-Block aus `index.html` mit `node --check` prüfen;
+  `python3 -m py_compile server.py`.
+- Über den Server: eine Aussage → wird angenommen und gedruckt. Zweite Aussage →
+  Klinge schneidet, zehn Streifen fallen auf den Haufen. Dritte Aussage → das Log
+  meldet `collage … geklebt (ki-auswahl)`, das Board zeigt sie.
+- Ohne Modell: im Modell-Dialog einen nicht eingerichteten Anbieter wählen → Aussagen
+  werden weiter gedruckt, die Collage wird zufällig geklebt.
+- Sprachschalter dreimal klicken: Frage, Chips und Platzhalter wechseln.
+- Neu laden: Haufen, Collagen und Zähler bleiben, die Stele ist leer.
+- Konsole bleibt fehlerfrei. Collage `speichern`: PDF mit zwei Seiten.
 
 ## Nicht ohne Rückfrage ändern
 
-- Ein-Notiz-Verhalten (jede neue Aussage ersetzt die vorherige).
-- Deutsche UI-Texte und die Rams-Gestaltung.
-- Offline-Fähigkeit (eine einzige Datei ohne Abhängigkeiten).
+- Ein-Notiz-Verhalten (jede angenommene Aussage ersetzt die vorherige).
+- Kein Gate (jede Aussage wird angenommen) und die Regel »Die Annahme ist der Schnitt«.
+- Gestaltung nach Dieter Rams (mit c-dog); deutsche Grundsprache.
+- Betrieb ohne Internet mit lokalem Modell (Ausnahme: Spracherkennung in Chrome).
 
 # Projektregeln
 
@@ -148,30 +145,30 @@ Collagen verklebt.
 
 ## Gestaltung
 
-Die Oberfläche folgt der Designsprache von Dieter Rams: „Weniger, aber besser“.
+Die Oberfläche folgt der Designsprache von Dieter Rams: »Weniger, aber besser«.
+Einzige Ausnahme ist die Schrift c-dog.
 
 - Flächen: helles Neutralgrau und Papierweiß; keine Verläufe, keine Glows, keine Muster
-  außer den funktionalen Rillen des Shredders.
-- Farbe: eine Akzentfarbe (`--accent`) für Eingabe, aktiven Zustand und Warnungen; Grün
-  nur als Betriebsanzeige.
-- Raster: 8-px-Rhythmus, linksbündige Kanten. Das Blatt ist A4 hoch (1 : 1,414),
-  füllt die Bühnenhöhe und ist höchstens 520 px breit.
+  außer den funktionalen Rillen des Druckers.
+- Farbe: eine Akzentfarbe (`--accent`, Orange) für Eingabe, aktiven Zustand und
+  Warnungen; Grün nur als Betriebsanzeige. Das Blatt: schwarz auf weiß.
+- Schrift: c-dog (`--display`) nur für den Namen im Titelband, die Frage (zentriert)
+  und »archiv«. Helvetica für Aussage und Beschriftung; Monospace nur für
+  Maschinendaten (Zeit, Protokoll, Log, IDs).
+- Beschriftung: klein, Großbuchstaben, weite Laufweite; Zustände als `kamera: an`.
+- Raster: 8-px-Rhythmus. Das Blatt ist A4 hoch (1 : 1,414) und hängt mittig am
+  Drucker; der Haufen liegt darunter und läuft hinter dem Blatt durch.
 - Porträt: schwarz-weiß, kontrastreich, randlos; keine Farbgebung.
-- Schrift: Helvetica für Aussage und Beschriftung; Monospace nur für Maschinendaten
-  (Zeit, Protokoll, Log).
-- Beschriftung: klein, Großbuchstaben, weite Laufweite; Zustände als `kamera: an`,
-  `ton: aus`.
-- Keine Deko: keine Zufallsneigung, keine Emoji-Symbole in den Chips, Schatten nur als
-  feine Tiefe. Collagen: Streifen bündig mit Haarlinie, nur waagerecht um höchstens
-  ±6 px versetzt, nie gedreht.
+- Zufallsneigung nur im Haufen. Blatt und Collagen liegen gerade; Collagen-Streifen
+  bündig untereinander mit Haarlinie, ohne Versatz.
 - Animation: kurz und gerichtet — Drucken von oben nach unten, Klinge (`--accent`) von
-  unten nach oben, Streifen fallen und gleiten ins Archiv.
+  unten nach oben, Streifen fallen auf den Haufen.
 
 ## Prüfschritt nach jeder Änderung
 
 Kurz und konkret, zum Beispiel:
 
-1. `index.html` im Browser öffnen.
-2. Eine Aussage eintippen und Enter drücken.
-3. Erwartung: Das Blatt wird gedruckt; eine zweite Aussage schneidet das erste in
-   zehn Streifen, die in der Galerie landen.
+1. `python3 server.py`, dann `http://localhost:8030` öffnen.
+2. Zwei Aussagen nacheinander abgeben.
+3. Erwartung: Die erste wird gedruckt; die zweite schneidet sie, zehn Streifen
+   liegen auf dem Haufen unter dem Blatt.

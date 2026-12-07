@@ -4,11 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>notiz-terminal</title>
+<title>Last Living Mind</title>
 <style>
+  /* Gestaltung nach Dieter Rams: »Weniger, aber besser«. Helles Neutralgrau und
+     Papierweiß, eine Akzentfarbe, Grün nur Betriebsanzeige. Einzige Ausnahme ist
+     c-dog für Name, Frage und Archiv-Titel. */
   :root {
     --bg: #e6e5e0;
     --surface: #f4f3ef;
+    --white: #ffffff;
     --paper: #fdfdfb;
     --ink: #1a1a18;
     --muted: #6e6c65;
@@ -17,10 +21,12 @@
     --accent: #d94f0b;
     --green: #2f7a4d;
     --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --display: "c-dog", var(--sans);
     --mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
-    --radius: 2px;
-    --sh-body: 92px;
-    --sh-h: calc(30px + var(--sh-body));
+    --sh-body: 64px;
+    --sh-h: calc(28px + var(--sh-body));
+    --pile-h: clamp(104px, 18vh, 180px);
+    --strip-w: clamp(150px, 24cqw, 250px);
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -36,12 +42,14 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  button, input { font: inherit; color: inherit; }
+  button, input, select { font: inherit; color: inherit; }
 
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+
+  [hidden] { display: none !important; }
 
   .app {
     height: 100vh;
@@ -50,11 +58,13 @@
     flex-direction: column;
   }
 
-  /* ---------------- top bar ---------------- */
+  .spacer { flex: 1; }
+
+  /* ---------------- titelband ---------------- */
 
   .topbar {
     position: relative;
-    z-index: 12;
+    z-index: 25;
     flex: 0 0 auto;
     display: flex;
     align-items: center;
@@ -68,22 +78,18 @@
   .brand {
     min-width: 0;
     overflow: hidden;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: .2em;
-    text-transform: uppercase;
-    color: var(--ink);
+    font-family: var(--display);
+    font-size: 30px;
+    line-height: 1;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 
-  .spacer { flex: 1; }
-
   .cam {
     position: relative;
     flex: 0 0 auto;
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
     overflow: hidden;
     background: #d9d7d0;
     border: 1px solid var(--line-strong);
@@ -120,7 +126,7 @@
     height: 30px;
     padding: 0 10px;
     border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
+    border-radius: 2px;
     background: transparent;
     color: var(--muted);
     font-size: 9px;
@@ -132,9 +138,9 @@
     transition: color .12s linear, border-color .12s linear;
   }
 
-  .chip:hover { color: var(--ink); border-color: var(--ink); }
-
+  .chip:hover,
   .chip.on { color: var(--ink); border-color: var(--ink); }
+  .chip:disabled { opacity: .4; cursor: default; }
 
   .chip.on::before {
     content: "";
@@ -147,39 +153,53 @@
   .chip.warn,
   .chip.warn:hover { color: var(--accent); border-color: var(--accent); }
 
-  /* ---------------- workspace ---------------- */
-
-  .workspace {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: flex;
-  }
-
-  /* ---------------- stage ---------------- */
+  /* ---------------- bühne ---------------- */
 
   .stage {
     position: relative;
     flex: 1 1 auto;
-    min-width: 0;
     min-height: 0;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
     overflow: hidden;
-    padding: 24px 16px 0;
+    padding: 20px 24px 0;
     background: var(--bg);
+    container-type: size;
+  }
+
+  .headline {
+    flex: 0 0 auto;
+    width: 100%;
+    margin: 0 0 12px;
+    font-family: var(--display);
+    font-size: clamp(26px, 4.2cqw, 60px);
+    font-weight: 400;
+    line-height: 1.05;
+    text-align: center;
+    color: var(--ink);
+  }
+
+  .rig {
+    position: relative;
+    z-index: 4;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
     container-type: size;
   }
 
   .machine {
     position: relative;
-    z-index: 4;
     display: flex;
     flex-direction: column;
     align-items: center;
-    width: min(520px, calc(100cqw - 32px), calc((100cqh - var(--sh-h) - 48px) / 1.4142));
+    width: min(460px, calc(100cqw - 32px), calc((100cqh - var(--sh-h) - 8px) / 1.4142));
   }
 
-  /* ---------------- shredder ---------------- */
+  /* ---------------- drucker ---------------- */
 
   .shredder {
     position: relative;
@@ -191,11 +211,11 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    height: 30px;
+    height: 28px;
     padding: 0 14px;
     border: 1px solid var(--line-strong);
     border-bottom: 0;
-    border-radius: var(--radius) var(--radius) 0 0;
+    border-radius: 2px 2px 0 0;
     background: #d3d1c9;
   }
 
@@ -226,7 +246,7 @@
     justify-content: flex-end;
     overflow: hidden;
     border: 1px solid var(--line-strong);
-    border-radius: 0 0 var(--radius) var(--radius);
+    border-radius: 0 0 2px 2px;
     background: #dcdad3;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6);
   }
@@ -235,16 +255,15 @@
     position: absolute;
     left: 26px;
     right: 26px;
-    top: 16px;
-    height: 26px;
-    background: repeating-linear-gradient(0deg,
-      #c4c1b8 0 1px, transparent 1px 6px);
+    top: 12px;
+    height: 20px;
+    background: repeating-linear-gradient(0deg, #c4c1b8 0 1px, transparent 1px 6px);
   }
 
   .sh-slot {
     position: relative;
-    height: 12px;
-    margin: 0 8px 14px;
+    height: 10px;
+    margin: 0 8px 10px;
     overflow: hidden;
     border-radius: 1px;
     background: #1a1a18;
@@ -255,7 +274,7 @@
     position: absolute;
     left: 10px;
     right: 10px;
-    top: 5px;
+    top: 4px;
     height: 2px;
     background: #3a3a36;
     transition: background .12s linear;
@@ -266,7 +285,7 @@
 
   .shredder.active .sh-slot span { background: var(--accent); }
 
-  /* ---------------- sheet (A4, zehn Bänder) ---------------- */
+  /* ---------------- blatt (A4, zehn Bänder) ---------------- */
 
   .note-area {
     position: relative;
@@ -279,20 +298,20 @@
     aspect-ratio: 1 / 1.4142;
     padding: 20px;
     border: 1px solid var(--line);
-    border-radius: var(--radius);
     color: var(--muted);
-    font-size: 12px;
-    line-height: 1.7;
+    background: var(--surface);
+    font-size: 13px;
+    line-height: 1.6;
   }
 
   .hint b {
     display: block;
     margin-bottom: 8px;
-    color: var(--ink);
     font-size: 9px;
     font-weight: 500;
-    letter-spacing: .16em;
+    letter-spacing: .14em;
     text-transform: uppercase;
+    color: var(--ink);
   }
 
   .hint span { display: block; }
@@ -312,7 +331,7 @@
     top: 0;
     z-index: 3;
     height: 2px;
-    background: var(--ink);
+    background: var(--accent);
     pointer-events: none;
   }
 
@@ -339,7 +358,7 @@
 
   .note .front,
   .note .back {
-    box-shadow: inset 0 0 0 1px var(--line), 0 14px 28px rgba(0, 0, 0, .08);
+    box-shadow: inset 0 0 0 1px var(--line), 0 14px 28px rgba(0, 0, 0, .12);
   }
 
   .back {
@@ -394,6 +413,7 @@
     justify-content: center;
     padding: 0 5cqw;
     overflow: hidden;
+    color: var(--ink);
   }
 
   .band-line {
@@ -473,6 +493,53 @@
     pointer-events: none;
   }
 
+  /* ---------------- schnipselhaufen ---------------- */
+
+  /* Der Haufen ist die einzige Stelle mit Zufallsneigung: Papier, das gefallen ist. */
+  .pile {
+    position: relative;
+    z-index: 3;
+    flex: 0 0 var(--pile-h);
+    width: min(100%, 980px);
+    margin-top: calc(var(--pile-h) * -.55);
+  }
+
+  .pile-strip {
+    position: absolute;
+    left: calc(var(--x) * (100% - var(--strip-w)));
+    top: calc(var(--y) * (100% - var(--strip-w) * .14142));
+    width: var(--strip-w);
+    container-type: inline-size;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px var(--line), 0 1px 3px rgba(0, 0, 0, .18);
+    transform: rotate(var(--r));
+    cursor: default;
+  }
+
+  .pile-strip.arriving { visibility: hidden; }
+
+  .pile-strip::after {
+    content: attr(data-label);
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    padding: 2px 6px;
+    background: var(--accent);
+    color: var(--white);
+    font-family: var(--mono);
+    font-size: 10px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .pile-strip:hover { z-index: 999; }
+  .pile-strip:hover::after { opacity: 1; }
+
+  .pile-strip.hl {
+    z-index: 998;
+    outline: 2px solid var(--accent);
+  }
+
   /* ---------------- schnitt ---------------- */
 
   .fly {
@@ -504,103 +571,184 @@
     will-change: transform;
   }
 
-  /* ---------------- archiv ---------------- */
+  /* ---------------- terminal ---------------- */
 
-  .gallery {
-    flex: 0 0 clamp(280px, 28vw, 380px);
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
+  .terminal {
+    position: relative;
+    z-index: 14;
+    flex: 0 0 auto;
     background: var(--surface);
-    border-left: 1px solid var(--line);
+    border-top: 1px solid var(--line);
   }
 
-  .g-head {
-    flex: 0 0 auto;
+  .term-bar {
     display: flex;
     align-items: center;
-    gap: 10px;
-    height: 48px;
-    padding: 0 16px;
+    height: 32px;
+    padding: 0 24px;
     border-bottom: 1px solid var(--line);
   }
 
-  .g-title {
+  .term-title {
     font-size: 9px;
     font-weight: 500;
-    letter-spacing: .16em;
+    letter-spacing: .14em;
     text-transform: uppercase;
+  }
+  .term-hint {
+    font-size: 9px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  .term-hint {
+    margin-left: auto;
+    color: var(--muted);
+  }
+
+  .log {
+    height: 96px;
+    overflow-y: auto;
+    padding: 10px 24px 6px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.65;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+
+  .line { white-space: pre-wrap; word-break: break-word; }
+  .line .mark { color: var(--line-strong); }
+  .line.cmd { margin-top: 6px; }
+  .line.cmd::before { content: "› "; color: var(--accent); }
+  .line.dim { color: var(--muted); }
+  .line.warn,
+  .line.warn .mark { color: var(--accent); }
+
+  .prompt {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 24px 16px;
+    border-top: 1px solid var(--line);
+  }
+
+  .ps1 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    user-select: none;
+  }
+
+  .ps1::after {
+    content: "›";
+    font-size: 16px;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  #input {
+    flex: 1;
+    min-width: 0;
+    padding: 2px 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-size: 15px;
+    caret-color: var(--accent);
+  }
+
+  #input::placeholder { color: var(--muted); }
+  #input:disabled { opacity: .4; }
+
+
+  /* ---------------- archiv-board ---------------- */
+
+  .board {
+    position: fixed;
+    top: 56px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 24;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+
+  .board-head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 64px;
+    padding: 0 24px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .board-title {
+    margin: 0;
+    font-family: var(--display);
+    font-size: 34px;
+    font-weight: 400;
+    line-height: 1;
     color: var(--ink);
   }
 
-  .g-count {
+  .board-count {
     font-family: var(--mono);
-    font-size: 9px;
+    font-size: 10px;
     color: var(--muted);
     white-space: nowrap;
   }
 
-  .g-body {
+  .board-search {
+    width: 200px;
+    height: 30px;
+    padding: 0 2px;
+    border: 0;
+    border-bottom: 1px solid var(--accent);
+    outline: 0;
+    background: transparent;
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+
+  .board-search::placeholder { color: var(--muted); }
+
+  .board-view {
+    position: relative;
     flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    padding: 16px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--line-strong) transparent;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
   }
 
-  .g-section {
-    margin: 0 0 8px;
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: .16em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
+  .board-view.dragging { cursor: grabbing; }
 
-  .g-loose {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin-bottom: 24px;
-  }
-
-  .g-strip {
+  .board-plane {
+    position: absolute;
+    left: 0;
+    top: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 52px;
-    align-items: center;
-    gap: 8px;
+    grid-template-columns: repeat(var(--cols, 1), 260px);
+    gap: 64px 56px;
+    padding: 48px;
+    transform-origin: 0 0;
   }
 
-  .g-strip.arriving { visibility: hidden; }
+  .board-empty { color: var(--muted); }
 
   .band-box {
     position: relative;
     container-type: inline-size;
     background: var(--paper);
-  }
-
-  .g-strip .band-box { box-shadow: inset 0 0 0 1px var(--line); }
-
-  .g-label,
-  .collage-labels span {
-    font-family: var(--mono);
-    font-size: 8px;
-    color: var(--muted);
-    cursor: pointer;
-    user-select: none;
-  }
-
-  .g-collages {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }
-
-  .g-empty {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--muted);
   }
 
   .collage {
@@ -628,13 +776,15 @@
     color: var(--muted);
   }
 
-  .collage-head .chip { height: 24px; padding: 0 8px; font-family: var(--sans); font-size: 8px; }
+  .collage-head .chip { height: 24px; padding: 0 8px; font-size: 10px; }
 
   .collage-card {
     padding: 0 6px;
     perspective: 1400px;
     cursor: pointer;
   }
+
+  .collage-front { box-shadow: 0 10px 24px rgba(0, 0, 0, .1); }
 
   .collage-back {
     position: absolute;
@@ -674,165 +824,99 @@
     flex: 1 1 0;
     display: flex;
     align-items: center;
-  }
-
-  .g-strip.hl .band-box,
-  .collage-row.hl {
-    outline: 1px solid var(--accent);
-    outline-offset: -1px;
-  }
-
-  .g-label.hl,
-  .collage-labels .hl { color: var(--accent); }
-
-  /* ---------------- terminal ---------------- */
-
-  .terminal {
-    position: relative;
-    z-index: 14;
-    flex: 0 0 auto;
-    background: var(--surface);
-    border-top: 1px solid var(--line);
-  }
-
-  .term-bar {
-    display: flex;
-    align-items: center;
-    height: 34px;
-    padding: 0 24px;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .term-title {
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: var(--ink);
-  }
-
-  .term-hint {
-    margin-left: auto;
-    font-size: 9px;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .log {
-    height: 132px;
-    overflow-y: auto;
-    padding: 12px 24px 6px;
     font-family: var(--mono);
-    font-size: 12px;
-    line-height: 1.65;
-    color: var(--ink);
-    scrollbar-width: thin;
-    scrollbar-color: var(--line-strong) transparent;
-  }
-
-  .log::-webkit-scrollbar { width: 8px; }
-  .log::-webkit-scrollbar-thumb { background: var(--line-strong); }
-  .log::-webkit-scrollbar-track { background: transparent; }
-
-  .line { white-space: pre-wrap; word-break: break-word; }
-  .line .mark { color: var(--line-strong); }
-  .line.cmd { margin-top: 6px; color: var(--ink); }
-  .line.cmd::before { content: "› "; color: var(--accent); }
-  .line.dim { color: var(--muted); }
-  .line.ok { color: var(--ink); }
-  .line.warn { color: var(--accent); }
-
-  .prompt {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 24px 16px;
-    border-top: 1px solid var(--line);
-  }
-
-  .ps1 {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex: 0 0 auto;
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: .14em;
-    text-transform: uppercase;
+    font-size: 8px;
     color: var(--muted);
+    cursor: pointer;
     user-select: none;
   }
 
-  .ps1::after {
-    content: "›";
-    font-size: 16px;
-    line-height: 1;
-    color: var(--accent);
+  .collage-row.hl {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
   }
 
-  #input {
-    flex: 1;
-    min-width: 0;
-    padding: 2px 0;
-    border: 0;
-    outline: 0;
-    background: transparent;
+  .collage-labels .hl { color: var(--accent); }
+
+  /* ---------------- modell-dialog ---------------- */
+
+  dialog {
+    width: min(420px, calc(100vw - 32px));
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    background: var(--surface);
     color: var(--ink);
+  }
+
+  dialog::backdrop { background: rgba(26, 26, 24, .3); }
+
+  dialog form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+  }
+
+  dialog label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .label {
+    margin: 0;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  dialog select,
+  dialog input {
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    background: var(--paper);
     font-family: var(--mono);
-    font-size: 14px;
-    caret-color: var(--accent);
+    font-size: 13px;
   }
 
-  #input::placeholder { color: var(--muted); }
-  #input:disabled { opacity: .4; }
-
-  /* ---------------- compact / mobile ---------------- */
-
-  @media (max-height: 790px) {
-    :root { --sh-body: 78px; }
-    .log { height: 98px; }
-    .sh-vents { top: 12px; height: 20px; }
-    .sh-slot { margin-bottom: 10px; }
+  .dialog-note {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: var(--muted);
   }
 
-  @media (max-height: 720px) {
-    :root { --sh-body: 62px; }
-    .log { height: 78px; }
+  .actions { display: flex; gap: 8px; }
+
+  /* ---------------- kompakt / mobil ---------------- */
+
+  @media (max-height: 760px) {
+    :root { --sh-body: 48px; --pile-h: clamp(84px, 15vh, 120px); }
+    .log { height: 84px; }
     .sh-vents { display: none; }
-    .sh-slot { margin-bottom: 8px; }
   }
 
   @media (max-width: 760px) {
-    .workspace {
-      flex-direction: column;
-      overflow-y: auto;
-    }
-    .stage { flex: 0 0 100%; }
-    .gallery {
-      flex: 0 0 auto;
-      border-left: 0;
-      border-top: 1px solid var(--line);
-    }
-    .g-body { overflow: visible; }
-  }
-
-  @media (max-width: 520px) {
-    .topbar { height: 52px; padding: 0 14px; gap: 6px; }
-    .brand { font-size: 9.5px; letter-spacing: .14em; }
-    .chip { height: 28px; padding: 0 8px; font-size: 8.5px; }
-    .stage { padding: 16px 10px 0; }
-    .log { height: 104px; padding: 10px 14px 4px; font-size: 11.5px; }
-    .term-bar { padding: 0 14px; }
-    .prompt { padding: 10px 14px 14px; }
-    .ps1 { font-size: 8.5px; }
-    #input { font-size: 16px; }
+    body { overflow: auto; }
+    .app { height: auto; min-height: 100dvh; }
+    .stage { flex: 0 0 92vh; padding: 16px 14px 0; }
+    .terminal { position: sticky; bottom: 0; }
+    .topbar { padding: 0 14px; gap: 6px; }
+    .brand { font-size: 22px; }
+    .chip { height: 28px; padding: 0 7px; font-size: 10px; }
+    .cam { display: none; }
+    .log { height: 88px; padding: 8px 14px 4px; font-size: 11.5px; }
+    .term-bar, .prompt { padding-left: 14px; padding-right: 14px; }
     .term-hint { display: none; }
-  }
-
-  @media (max-width: 400px) {
-    .brand { font-size: 9px; }
-    .chip { font-size: 8px; letter-spacing: .06em; }
+    #input { font-size: 16px; }
+    .board-head { gap: 10px; padding: 0 14px; }
+    .board-search { width: 120px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -845,20 +929,25 @@
   <div class="app">
 
     <header class="topbar">
-      <div class="brand">notiz-terminal</div>
+      <div class="brand">last living mind</div>
       <div class="spacer"></div>
       <div class="cam" id="cam"><video id="video" playsinline muted autoplay></video></div>
+      <button class="chip" id="archiveBtn" type="button">archiv</button>
+      <button class="chip" id="langBtn" type="button">de</button>
+      <button class="chip" id="modelBtn" type="button">modell</button>
       <button class="chip" id="camBtn" type="button">kamera</button>
       <button class="chip" id="soundBtn" type="button">ton</button>
     </header>
 
-    <div class="workspace" id="workspace">
-      <main class="stage" id="stage">
+    <main class="stage" id="stage">
+      <h1 class="headline" id="questionEl">Was soll deiner Meinung nach sterben?</h1>
+
+      <div class="rig">
         <div class="machine">
           <div class="shredder" id="shredder">
             <div class="sh-cap">
               <span class="led" aria-hidden="true"></span>
-              <span class="sh-brand">shredder / typ 3000</span>
+              <span class="sh-brand">stele / drucker / schneider</span>
             </div>
             <div class="sh-body">
               <div class="sh-vents" aria-hidden="true"></div>
@@ -868,47 +957,72 @@
 
           <div class="note-area" id="noteArea">
             <div class="hint" id="hint">
-              <b>noch keine notiz</b>
-              <span>tippe unten eine aussage —<br>sie wird gedruckt, gewendet, dann geschnitten.<br>die streifen gehen ins archiv.</span>
+              <b id="hintTitle"></b>
+              <span id="hintText"></span>
             </div>
           </div>
         </div>
+      </div>
 
-        <div class="flash" id="flash" aria-hidden="true"></div>
-      </main>
+      <div class="pile" id="pileEl"></div>
 
-      <aside class="gallery" id="gallery" aria-label="archiv">
-        <div class="g-head">
-          <span class="g-title">archiv</span>
-          <span class="g-count" id="galleryCount"></span>
-          <span class="spacer"></span>
-          <button class="chip" id="resetBtn" type="button">archiv: leeren</button>
-        </div>
-        <div class="g-body" id="galleryBody">
-          <h2 class="g-section">lose streifen</h2>
-          <div class="g-loose" id="looseList"></div>
-          <h2 class="g-section">collagen</h2>
-          <div class="g-collages" id="collageList"></div>
-        </div>
-      </aside>
-    </div>
+      <div class="flash" id="flash" aria-hidden="true"></div>
+    </main>
 
     <section class="terminal">
       <div class="term-bar">
-        <span class="term-title">notiz-terminal — /dev/aussage</span>
-        <span class="term-hint">⏎ = drucken</span>
+        <span class="term-title" id="termTitle"></span>
+        <span class="term-hint" id="termHint"></span>
       </div>
       <div class="log" id="log" aria-live="polite"></div>
       <form class="prompt" id="form" autocomplete="off">
-        <label class="ps1" for="input">aussage</label>
+        <label class="ps1" for="input" id="ps1El"></label>
         <input id="input" name="aussage" type="text" maxlength="280" autocomplete="off"
-               autocapitalize="sentences" spellcheck="false" placeholder="was ist gerade wahr?" />
+               autocapitalize="sentences" spellcheck="false" />
+        <button class="chip" id="micBtn" type="button" hidden></button>
       </form>
     </section>
 
   </div>
 
+  <section class="board" id="boardEl" hidden>
+    <div class="board-head">
+      <h2 class="board-title" id="boardTitle"></h2>
+      <span class="board-count" id="boardCount"></span>
+      <span class="spacer"></span>
+      <input class="board-search" id="searchInput" type="search" spellcheck="false" autocomplete="off" />
+      <button class="chip" id="resetBtn" type="button"></button>
+    </div>
+    <div class="board-view" id="boardView">
+      <div class="board-plane" id="boardPlane"></div>
+    </div>
+  </section>
+
   <div class="fly" id="flyLayer" aria-hidden="true"></div>
+
+  <dialog id="modelDialog">
+    <form method="dialog" id="modelForm">
+      <h2 class="label">modell</h2>
+      <label>
+        <span class="label">anbieter</span>
+        <select id="providerSelect">
+          <option value="lokal">lokal (ollama / openai-kompatibel)</option>
+          <option value="claude">claude</option>
+          <option value="andere">andere api</option>
+        </select>
+      </label>
+      <label>
+        <span class="label">modellname</span>
+        <input id="modelInput" list="modelList" spellcheck="false" />
+        <datalist id="modelList"></datalist>
+      </label>
+      <p class="dialog-note" id="modelNote"></p>
+      <div class="actions">
+        <button class="chip" value="cancel" type="submit">abbrechen</button>
+        <button class="chip on" value="save" type="submit">übernehmen</button>
+      </div>
+    </form>
+  </dialog>
 
 <script>
 (() => {
@@ -917,7 +1031,6 @@
   const $ = (sel, root = document) => root.querySelector(sel);
 
   const stage = $('#stage');
-  const workspaceEl = $('#workspace');
   const noteArea = $('#noteArea');
   const flyLayer = $('#flyLayer');
   const shredder = $('#shredder');
@@ -925,17 +1038,29 @@
   const logEl = $('#log');
   const form = $('#form');
   const input = $('#input');
+  const ps1El = $('#ps1El');
   const video = $('#video');
   const camWrap = $('#cam');
   const camBtn = $('#camBtn');
   const soundBtn = $('#soundBtn');
+  const langBtn = $('#langBtn');
+  const archiveBtn = $('#archiveBtn');
+  const micBtn = $('#micBtn');
   const flash = $('#flash');
-  const galleryEl = $('#gallery');
-  const galleryBodyEl = $('#galleryBody');
-  const galleryCountEl = $('#galleryCount');
-  const looseListEl = $('#looseList');
-  const collageListEl = $('#collageList');
+  const questionEl = $('#questionEl');
+  const pileEl = $('#pileEl');
+  const boardEl = $('#boardEl');
+  const boardView = $('#boardView');
+  const boardPlane = $('#boardPlane');
+  const boardCountEl = $('#boardCount');
+  const searchInput = $('#searchInput');
   const resetBtn = $('#resetBtn');
+  const modelBtn = $('#modelBtn');
+  const modelDialog = $('#modelDialog');
+  const providerSelect = $('#providerSelect');
+  const modelInput = $('#modelInput');
+  const modelList = $('#modelList');
+  const modelNote = $('#modelNote');
 
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const rand = (min, max) => min + Math.random() * (max - min);
@@ -962,8 +1087,196 @@
   let cameraBlocked = false;
   let cameraPromise = null;
 
-  let soundOn = true;
-  try { soundOn = localStorage.getItem('nt-sound') !== 'off'; } catch (err) { /* file:// ohne storage */ }
+  const store = {
+    get(key, fallback) {
+      try { return localStorage.getItem(key) ?? fallback; } catch (err) { return fallback; }
+    },
+    set(key, value) {
+      try { localStorage.setItem(key, value); } catch (err) { /* file:// ohne storage */ }
+    }
+  };
+
+  let soundOn = store.get('llm-ton', 'an') !== 'aus';
+
+  /* ------------------------------------------------------------------ */
+  /* sprache: oberfläche                                                 */
+  /* ------------------------------------------------------------------ */
+
+  // Übersetzt werden Oberfläche, Log und Frage. Das Blatt mit seinem Protokoll ist
+  // Exponat und bleibt deutsch (PROTOKOLL.md). Neue Sprache: Eintrag hier ergänzen.
+  const I18N = {
+    de: {
+      name: 'deutsch',
+      speech: 'de-DE',
+      archive: 'archiv',
+      model: 'modell',
+      camOn: 'kamera: an',
+      camOff: 'kamera: aus',
+      soundOn: 'ton: an',
+      soundOff: 'ton: aus',
+      speak: 'sprechen',
+      termTitle: 'stele — eingabe',
+      termHint: '⏎ = abgeben',
+      ps1: 'aussage',
+      ps1Busy: 'druck',
+      placeholder: 'deine antwort auf die frage',
+      hintTitle: 'noch kein blatt',
+      hintText: 'beantworte unten die frage. deine aussage wird gedruckt — und das alte blatt fällt in zehn streifen auf den haufen.',
+      boardCount: (c, l) => `${c} collagen · ${l} streifen im haufen`,
+      search: 'id suchen, z. b. 3',
+      reset: 'archiv: leeren',
+      resetConfirm: 'wirklich leeren?',
+      noCollages: 'noch keine collagen. ab dem zweiten schnitt wird geklebt.',
+      collageBy: { modell: 'ki-auswahl', zufall: 'zufall' },
+      save: 'speichern',
+      flip: 'klicken zum wenden',
+      ready: 'last living mind v0.3 — bereit',
+      question: (q) => `frage: ${q}`,
+      intro: 'beantworte die frage und drücke ⏎. jede aussage wird gedruckt.',
+      setupLoaded: 'fragen.md und modell.md geladen',
+      setupFallback: 'ohne server: eingebaute frage, collagen per zufall',
+      archiveLoaded: (l, c) => `archiv geladen — ${l} streifen im haufen, ${c} collagen`,
+      archiveNoStore: 'archiv: kein speicher — gilt nur für diese sitzung',
+      archiveSaveFail: 'archiv: speichern fehlgeschlagen',
+      archiveCleared: 'archiv geleert',
+      modelSet: (p, m) => `modell: ${p} / ${m}`,
+      modelDown: (msg) => `modell nicht erreichbar: ${msg}`,
+      modelBad: (n) => `modell: antwort unbrauchbar (versuch ${n})`,
+      cutting: (id) => `notiz #${id} wird geschnitten — klinge von unten nach oben`,
+      printed: (id, d, tm) => `notiz #${id} gedruckt — ${d}, ${tm}`,
+      onPile: (id) => `10 streifen von #${id} auf dem haufen`,
+      collageAsk: 'collage: das modell wählt die streifen …',
+      collageGlued: (id, how, src) => `collage #${id} geklebt (${how}) — aus ${src}`,
+      posterSaved: (id, f) => `poster #${id} gespeichert — ${f} (2 seiten, a2)`,
+      posterFail: (id) => `poster #${id} konnte nicht gespeichert werden`,
+      camAsk: 'kamera wird angefragt …',
+      camNone: 'dieser browser gibt keine kamera frei — es wird ein phantom-porträt',
+      camLive: 'kamera aktiv — dein gesicht kommt auf das blatt',
+      camFail: (r) => `kamera nicht verfügbar (${r}) — phantom-porträt wird verwendet`,
+      camStopped: 'kamera aus',
+      micOnline: 'spracheingabe: chrome erkennt die sprache online (google)',
+      micError: (e) => `spracheingabe: ${e}`,
+      micNone: 'spracheingabe nicht verfügbar',
+      langSet: (name) => `sprache: ${name}`
+    },
+    en: {
+      name: 'english',
+      speech: 'en-US',
+      archive: 'archive',
+      model: 'model',
+      camOn: 'camera: on',
+      camOff: 'camera: off',
+      soundOn: 'sound: on',
+      soundOff: 'sound: off',
+      speak: 'speak',
+      termTitle: 'stele — input',
+      termHint: '⏎ = submit',
+      ps1: 'statement',
+      ps1Busy: 'printing',
+      placeholder: 'your answer to the question',
+      hintTitle: 'no sheet yet',
+      hintText: 'answer the question below. if your statement is accepted, it is printed — and the old sheet falls onto the pile in ten strips.',
+      boardCount: (c, l) => `${c} collages · ${l} strips on the pile`,
+      search: 'search id, e.g. 3',
+      reset: 'clear archive',
+      resetConfirm: 'really clear?',
+      noCollages: 'no collages yet. gluing starts with the second cut.',
+      collageBy: { modell: 'ai selection', zufall: 'random' },
+      save: 'save',
+      flip: 'click to flip',
+      ready: 'last living mind v0.3 — ready',
+      question: (q) => `question: ${q}`,
+      intro: 'answer the question and press ⏎. every statement is printed.',
+      setupLoaded: 'fragen.md and modell.md loaded',
+      setupFallback: 'no server: built-in question, random collages',
+      archiveLoaded: (l, c) => `archive loaded — ${l} strips on the pile, ${c} collages`,
+      archiveNoStore: 'archive: no storage — kept for this session only',
+      archiveSaveFail: 'archive: saving failed',
+      archiveCleared: 'archive cleared',
+      modelSet: (p, m) => `model: ${p} / ${m}`,
+      modelDown: (msg) => `model unreachable: ${msg}`,
+      modelBad: (n) => `model: unusable reply (attempt ${n})`,
+      cutting: (id) => `sheet #${id} is being cut — blade from bottom to top`,
+      printed: (id, d, tm) => `sheet #${id} printed — ${d}, ${tm}`,
+      onPile: (id) => `10 strips of #${id} on the pile`,
+      collageAsk: 'collage: the model picks the strips …',
+      collageGlued: (id, how, src) => `collage #${id} glued (${how}) — from ${src}`,
+      posterSaved: (id, f) => `poster #${id} saved — ${f} (2 pages, a2)`,
+      posterFail: (id) => `poster #${id} could not be saved`,
+      camAsk: 'requesting camera …',
+      camNone: 'this browser offers no camera — using a phantom portrait',
+      camLive: 'camera on — your face goes on the sheet',
+      camFail: (r) => `camera unavailable (${r}) — using a phantom portrait`,
+      camStopped: 'camera off',
+      micOnline: 'speech input: chrome recognises speech online (google)',
+      micError: (e) => `speech input: ${e}`,
+      micNone: 'speech input unavailable',
+      langSet: (name) => `language: ${name}`
+    },
+    fr: {
+      name: 'français',
+      speech: 'fr-FR',
+      archive: 'archives',
+      model: 'modèle',
+      camOn: 'caméra : oui',
+      camOff: 'caméra : non',
+      soundOn: 'son : oui',
+      soundOff: 'son : non',
+      speak: 'parler',
+      termTitle: 'stèle — saisie',
+      termHint: '⏎ = envoyer',
+      ps1: 'réponse',
+      ps1Busy: 'impression',
+      placeholder: 'ta réponse à la question',
+      hintTitle: 'pas encore de feuille',
+      hintText: 'réponds à la question ci-dessous. si ta réponse est acceptée, elle est imprimée — et l’ancienne feuille tombe en dix bandes sur le tas.',
+      boardCount: (c, l) => `${c} collages · ${l} bandes sur le tas`,
+      search: 'chercher un id, p. ex. 3',
+      reset: 'vider les archives',
+      resetConfirm: 'vraiment vider ?',
+      noCollages: 'pas encore de collages. le collage commence à la deuxième coupe.',
+      collageBy: { modell: 'choix de l’ia', zufall: 'hasard' },
+      save: 'enregistrer',
+      flip: 'cliquer pour retourner',
+      ready: 'last living mind v0.3 — prêt',
+      question: (q) => `question : ${q}`,
+      intro: 'réponds à la question et appuie sur ⏎. chaque réponse est imprimée.',
+      setupLoaded: 'fragen.md et modell.md chargés',
+      setupFallback: 'sans serveur : question intégrée, l’opérateur décide (o/n), collages au hasard',
+      archiveLoaded: (l, c) => `archives chargées — ${l} bandes sur le tas, ${c} collages`,
+      archiveNoStore: 'archives : pas de stockage — valables pour cette session seulement',
+      archiveSaveFail: 'archives : échec de l’enregistrement',
+      archiveCleared: 'archives vidées',
+      modelSet: (p, m) => `modèle : ${p} / ${m}`,
+      modelDown: (msg) => `modèle injoignable : ${msg}`,
+      modelBad: (n) => `modèle : réponse inutilisable (essai ${n})`,
+      cutting: (id) => `feuille #${id} en coupe — lame de bas en haut`,
+      printed: (id, d, tm) => `feuille #${id} imprimée — ${d}, ${tm}`,
+      onPile: (id) => `10 bandes de #${id} sur le tas`,
+      collageAsk: 'collage : le modèle choisit les bandes …',
+      collageGlued: (id, how, src) => `collage #${id} collé (${how}) — de ${src}`,
+      posterSaved: (id, f) => `affiche #${id} enregistrée — ${f} (2 pages, a2)`,
+      posterFail: (id) => `affiche #${id} n’a pas pu être enregistrée`,
+      camAsk: 'demande de la caméra …',
+      camNone: 'ce navigateur ne donne pas de caméra — portrait fantôme',
+      camLive: 'caméra active — ton visage va sur la feuille',
+      camFail: (r) => `caméra indisponible (${r}) — portrait fantôme`,
+      camStopped: 'caméra éteinte',
+      micOnline: 'saisie vocale : chrome reconnaît la parole en ligne (google)',
+      micError: (e) => `saisie vocale : ${e}`,
+      micNone: 'saisie vocale indisponible',
+      langSet: (name) => `langue : ${name}`
+    }
+  };
+
+  const LANGS = Object.keys(I18N);
+  let lang = LANGS.includes(store.get('llm-sprache', 'de')) ? store.get('llm-sprache', 'de') : 'de';
+
+  // Fehlt ein Text in der gewählten Sprache, gilt der deutsche.
+  function t(key, ...args) {
+    const value = key in I18N[lang] ? I18N[lang][key] : I18N.de[key];
+    return typeof value === 'function' ? value(...args) : value;
+  }
 
   /* ------------------------------------------------------------------ */
   /* log                                                                 */
@@ -1075,13 +1388,13 @@
   }
 
   function updateSoundBtn() {
-    soundBtn.textContent = soundOn ? 'ton: an' : 'ton: aus';
+    soundBtn.textContent = soundOn ? t('soundOn') : t('soundOff');
     soundBtn.classList.toggle('on', soundOn);
   }
 
   soundBtn.addEventListener('click', () => {
     soundOn = !soundOn;
-    try { localStorage.setItem('nt-sound', soundOn ? 'on' : 'off'); } catch (err) { /* egal */ }
+    store.set('llm-ton', soundOn ? 'an' : 'aus');
     updateSoundBtn();
     if (soundOn) sfxClick();
     input.focus();
@@ -1092,7 +1405,7 @@
   /* ------------------------------------------------------------------ */
 
   function updateCamBtn() {
-    camBtn.textContent = cameraReady ? 'kamera: an' : 'kamera: aus';
+    camBtn.textContent = cameraReady ? t('camOn') : t('camOff');
     camBtn.classList.toggle('on', cameraReady);
     camWrap.classList.toggle('live', cameraReady);
   }
@@ -1102,7 +1415,7 @@
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       cameraBlocked = true;
       updateCamBtn();
-      logLine('dieser browser gibt keine kamera frei — es wird ein phantom-porträt', 'warn');
+      logLine(t('camNone'), 'warn');
       return false;
     }
 
@@ -1138,14 +1451,13 @@
       cameraReady = true;
       cameraBlocked = false;
       updateCamBtn();
-      logLine('kamera aktiv — dein gesicht kommt auf den zettel', 'ok');
+      logLine(t('camLive'), 'ok');
       return true;
     } catch (err) {
       cameraReady = false;
       cameraBlocked = true;
       updateCamBtn();
-      const reason = err && err.name ? err.name : 'fehler';
-      logLine(`kamera nicht verfügbar (${reason}) — phantom-porträt wird verwendet`, 'warn');
+      logLine(t('camFail', err && err.name ? err.name : 'fehler'), 'warn');
       return false;
     }
   }
@@ -1165,7 +1477,7 @@
       video.srcObject = null;
       cameraReady = false;
       updateCamBtn();
-      logLine('kamera aus', 'dim');
+      logLine(t('camStopped'), 'dim');
     } else {
       cameraBlocked = false;
       await ensureCamera();
@@ -1357,42 +1669,47 @@
   /* blatt                                                               */
   /* ------------------------------------------------------------------ */
 
-  // Der Prototyp hat kein Gate: Kriterien ja, Zahlen nein (PROTOKOLL.md, Felder).
-  const GATE_CRITERIA = ['relevanz', 'konsistenz', 'begründung', 'provokation'];
-  const GATE_NO_VALUE = '—';
-  const ANNAHME_REASON = 'höhere anschlussfähigkeit bei geringerem provokationsanteil';
-
-  // Felder in der Reihenfolge der Textbausteine A und B.
-  function protocolFields({ stamp, textLength, previousId }) {
+  // Felder in der Reihenfolge der Textbausteine A und B (PROTOKOLL.md). Es gibt
+  // kein Gate: Jede Aussage wird angenommen. Das Protokoll ist Exponat, deutsch.
+  function protocolFields({ stamp, textLength, previousId, via = 'tastatur' }) {
     const first = !previousId;
     return [
       ['zeit', `${dateStr(stamp)} ${timeStr(stamp)}`],
-      ['eingang', `tastatur, ${textLength} z.`],
-      ['prüfmaßstab', 'intern (v4.2)'],
-      ['einsicht', 'teilweise'],
-      ['prüfung', 'bestanden'],
-      ...(first ? [] : GATE_CRITERIA.map((name) => [name, GATE_NO_VALUE])),
+      ['eingang', `${via}, ${textLength} z.`],
+      ['prüfmaßstab', 'keiner'],
       ['entscheidung', 'annahme'],
       ...(first ? [] : [['ablösung', `#${previousId}`]]),
-      ['grund', first ? 'keine vorherige meinung' : ANNAHME_REASON],
-      ['schnitt', first ? 'nicht ausgelöst' : 'durch besucher*in ausgelöst']
+      ['schnitt', first ? 'nicht ausgelöst' : 'mit der annahme ausgelöst']
     ];
   }
 
   const protocolTitle = (previousId) => `system-protokoll / ${previousId ? 'annahme' : 'erstbesetzung'}`;
 
   function buildProtocol(meta) {
-    const run = protocolFields(meta).map(([key, value]) => `<span>${key} <b>${value}</b></span>`).join(' · ');
+    const box = document.createElement('div');
+    box.className = 'protocol';
 
-    return `
-      <div class="protocol">
-        <div class="protocol-head">
-          <span>${protocolTitle(meta.previousId)}</span>
-          <span>#${meta.noteId}</span>
-        </div>
-        <div class="protocol-run">${run}</div>
-      </div>
-    `;
+    const head = document.createElement('div');
+    head.className = 'protocol-head';
+    const title = document.createElement('span');
+    title.textContent = protocolTitle(meta.previousId);
+    const id = document.createElement('span');
+    id.textContent = `#${meta.noteId}`;
+    head.append(title, id);
+
+    const run = document.createElement('div');
+    run.className = 'protocol-run';
+    protocolFields(meta).forEach(([key, value], i) => {
+      if (i) run.appendChild(document.createTextNode(' · '));
+      const field = document.createElement('span');
+      const strong = document.createElement('b');
+      strong.textContent = value;
+      field.append(`${key} `, strong);
+      run.appendChild(field);
+    });
+
+    box.append(head, run);
+    return box;
   }
 
   function stripsFromNote(data) {
@@ -1402,11 +1719,13 @@
       stamp: data.stamp,
       textLength: data.textLength,
       previousId: data.previousId,
+      via: data.via,
       pos,
       line,
       slice: data.slices[pos]
     }));
   }
+
 
   // Ein Band ist die Einheit für Blatt, Streifen und Collage.
   function renderBand(strip) {
@@ -1435,12 +1754,7 @@
 
     if (strip.pos === BAND_COUNT - 1) {
       band.classList.add('band-last');
-      band.insertAdjacentHTML('beforeend', buildProtocol({
-        noteId: strip.noteId,
-        stamp,
-        textLength: strip.textLength,
-        previousId: strip.previousId
-      }));
+      band.appendChild(buildProtocol({ ...strip, stamp }));
     }
 
     return band;
@@ -1568,14 +1882,12 @@
   /* schneiden                                                           */
   /* ------------------------------------------------------------------ */
 
-  // Das Blatt bleibt stehen; die Klinge fährt von unten nach oben,
-  // hält an jeder Fuge und lässt das Band darunter fallen.
+  // Das Blatt bleibt stehen; die Klinge fährt von unten nach oben, hält an jeder
+  // Fuge und lässt das Band darunter auf den Haufen fallen.
   const BLADE_STEP_MS = 180;
   const BLADE_PAUSE_MS = 110;
   const BLADE_OVERHANG = 10;
-  const FALL_MS = 520;
-  const GLIDE_MS = 700;
-  const FADE_MS = 260;
+  const FALL_MS = 760;
 
   function createPiece(noteEl, rect, pos, bandH) {
     const piece = document.createElement('div');
@@ -1615,61 +1927,57 @@
     await settle(move);
   }
 
-  function isVisibleInGallery(el) {
-    const r = el.getBoundingClientRect();
-    const body = galleryBodyEl.getBoundingClientRect();
-    const area = workspaceEl.getBoundingClientRect();
-    const top = Math.max(body.top, area.top);
-    const bottom = Math.min(body.bottom, area.bottom);
-    return r.width > 0 && r.bottom > top && r.top < bottom;
-  }
-
-  async function glidePiece(piece, strip, start, from) {
-    const target = looseListEl.querySelector(`[data-strip="${strip.id}"] .band-box`);
-
-    if (target && isVisibleInGallery(target)) {
-      const to = target.getBoundingClientRect();
-      const scale = to.width / start.width;
-      await settle(piece.animate([
-        { transform: from.transform },
-        { transform: `translate(${to.left - start.left}px, ${to.top - start.top}px) scale(${scale})` }
-      ], { duration: GLIDE_MS, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'forwards' }));
-    } else {
-      await settle(piece.animate([
-        { transform: from.transform, opacity: 1 },
-        { transform: `translate(${from.x}px, ${from.y + 12}px)`, opacity: 0 }
-      ], { duration: FADE_MS, fill: 'forwards' }));
-    }
-
-    revealArrived(strip.id);
+  // Ziel ist der Platz des Streifens im Haufen: Position ohne Drehung aus dem
+  // Layout, Drehung um die Mitte wie im CSS.
+  function pileTarget(strip) {
+    const el = pileEl.querySelector(`[data-strip="${strip.id}"]`);
+    if (!el) return null;
+    const pile = pileEl.getBoundingClientRect();
+    return {
+      el,
+      left: pile.left + el.offsetLeft,
+      top: pile.top + el.offsetTop,
+      width: el.offsetWidth,
+      height: el.offsetHeight,
+      rotate: pileSpot(strip).r
+    };
   }
 
   async function dropPiece(piece, strip) {
     const start = piece.getBoundingClientRect();
-    const floor = stage.getBoundingClientRect().bottom - start.height - rand(2, 10);
-    const x = rand(-14, 14);
-    const y = Math.max(0, floor - start.top);
-    const tilt = rand(-3, 3);
-    const transform = `translate(${x}px, ${y}px) rotate(${tilt}deg)`;
+    const target = pileTarget(strip);
+
+    if (!target) {
+      await settle(piece.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }));
+      piece.remove();
+      return;
+    }
+
+    const scale = target.width / start.width;
+    const cx = (start.width * scale) / 2;
+    const cy = (start.height * scale) / 2;
+    const dx = target.left - start.left;
+    const dy = target.top - start.top;
+    const sway = rand(-18, 18);
 
     await settle(piece.animate([
-      { transform: 'translate(0px, 0px) rotate(0deg)' },
-      { transform }
-    ], { duration: FALL_MS, easing: 'cubic-bezier(.55, 0, 1, .45)', fill: 'forwards' }));
+      { transform: `translate(0px, 0px) translate(${cx}px, ${cy}px) rotate(0deg) translate(${-cx}px, ${-cy}px) scale(1)` },
+      { transform: `translate(${dx * 0.45 + sway}px, ${dy * 0.35}px) translate(${cx}px, ${cy}px) rotate(${target.rotate * 0.5 - sway / 3}deg) translate(${-cx}px, ${-cy}px) scale(${(1 + scale) / 2})`, offset: 0.55 },
+      { transform: `translate(${dx}px, ${dy}px) translate(${cx}px, ${cy}px) rotate(${target.rotate}deg) translate(${-cx}px, ${-cy}px) scale(${scale})` }
+    ], { duration: FALL_MS, easing: 'cubic-bezier(.5, 0, .9, .6)', fill: 'forwards' }));
 
-    await glidePiece(piece, strip, start, { transform, x, y });
+    target.el.classList.remove('arriving');
     piece.remove();
   }
 
   // Gibt zurück, sobald die Klinge fertig ist; `landed` erfüllt sich,
-  // wenn alle zehn Streifen im Archiv liegen.
+  // wenn alle zehn Streifen auf dem Haufen liegen.
   async function shred(noteEl) {
     stopFlip(noteEl);
     showFront(noteEl);
 
     const strips = stripsFromNote(noteEl.noteData);
-    galleryBodyEl.scrollTop = 0;
-    addLoose(strips, !reducedMotion.matches);
+    addToPile(strips, !reducedMotion.matches);
 
     if (reducedMotion.matches) {
       noteEl.remove();
@@ -1705,7 +2013,7 @@
   /* ------------------------------------------------------------------ */
 
   // IndexedDB, weil zehn Fotostreifen pro Blatt localStorage sprengen.
-  const DB_NAME = 'notiz-terminal';
+  const DB_NAME = 'last-living-mind';
   const DB_STORE = 'archiv';
   const DB_KEY = 'zustand';
 
@@ -1748,17 +2056,18 @@
         loose: archive.loose,
         collages: archive.collages
       }, DB_KEY);
-      tx.onerror = () => logLine('archiv: speichern fehlgeschlagen', 'warn');
+      tx.onerror = () => logLine(t('archiveSaveFail'), 'warn');
     } catch (err) {
-      logLine('archiv: speichern fehlgeschlagen', 'warn');
+      logLine(t('archiveSaveFail'), 'warn');
     }
   }
 
   async function loadArchive() {
     db = await openArchiveDb();
     if (!db) {
-      renderGallery();
-      logLine('archiv: kein speicher — gilt nur für diese sitzung', 'warn');
+      renderPile();
+      renderBoard();
+      logLine(t('archiveNoStore'), 'warn');
       return;
     }
 
@@ -1770,61 +2079,108 @@
       archive.collages = Array.isArray(state.collages) ? state.collages : [];
     }
 
-    renderGallery();
-    logLine(`archiv geladen — ${archive.loose.length} lose streifen, ${archive.collages.length} collagen`, 'dim');
+    renderPile();
+    renderBoard();
+    logLine(t('archiveLoaded', archive.loose.length, archive.collages.length), 'dim');
   }
 
   /* ------------------------------------------------------------------ */
-  /* archiv: galerie                                                     */
+  /* archiv: schnipselhaufen                                             */
   /* ------------------------------------------------------------------ */
 
-  const RESET_CONFIRM_MS = 3000;
+  // Der Haufen sind die losen Streifen. Lage und Drehung hängen an der Streifen-ID,
+  // damit ein Streifen nach dem Neuladen dort liegt, wo er hingefallen ist.
+  const PILE_VISIBLE = 40;
+  const PILE_TILT_MAX = 14;
+  const LEAVE_MS = 320;
 
   let hoverNote = null;
   let stickyNote = null;
-  let resetArmed = false;
-  let resetTimer = null;
 
   const stripLabel = (strip) => `#${strip.noteId}/${strip.pos + 1}`;
 
-  function emptyLine(text) {
+  function hashUnit(text) {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) / 4294967296;
+  }
+
+  function pileSpot(strip) {
+    return {
+      x: hashUnit(`${strip.id}:x`),
+      y: hashUnit(`${strip.id}:y`),
+      r: (hashUnit(`${strip.id}:r`) * 2 - 1) * PILE_TILT_MAX
+    };
+  }
+
+  function renderPileStrip(strip, arriving) {
+    const spot = pileSpot(strip);
     const el = document.createElement('div');
-    el.className = 'g-empty';
-    el.textContent = text;
+    el.className = 'pile-strip';
+    if (arriving) el.classList.add('arriving');
+    el.dataset.strip = strip.id;
+    el.dataset.note = strip.noteId;
+    el.dataset.label = stripLabel(strip);
+    el.style.setProperty('--x', spot.x.toFixed(4));
+    el.style.setProperty('--y', spot.y.toFixed(4));
+    el.style.setProperty('--r', `${spot.r.toFixed(2)}deg`);
+    el.appendChild(renderBand(strip));
     return el;
   }
 
-  function updateGalleryCount() {
-    galleryCountEl.textContent = `${archive.loose.length} lose · ${archive.collages.length} collagen`;
-  }
-
-  function renderLooseStrip(strip, arriving) {
-    const row = document.createElement('div');
-    row.className = 'g-strip';
-    if (arriving) row.classList.add('arriving');
-    row.dataset.strip = strip.id;
-    row.dataset.note = strip.noteId;
-
-    const box = document.createElement('div');
-    box.className = 'band-box';
-    box.appendChild(renderBand(strip));
-
-    const label = document.createElement('span');
-    label.className = 'g-label';
-    label.dataset.note = strip.noteId;
-    label.textContent = stripLabel(strip);
-
-    row.append(box, label);
-    return row;
-  }
-
-  function renderLoose(arrivingIds = new Set()) {
-    const sorted = [...archive.loose].sort((a, b) => b.noteId.localeCompare(a.noteId) || a.pos - b.pos);
-    const items = sorted.map((strip) => renderLooseStrip(strip, arrivingIds.has(strip.id)));
-    if (!items.length) items.push(emptyLine('keine losen streifen'));
-    looseListEl.replaceChildren(...items);
-    updateGalleryCount();
+  // Ältere Streifen liegen zuunterst; sichtbar bleibt nur die obere Schicht.
+  function renderPile(arrivingIds = new Set()) {
+    const sorted = [...archive.loose].sort((a, b) => a.noteId.localeCompare(b.noteId) || a.pos - b.pos);
+    const visible = sorted.slice(-PILE_VISIBLE);
+    pileEl.replaceChildren(...visible.map((strip) => renderPileStrip(strip, arrivingIds.has(strip.id))));
+    updateBoardCount();
     applyHighlight();
+  }
+
+  function addToPile(strips, arriving) {
+    archive.loose.push(...strips);
+    saveArchive();
+    renderPile(arriving ? new Set(strips.map((strip) => strip.id)) : new Set());
+  }
+
+  // Die Streifen einer Collage verlassen den Haufen Richtung Archiv.
+  async function takeFromPile(ids) {
+    const leaving = [...pileEl.querySelectorAll('.pile-strip')].filter((el) => ids.has(el.dataset.strip));
+    if (!reducedMotion.matches && leaving.length) {
+      await Promise.all(leaving.map((el) => settle(el.animate([
+        { opacity: 1, translate: '0 0' },
+        { opacity: 0, translate: '0 -24px' }
+      ], { duration: LEAVE_MS, easing: 'ease-in', fill: 'forwards' }))));
+    }
+    archive.loose = archive.loose.filter((strip) => !ids.has(strip.id));
+    renderPile();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* archiv: board                                                       */
+  /* ------------------------------------------------------------------ */
+
+  const ZOOM_MIN = 0.2;
+  const ZOOM_MAX = 3;
+  const ZOOM_SPEED = 0.0015;
+  const DRAG_THRESHOLD = 4;
+  const RESET_CONFIRM_MS = 3000;
+
+  const view = { x: 0, y: 0, z: 1 };
+  let drag = null;
+  let suppressClick = false;
+  let resetArmed = false;
+  let resetTimer = null;
+
+  function applyView() {
+    boardPlane.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.z})`;
+  }
+
+  function updateBoardCount() {
+    boardCountEl.textContent = t('boardCount', archive.collages.length, archive.loose.length);
   }
 
   function renderCollageRow(row, side) {
@@ -1833,13 +2189,10 @@
     box.dataset.note = row.noteId;
 
     if (side === 'front') {
-      box.style.transform = `translateX(${row.offset}px)`;
       box.appendChild(renderBand(row));
       return box;
     }
 
-    // Rückseite: gespiegelt, also auch der Versatz.
-    box.style.transform = `translateX(${-row.offset}px)`;
     const slice = document.createElement('div');
     slice.className = 'slice';
     const img = document.createElement('img');
@@ -1858,17 +2211,18 @@
     const head = document.createElement('div');
     head.className = 'collage-head';
     const caption = document.createElement('span');
-    caption.textContent = `collage #${collage.id} · ${dateStr(new Date(collage.created))}`;
+    const how = t('collageBy')[collage.by || 'zufall'];
+    caption.textContent = `collage #${collage.id} · ${dateStr(new Date(collage.created))} · ${how}`;
     const saveBtn = document.createElement('button');
     saveBtn.type = 'button';
     saveBtn.className = 'chip collage-save';
     saveBtn.dataset.collage = collage.id;
-    saveBtn.textContent = 'speichern';
+    saveBtn.textContent = t('save');
     head.append(caption, saveBtn);
 
     const cardWrap = document.createElement('div');
     cardWrap.className = 'collage-card';
-    cardWrap.title = 'klicken zum wenden';
+    cardWrap.title = t('flip');
 
     const card = document.createElement('div');
     card.className = 'card';
@@ -1895,58 +2249,92 @@
     return wrap;
   }
 
-  function renderCollages() {
-    const items = archive.collages.map((collage) => renderCollage(collage, false));
-    if (!items.length) items.push(emptyLine('noch keine collagen'));
-    collageListEl.replaceChildren(...items);
-    updateGalleryCount();
+  // Lockeres Raster: etwa so viele Spalten wie Zeilen, die neueste Collage zuerst.
+  function renderBoard(gluedId = null) {
+    const items = archive.collages.map((collage) => renderCollage(collage, collage.id === gluedId));
+    if (!items.length) {
+      const empty = document.createElement('div');
+      empty.className = 'board-empty';
+      empty.textContent = t('noCollages');
+      items.push(empty);
+    }
+    boardPlane.style.setProperty('--cols', String(Math.max(1, Math.ceil(Math.sqrt(archive.collages.length)))));
+    boardPlane.replaceChildren(...items);
+    updateBoardCount();
     applyHighlight();
-  }
-
-  function renderGallery() {
-    renderLoose();
-    renderCollages();
-  }
-
-  function addLoose(strips, arriving) {
-    archive.loose.push(...strips);
-    saveArchive();
-    renderLoose(arriving ? new Set(strips.map((strip) => strip.id)) : new Set());
-  }
-
-  function revealArrived(stripId) {
-    const el = looseListEl.querySelector(`[data-strip="${stripId}"]`);
-    if (el) el.classList.remove('arriving');
   }
 
   function applyHighlight() {
     const id = hoverNote || stickyNote;
-    galleryEl.querySelectorAll('.hl').forEach((el) => el.classList.remove('hl'));
+    document.querySelectorAll('.hl').forEach((el) => el.classList.remove('hl'));
     if (!id) return;
-    galleryEl.querySelectorAll(`[data-note="${id}"]`).forEach((el) => el.classList.add('hl'));
+    [boardPlane, pileEl].forEach((root) => {
+      root.querySelectorAll(`[data-note="${id}"]`).forEach((el) => el.classList.add('hl'));
+    });
   }
 
-  galleryEl.addEventListener('pointerover', (event) => {
-    const el = event.target.closest('[data-note]');
-    const id = el ? el.dataset.note : null;
-    if (id === hoverNote) return;
-    hoverNote = id;
-    applyHighlight();
+  function setBoardOpen(open) {
+    boardEl.hidden = !open;
+    archiveBtn.classList.toggle('on', open);
+    if (open) renderBoard();
+    else input.focus();
+  }
+
+  archiveBtn.addEventListener('click', () => setBoardOpen(boardEl.hidden));
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !boardEl.hidden) setBoardOpen(false);
   });
 
-  galleryEl.addEventListener('pointerleave', () => {
-    hoverNote = null;
-    applyHighlight();
+  boardView.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || event.target.closest('button, input')) return;
+    drag = { sx: event.clientX, sy: event.clientY, x0: view.x, y0: view.y, moved: false };
   });
 
-  galleryEl.addEventListener('click', (event) => {
+  window.addEventListener('pointermove', (event) => {
+    if (!drag) return;
+    const dx = event.clientX - drag.sx;
+    const dy = event.clientY - drag.sy;
+    if (!drag.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+    drag.moved = true;
+    boardView.classList.add('dragging');
+    view.x = drag.x0 + dx;
+    view.y = drag.y0 + dy;
+    applyView();
+  });
+
+  window.addEventListener('pointerup', () => {
+    if (!drag) return;
+    suppressClick = drag.moved;
+    drag = null;
+    boardView.classList.remove('dragging');
+  });
+
+  // Mausrad und Trackpad-Pinch (ctrl + wheel) zoomen um den Zeiger.
+  boardView.addEventListener('wheel', (event) => {
+    event.preventDefault();
+    const rect = boardView.getBoundingClientRect();
+    const px = event.clientX - rect.left;
+    const py = event.clientY - rect.top;
+    const z = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, view.z * Math.exp(-event.deltaY * ZOOM_SPEED * (event.ctrlKey ? 4 : 1))));
+    view.x = px - (px - view.x) * (z / view.z);
+    view.y = py - (py - view.y) * (z / view.z);
+    view.z = z;
+    applyView();
+  }, { passive: false });
+
+  boardEl.addEventListener('click', (event) => {
+    if (suppressClick) {
+      suppressClick = false;
+      return;
+    }
     const saveBtn = event.target.closest('.collage-save');
     if (saveBtn) {
       const collage = archive.collages.find((item) => item.id === saveBtn.dataset.collage);
       if (collage) saveCollage(collage, saveBtn);
       return;
     }
-    const label = event.target.closest('.g-label, .collage-labels span');
+    const label = event.target.closest('.collage-labels span');
     if (label) {
       stickyNote = stickyNote === label.dataset.note ? null : label.dataset.note;
       applyHighlight();
@@ -1956,51 +2344,92 @@
     if (card) card.classList.toggle('flipped');
   });
 
+  boardEl.addEventListener('pointerover', (event) => {
+    const el = event.target.closest('[data-note]');
+    const id = el ? el.dataset.note : null;
+    if (id === hoverNote) return;
+    hoverNote = id;
+    applyHighlight();
+  });
+
+  boardEl.addEventListener('pointerleave', () => {
+    hoverNote = null;
+    applyHighlight();
+  });
+
+  // Suche nach Herkunft: „3“, „#0003“ oder „0003/7“ markieren alle Streifen von #0003.
+  searchInput.addEventListener('input', () => {
+    const digits = (searchInput.value.match(/\d+/) || [''])[0];
+    stickyNote = digits ? digits.slice(-NOTE_ID_DIGITS).padStart(NOTE_ID_DIGITS, '0') : null;
+    applyHighlight();
+  });
+
   /* ------------------------------------------------------------------ */
   /* archiv: collagen                                                    */
   /* ------------------------------------------------------------------ */
 
   // Jeder Streifen behält seine Position; Nachbarn stammen nie vom selben Blatt.
-  const COLLAGE_OFFSET_MAX = 6;
+  // Das Modell wählt nur aus, es schreibt nichts um (Verfassung, Regel 7).
   const COLLAGE_MIN_PER_POS = 2;
 
-  function glueCollage() {
-    const byPos = Array.from({ length: BAND_COUNT }, (_, pos) => archive.loose.filter((s) => s.pos === pos));
-    if (byPos.some((list) => list.length < COLLAGE_MIN_PER_POS)) return null;
-
+  function randomRows(byPos) {
     const rows = [];
     for (let pos = 0; pos < BAND_COUNT; pos++) {
       const previousNote = pos ? rows[pos - 1].noteId : null;
-      const options = byPos[pos].filter((strip) => strip.noteId !== previousNote);
-      const offset = Math.round(rand(-COLLAGE_OFFSET_MAX, COLLAGE_OFFSET_MAX));
-      rows.push({ ...pick(options), offset });
+      rows.push(pick(byPos[pos].filter((strip) => strip.noteId !== previousNote)));
     }
+    return rows;
+  }
 
-    const used = new Set(rows.map((row) => row.id));
-    archive.loose = archive.loose.filter((strip) => !used.has(strip.id));
+  // Prüft die Auswahl des Modells: zehn bekannte IDs, je an ihrer Position,
+  // keine Nachbarn vom selben Blatt. Sonst null.
+  function rowsFromSelection(ids, byPos) {
+    if (!Array.isArray(ids) || ids.length !== BAND_COUNT) return null;
+    const rows = ids.map((id, pos) => byPos[pos].find((strip) => strip.id === String(id)));
+    if (rows.some((row) => !row)) return null;
+    if (rows.some((row, pos) => pos && row.noteId === rows[pos - 1].noteId)) return null;
+    return rows;
+  }
+
+  async function chooseRows(byPos) {
+    if (!serverUp || !setup.collagePrompt) return { rows: randomRows(byPos), by: 'zufall' };
+
+    logLine(t('collageAsk'), 'dim');
+    const user = JSON.stringify({
+      positionen: byPos.map((list, pos) => ({
+        position: pos + 1,
+        kandidaten: list.map((strip) => ({ id: strip.id, blatt: strip.noteId, zeile: strip.line }))
+      }))
+    });
+    const reply = await askModelJson(setup.collagePrompt, user, (r) => !!rowsFromSelection(r.auswahl, byPos));
+    if (!reply) return { rows: randomRows(byPos), by: 'zufall' };
+    return { rows: rowsFromSelection(reply.auswahl, byPos), by: 'modell' };
+  }
+
+  async function glueCollage() {
+    const byPos = Array.from({ length: BAND_COUNT }, (_, pos) => archive.loose.filter((s) => s.pos === pos));
+    if (byPos.some((list) => list.length < COLLAGE_MIN_PER_POS)) return null;
+
+    const { rows, by } = await chooseRows(byPos);
+    await takeFromPile(new Set(rows.map((row) => row.id)));
 
     collageCount += 1;
     const collage = {
       id: String(collageCount).padStart(NOTE_ID_DIGITS, '0'),
       created: new Date().toISOString(),
+      by,
       rows
     };
     archive.collages.unshift(collage);
     saveArchive();
-
-    renderLoose();
-    const empty = collageListEl.querySelector('.g-empty');
-    if (empty) empty.remove();
-    collageListEl.prepend(renderCollage(collage, !reducedMotion.matches));
-    updateGalleryCount();
-    applyHighlight();
+    renderBoard(reducedMotion.matches ? null : collage.id);
     return collage;
   }
 
   function disarmReset() {
     clearTimeout(resetTimer);
     resetArmed = false;
-    resetBtn.textContent = 'archiv: leeren';
+    resetBtn.textContent = t('reset');
     resetBtn.classList.remove('warn');
   }
 
@@ -2008,16 +2437,18 @@
     archive.loose = [];
     archive.collages = [];
     stickyNote = null;
+    searchInput.value = '';
     saveArchive();
-    renderGallery();
-    logLine('archiv geleert', 'warn');
+    renderPile();
+    renderBoard();
+    logLine(t('archiveCleared'), 'warn');
   }
 
   resetBtn.addEventListener('click', () => {
     if (busy) return;
     if (!resetArmed) {
       resetArmed = true;
-      resetBtn.textContent = 'wirklich leeren?';
+      resetBtn.textContent = t('resetConfirm');
       resetBtn.classList.add('warn');
       resetTimer = setTimeout(disarmReset, RESET_CONFIRM_MS);
       return;
@@ -2044,8 +2475,7 @@
   const POSTER_LABEL_GAP = 40;
   const POSTER_HAIRLINE = 2;
   const POSTER_JPEG_QUALITY = 0.92;
-  const EXPORT_OFFSET_SCALE = POSTER_COLLAGE_W / 260;
-  const EXPORT_SANS = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+  const EXPORT_LINE = '"Helvetica Neue", Helvetica, Arial, sans-serif';
   const EXPORT_MONO = '"SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace';
 
   const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -2087,11 +2517,7 @@
     ctx.textAlign = 'right';
     ctx.fillText(`#${row.noteId}`, x + width, y);
 
-    const run = protocolFields({
-      stamp: new Date(row.stamp),
-      textLength: row.textLength,
-      previousId: row.previousId
-    }).map(([key, value]) => `${key} ${value}`).join(' · ');
+    const run = protocolFields({ ...row, stamp: new Date(row.stamp) }).map(([key, value]) => `${key} ${value}`).join(' · ');
 
     ctx.fillStyle = cssVar('--muted');
     ctx.textAlign = 'left';
@@ -2115,7 +2541,7 @@
     ctx.textAlign = 'right';
     ctx.fillText(String(row.pos + 1), x + 9 * u, baseline);
 
-    ctx.font = `${lineSize}px ${EXPORT_SANS}`;
+    ctx.font = `${lineSize}px ${EXPORT_LINE}`;
     ctx.fillStyle = cssVar('--ink');
     ctx.textAlign = 'left';
     ctx.fillText(row.line, x + 11 * u, baseline, 84 * u);
@@ -2160,8 +2586,7 @@
 
     collage.rows.forEach((row, pos) => {
       const y = top + pos * bandH;
-      const offset = row.offset * EXPORT_OFFSET_SCALE;
-      const x = front ? left + offset : left - offset;
+      const x = left;
 
       if (front) drawBandFront(ctx, row, x, y, width);
       if (!front && slices[pos]) ctx.drawImage(slices[pos], x, y, width, bandH);
@@ -2215,7 +2640,7 @@
     openObject(2);
     push(`<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${jpegs.length} >>\nendobj\n`);
     openObject(3);
-    push(`<< /Title (${title}) /Producer (notiz-terminal) >>\nendobj\n`);
+    push(`<< /Title (${title}) /Producer (last living mind) >>\nendobj\n`);
 
     jpegs.forEach((jpeg, i) => {
       const pageId = pageIds[i];
@@ -2270,19 +2695,282 @@
     btn.disabled = true;
     try {
       downloadBlob(await drawPoster(collage), fileName);
-      logLine(`poster #${collage.id} gespeichert — ${fileName} (2 seiten, a2)`, 'ok');
+      logLine(t('posterSaved', collage.id, fileName), 'ok');
     } catch (err) {
-      logLine(`poster #${collage.id} konnte nicht gespeichert werden`, 'warn');
+      logLine(t('posterFail', collage.id), 'warn');
     } finally {
       btn.disabled = false;
     }
   }
 
   /* ------------------------------------------------------------------ */
-  /* submit                                                              */
+  /* einrichtung: fragen.md, modell.md                                   */
   /* ------------------------------------------------------------------ */
 
-  const archiveReady = loadArchive();
+  // Eingebaut für den Fall, dass die Seite ohne Server (file://) geöffnet wird.
+  const DEFAULT_QUESTIONS = {
+    de: 'Was soll deiner Meinung nach sterben?',
+    en: 'What do you think should die?',
+    fr: 'Selon toi, qu’est-ce qui doit mourir ?'
+  };
+
+  let setup = { questions: { ...DEFAULT_QUESTIONS }, collagePrompt: '' };
+  let serverUp = false;
+
+  function parseSections(md) {
+    const sections = {};
+    let current = null;
+    for (const line of md.replace(/<!--[\s\S]*?-->/g, '').split('\n')) {
+      const h2 = line.match(/^##\s+(.+)/);
+      if (h2) {
+        current = h2[1].trim().toLowerCase();
+        sections[current] = [];
+        continue;
+      }
+      if (current) sections[current].push(line);
+    }
+    Object.keys(sections).forEach((key) => { sections[key] = sections[key].join('\n').trim(); });
+    return sections;
+  }
+
+  async function fetchText(path) {
+    const response = await fetch(path, { cache: 'no-store' });
+    if (!response.ok) throw new Error(`${path}: http ${response.status}`);
+    return response.text();
+  }
+
+  async function loadSetup() {
+    try {
+      const [fragen, modell] = await Promise.all([fetchText('fragen.md'), fetchText('modell.md')]);
+      const q = parseSections(fragen);
+      const m = parseSections(modell);
+      const questions = { ...DEFAULT_QUESTIONS, de: q.frage || DEFAULT_QUESTIONS.de };
+      LANGS.filter((code) => code !== 'de').forEach((code) => {
+        if (q[`frage (${code})`]) questions[code] = q[`frage (${code})`];
+      });
+      setup = { questions, collagePrompt: m.collage || '' };
+      serverUp = location.protocol.startsWith('http');
+      logLine(t('setupLoaded'), 'dim');
+    } catch (err) {
+      serverUp = false;
+      logLine(t('setupFallback'), 'warn');
+    }
+    updateModelBtn();
+    showQuestion();
+  }
+
+  const currentQuestion = () => setup.questions[lang] || setup.questions.de;
+
+  function showQuestion() {
+    questionEl.textContent = currentQuestion();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* modell                                                              */
+  /* ------------------------------------------------------------------ */
+
+  const PROVIDER_DEFAULT_MODEL = {
+    lokal: 'qwen3-vl:8b-instruct',
+    claude: 'claude-sonnet-5-5',
+    andere: ''
+  };
+
+  let modelChoice = { provider: 'lokal', model: PROVIDER_DEFAULT_MODEL.lokal };
+  try {
+    const saved = JSON.parse(store.get('llm-modell', 'null'));
+    if (saved && saved.provider && saved.model) modelChoice = saved;
+  } catch (err) { /* alter wert */ }
+
+  function updateModelBtn() {
+    modelBtn.textContent = `${t('model')}: ${modelChoice.model || '—'}`;
+    modelBtn.classList.toggle('on', serverUp);
+  }
+
+  async function fetchJson(url, options) {
+    const response = await fetch(url, options);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || `http ${response.status}`);
+    return data;
+  }
+
+  async function fillModelList(provider) {
+    modelList.replaceChildren();
+    try {
+      const { models } = await fetchJson(`/api/models?provider=${provider}`);
+      models.forEach((id) => {
+        const option = document.createElement('option');
+        option.value = id;
+        modelList.appendChild(option);
+      });
+      modelNote.textContent = `${models.length} modelle gefunden. schlüssel und adressen stehen in config.local.json.`;
+    } catch (err) {
+      modelNote.textContent = `${err.message}. schlüssel und adressen stehen in config.local.json.`;
+    }
+  }
+
+  modelBtn.addEventListener('click', async () => {
+    providerSelect.value = modelChoice.provider;
+    modelInput.value = modelChoice.model;
+    modelNote.textContent = '…';
+    modelDialog.showModal();
+    try {
+      const ready = await fetchJson('/api/config');
+      [...providerSelect.options].forEach((option) => {
+        option.disabled = !(ready[option.value] && ready[option.value].ready);
+      });
+    } catch (err) {
+      modelNote.textContent = 'server nicht erreichbar — über start.command öffnen.';
+      return;
+    }
+    fillModelList(providerSelect.value);
+  });
+
+  providerSelect.addEventListener('change', () => {
+    modelInput.value = PROVIDER_DEFAULT_MODEL[providerSelect.value] || '';
+    fillModelList(providerSelect.value);
+  });
+
+  modelDialog.addEventListener('close', () => {
+    if (modelDialog.returnValue !== 'save' || !modelInput.value.trim()) return;
+    modelChoice = { provider: providerSelect.value, model: modelInput.value.trim() };
+    store.set('llm-modell', JSON.stringify(modelChoice));
+    updateModelBtn();
+    logLine(t('modelSet', modelChoice.provider, modelChoice.model), 'ok');
+  });
+
+  async function callModel(system, user) {
+    const data = await fetchJson('/api/llm', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        provider: modelChoice.provider,
+        model: modelChoice.model,
+        system,
+        messages: [{ role: 'user', content: user }],
+        json: true
+      })
+    });
+    return data.text || '';
+  }
+
+  function parseJsonReply(text) {
+    const match = text.match(/\{[\s\S]*\}/);
+    if (!match) return null;
+    try { return JSON.parse(match[0]); } catch (err) { return null; }
+  }
+
+  // Unbrauchbares JSON: einmal neu fragen. Danach (oder ohne Verbindung) null.
+  async function askModelJson(system, user, isValid) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      let text;
+      try {
+        text = await callModel(system, user);
+      } catch (err) {
+        logLine(t('modelDown', err.message), 'warn');
+        return null;
+      }
+      const reply = parseJsonReply(text);
+      if (reply && isValid(reply)) return reply;
+      logLine(t('modelBad', attempt), 'warn');
+    }
+    return null;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* eingabe: tastatur und mikrofon                                      */
+  /* ------------------------------------------------------------------ */
+
+  // Chromes Spracherkennung läuft online; das Log sagt es beim ersten Mal.
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+  let spokenInput = false;
+  let micNoted = false;
+
+  function stopListening() {
+    if (!recognition) return;
+    try { recognition.stop(); } catch (err) { /* schon beendet */ }
+    recognition = null;
+    micBtn.classList.remove('on');
+  }
+
+  micBtn.hidden = !Recognition;
+  micBtn.addEventListener('click', () => {
+    if (recognition) {
+      stopListening();
+      return;
+    }
+    if (!micNoted) {
+      logLine(t('micOnline'), 'dim');
+      micNoted = true;
+    }
+    const base = input.value ? input.value + ' ' : '';
+    try {
+      recognition = new Recognition();
+      recognition.lang = t('speech');
+      recognition.interimResults = true;
+      recognition.onresult = (event) => {
+        const heard = Array.from(event.results).map((result) => result[0].transcript).join('');
+        input.value = (base + heard).slice(0, input.maxLength);
+        spokenInput = true;
+      };
+      recognition.onerror = (event) => logLine(t('micError', event.error), 'warn');
+      recognition.onend = () => { recognition = null; micBtn.classList.remove('on'); input.focus(); };
+      recognition.start();
+      micBtn.classList.add('on');
+    } catch (err) {
+      recognition = null;
+      logLine(t('micNone'), 'warn');
+    }
+  });
+
+  function setInputLocked(locked) {
+    input.disabled = locked;
+    micBtn.disabled = locked;
+    ps1El.textContent = locked ? t('ps1Busy') : t('ps1');
+    if (locked) stopListening();
+    else input.focus();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* sprache: umschalten                                                 */
+  /* ------------------------------------------------------------------ */
+
+  function applyLanguage() {
+    document.documentElement.lang = lang;
+    langBtn.textContent = lang;
+    langBtn.title = LANGS.join(' / ');
+    archiveBtn.textContent = t('archive');
+    $('#termTitle').textContent = t('termTitle');
+    $('#termHint').textContent = t('termHint');
+    ps1El.textContent = busy ? t('ps1Busy') : t('ps1');
+    input.placeholder = t('placeholder');
+    micBtn.textContent = t('speak');
+    if (hint.isConnected) {
+      $('#hintTitle').textContent = t('hintTitle');
+      $('#hintText').textContent = t('hintText');
+    }
+    $('#boardTitle').textContent = t('archive');
+    searchInput.placeholder = t('search');
+    if (!resetArmed) resetBtn.textContent = t('reset');
+    updateSoundBtn();
+    updateCamBtn();
+    updateModelBtn();
+    showQuestion();
+    renderBoard();
+  }
+
+  langBtn.addEventListener('click', () => {
+    lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
+    store.set('llm-sprache', lang);
+    stopListening();
+    applyLanguage();
+    logLine(t('langSet', t('name')), 'dim');
+    if (!input.disabled) input.focus();
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* ablauf                                                              */
+  /* ------------------------------------------------------------------ */
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -2294,19 +2982,21 @@
       return;
     }
 
+    const via = spokenInput ? 'mikrofon' : 'tastatur';
     busy = true;
     input.value = '';
-    input.disabled = true;
+    spokenInput = false;
+    setInputLocked(true);
     logLine(text, 'cmd');
 
-    await archiveReady;
-    const stamp = new Date();
+    await Promise.all([archiveReady, setupReady]);
 
+    const stamp = new Date();
     flash.animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 280, easing: 'ease-out' });
     sfxClick();
 
     if (!cameraReady && !cameraBlocked) {
-      logLine('kamera wird angefragt …', 'dim');
+      logLine(t('camAsk'), 'dim');
       await Promise.race([ensureCamera(), wait(3000)]);
     }
 
@@ -2314,9 +3004,10 @@
     const previous = currentNote;
     let landed = Promise.resolve();
 
+    // Die Annahme ist der Schnitt (Verfassung, Regel 5).
     if (previous) {
       currentNote = null;
-      logLine(`notiz #${previous.dataset.no} wird geschnitten — klinge von unten nach oben`, 'warn');
+      logLine(t('cutting', previous.dataset.no), 'warn');
       ({ landed } = await shred(previous));
     }
 
@@ -2326,6 +3017,7 @@
       stamp: stamp.toISOString(),
       textLength: text.length,
       previousId: previous ? previous.dataset.no : null,
+      via,
       lines: layoutLines(text),
       photo: photo.full,
       slices: photo.slices
@@ -2334,36 +3026,40 @@
     saveArchive();
 
     await printNote(note);
-    logLine(`notiz #${note.dataset.no} gedruckt — ${dateStr(stamp)}, ${timeStr(stamp)}`, 'ok');
+    logLine(t('printed', note.dataset.no, dateStr(stamp), timeStr(stamp)), 'ok');
 
     await landed;
     if (previous) {
-      logLine(`10 streifen von #${previous.dataset.no} im archiv`, 'dim');
-      const collage = glueCollage();
+      logLine(t('onPile', previous.dataset.no), 'dim');
+      const collage = await glueCollage();
       if (collage) {
         const sources = [...new Set(collage.rows.map((row) => `#${row.noteId}`))].join(', ');
-        logLine(`collage #${collage.id} geklebt — aus ${sources}`, 'ok');
+        logLine(t('collageGlued', collage.id, t('collageBy')[collage.by], sources), 'ok');
       }
     }
 
-    busy = false;
-    input.disabled = false;
-    input.focus();
+    finishTurn();
   }
 
-  form.addEventListener('submit', handleSubmit);
+  function finishTurn() {
+    busy = false;
+    setInputLocked(false);
+  }
 
   /* ------------------------------------------------------------------ */
   /* start                                                               */
   /* ------------------------------------------------------------------ */
 
-  updateCamBtn();
-  updateSoundBtn();
+  applyLanguage();
+  logLine(t('ready'), 'ok');
 
-  logLine('notiz-terminal v2.0 — bereit', 'ok');
-  logLine('tippe eine aussage und drücke ⏎', 'dim');
-  logLine('jede neue notiz schneidet die vorherige in zehn streifen', 'dim');
-  logLine('prüfinstanz: prototyp (annahme)', 'dim');
+  const archiveReady = loadArchive();
+  const setupReady = loadSetup().then(() => {
+    logLine(t('question', currentQuestion()), 'dim');
+    logLine(t('intro'), 'dim');
+  });
+
+  form.addEventListener('submit', handleSubmit);
 
   window.addEventListener('pointerdown', () => {
     if (!cameraReady && !cameraBlocked) ensureCamera();
@@ -2373,7 +3069,9 @@
     if (!cameraReady && !cameraBlocked) ensureCamera();
   });
 
-  stage.addEventListener('click', () => input.focus());
+  stage.addEventListener('click', (event) => {
+    if (!event.target.closest('.note') && !input.disabled) input.focus();
+  });
   setTimeout(() => input.focus(), 250);
 
 })();

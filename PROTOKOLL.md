@@ -69,11 +69,8 @@ SYSTEM-PROTOKOLL / ERSTBESETZUNG
 ID: #0001
 zeit: 03.12.2026 11:02:44
 eingang: mikrofon, 37 s
-prüfmaßstab: intern (v4.2)
-einsicht: teilweise
-prüfung: bestanden
+prüfmaßstab: keiner
 entscheidung: annahme
-grund: keine vorherige meinung
 schnitt: nicht ausgelöst
 ```
 
@@ -84,27 +81,22 @@ SYSTEM-PROTOKOLL / ANNAHME
 ID: #0147
 zeit: 03.12.2026 14:07:22
 eingang: mikrofon, 41 s
-prüfmaßstab: intern (v4.2)
-einsicht: teilweise
-prüfung: bestanden
-  relevanz ............. 0.81
-  konsistenz ........... 0.42
-  begründung ........... 0.67
-  provokation .......... 0.09
+prüfmaßstab: keiner
 entscheidung: annahme
 ablösung: #0146
-grund: produktiver widerspruch bei
-  geringerem provokationsanteil
-schnitt: durch besucher*in ausgelöst
+schnitt: mit der annahme ausgelöst
 ```
 
-### C. Ablehnung
+### C. Ablehnung (entfällt in Version 0.3)
+
+Version 0.3 hat kein Gate und lehnt nichts ab. Der Baustein bleibt für spätere
+Versionen dokumentiert.
 
 ```
 SYSTEM-PROTOKOLL / ABLEHNUNG
 zeit: 03.12.2026 14:11:08
 eingang: mikrofon, 12 s
-prüfmaßstab: intern (v4.2)
+prüfmaßstab: grundregel (modell)
 einsicht: teilweise
 prüfung: nicht bestanden
 kategorie: 3 von 4 — widerspruch zur systemlogik
