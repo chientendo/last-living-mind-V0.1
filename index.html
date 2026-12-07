@@ -180,6 +180,9 @@
     color: var(--ink);
   }
 
+  /* Im Archiv dieselbe Frage, mit Luft zum Kopf des Boards. */
+  .board-question { margin: 0; padding: 24px 24px 0; }
+
   .rig {
     position: relative;
     z-index: 4;
@@ -1040,6 +1043,7 @@
       <input class="board-search" id="searchInput" type="search" spellcheck="false" autocomplete="off" />
       <button class="chip" id="resetBtn" type="button"></button>
     </div>
+    <h2 class="headline board-question" id="boardQuestionEl"></h2>
     <div class="board-view" id="boardView">
       <div class="board-plane" id="boardPlane"></div>
     </div>
@@ -2845,6 +2849,7 @@
 
   function showQuestion() {
     questionEl.textContent = currentQuestion();
+    $('#boardQuestionEl').textContent = currentQuestion();
   }
 
   /* ------------------------------------------------------------------ */
