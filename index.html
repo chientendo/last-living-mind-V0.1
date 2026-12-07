@@ -919,6 +919,9 @@
     .board-search { width: 120px; }
   }
 
+  /* Umkehrung für die ganze Seite, auch Blatt und Porträts. */
+  html.inverted { filter: invert(1); }
+
   @media (prefers-reduced-motion: reduce) {
     .card { transition-duration: .01ms; }
     .collage.glued { animation: none; }
@@ -937,6 +940,7 @@
       <button class="chip" id="modelBtn" type="button">modell</button>
       <button class="chip" id="camBtn" type="button">kamera</button>
       <button class="chip" id="soundBtn" type="button">ton</button>
+      <button class="chip" id="invertBtn" type="button">invertieren</button>
     </header>
 
     <main class="stage" id="stage">
@@ -1043,6 +1047,7 @@
   const camWrap = $('#cam');
   const camBtn = $('#camBtn');
   const soundBtn = $('#soundBtn');
+  const invertBtn = $('#invertBtn');
   const langBtn = $('#langBtn');
   const archiveBtn = $('#archiveBtn');
   const micBtn = $('#micBtn');
@@ -1097,6 +1102,7 @@
   };
 
   let soundOn = store.get('llm-ton', 'an') !== 'aus';
+  let inverted = store.get('llm-invertiert', 'aus') === 'an';
 
   /* ------------------------------------------------------------------ */
   /* sprache: oberfläche                                                 */
@@ -1114,6 +1120,7 @@
       camOff: 'kamera: aus',
       soundOn: 'ton: an',
       soundOff: 'ton: aus',
+      invert: 'invertieren',
       speak: 'sprechen',
       termTitle: 'stele — eingabe',
       termHint: '⏎ = abgeben',
@@ -1168,6 +1175,7 @@
       camOff: 'camera: off',
       soundOn: 'sound: on',
       soundOff: 'sound: off',
+      invert: 'invert',
       speak: 'speak',
       termTitle: 'stele — input',
       termHint: '⏎ = submit',
@@ -1222,6 +1230,7 @@
       camOff: 'caméra : non',
       soundOn: 'son : oui',
       soundOff: 'son : non',
+      invert: 'inverser',
       speak: 'parler',
       termTitle: 'stèle — saisie',
       termHint: '⏎ = envoyer',
@@ -1397,6 +1406,19 @@
     store.set('llm-ton', soundOn ? 'an' : 'aus');
     updateSoundBtn();
     if (soundOn) sfxClick();
+    input.focus();
+  });
+
+  function updateInvertBtn() {
+    document.documentElement.classList.toggle('inverted', inverted);
+    invertBtn.textContent = t('invert');
+    invertBtn.classList.toggle('on', inverted);
+  }
+
+  invertBtn.addEventListener('click', () => {
+    inverted = !inverted;
+    store.set('llm-invertiert', inverted ? 'an' : 'aus');
+    updateInvertBtn();
     input.focus();
   });
 
@@ -2953,6 +2975,7 @@
     searchInput.placeholder = t('search');
     if (!resetArmed) resetBtn.textContent = t('reset');
     updateSoundBtn();
+    updateInvertBtn();
     updateCamBtn();
     updateModelBtn();
     showQuestion();
