@@ -919,8 +919,13 @@
     .board-search { width: 120px; }
   }
 
-  /* Umkehrung für die ganze Seite, auch Blatt und Porträts. */
+  /* Umkehrung nur für die Oberfläche: Papier (Blatt, Streifen, Collagen) wird
+     zurückgedreht und bleibt schwarz auf weiß. */
   html.inverted { filter: invert(1); }
+  html.inverted .note,
+  html.inverted .pile,
+  html.inverted .fly,
+  html.inverted .collage-card { filter: invert(1); }
 
   @media (prefers-reduced-motion: reduce) {
     .card { transition-duration: .01ms; }
