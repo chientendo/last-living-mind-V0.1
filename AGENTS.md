@@ -4,11 +4,11 @@
 
 **Last Living Mind, Version 0.3** — eine einzelne Web-App in `index.html`, umgesetzt
 nach dem Konzept »Version 01« auf der Notion-Seite *Truly New Bauhaus → Konzepte →
-LLM – Last Living Mind*: eine Frage, die letzte Meinung steht. Es gibt kein Gate:
-Jede Aussage wird angenommen.
+LLM – Last Living Mind*: eine Frage, ein mildes Gate, die letzte Meinung steht.
 
 Die Stele fragt »Was soll deiner Meinung nach sterben?«. Besucher*innen antworten per
-Tastatur oder Mikrofon. Jede Aussage wird angenommen: Das hängende Blatt wird sofort
+Tastatur oder Mikrofon. Ein mildes Gate weist nur ab, was sich gegen Menschen richtet.
+Wird die Aussage angenommen, wird das hängende Blatt sofort
 in zehn Streifen geschnitten, die auf den Schnipselhaufen unter dem Blatt fallen, und
 das neue Blatt wird gedruckt. Ab dem
 zweiten Schnitt wählt das Modell aus dem Haufen je Position einen Streifen; sie werden
@@ -50,31 +50,37 @@ sie beim Laden; im Code steht nur der Rückfall für `file://`.
 1. Die Frage steht als Headline über Drucker und Blatt. Eingabe im Prompt
    `aussage ›` + Enter (max. 280 Zeichen) oder über `sprechen` (Web Speech; Chrome
    erkennt online, das Log sagt es beim ersten Mal).
-2. Kein Gate: Jede Aussage wird ungeprüft angenommen. Foto per `getUserMedia`
-   (gespiegelt, A4 hoch, schwarz-weiß, zehn Scheiben), ohne Kamera ein
-   Phantom-Porträt. Hängt ein Blatt, wird es sofort geschnitten (Verfassung, Regel 5):
-   Die Klinge fährt von unten nach oben, jedes Band fällt einzeln auf den Haufen. Danach wird das neue Blatt gedruckt.
-3. Das Blatt ist A4 hoch mit **zehn gleich hohen Bändern**, je eine Zeile, links
+2. Mildes Gate (`## Gate` in `modell.md`): abgewiesen wird nur, was Menschen wegen
+   eines Gruppenmerkmals den Tod wünscht, sie entmenschlicht oder zu Gewalt aufruft,
+   oder einer real benannten Person den Tod wünscht. Alles andere, auch Hartes und
+   Provokantes, wird angenommen; im Zweifel und ohne Modell ebenfalls (kein Operator).
+   Abgewiesen: ein ruhiger Hinweis »nicht gedruckt« über dem Blatt, das Blatt bleibt
+   hängen, das Echo im Log wird gelöscht, nichts wird gedruckt oder archiviert.
+3. Annahme: Foto per `getUserMedia` (gespiegelt, A4 hoch, schwarz-weiß, zehn
+   Scheiben), ohne Kamera ein Phantom-Porträt. Hängt ein Blatt, wird es sofort
+   geschnitten (Verfassung, Regel 5): Die Klinge fährt von unten nach oben, jedes Band
+   fällt einzeln auf den Haufen. Danach wird das neue Blatt gedruckt.
+4. Das Blatt ist A4 hoch mit **zehn gleich hohen Bändern**, je eine Zeile, links
    nummeriert. Die Aussage läuft mit ` · ` wiederholt über alle zehn Zeilen; Umbruch
    an Wortgrenzen, die letzte Zeile endet hart. Band 1 trägt den Kopf, Band 10 das
-   System-Protokoll (Eingang, `prüfmaßstab keiner`, Ablösung, Schnitt).
-4. Es existiert immer **genau ein** aktives Blatt. Es dreht sich alle paar Sekunden auf
+   System-Protokoll (Eingang, Prüfmaßstab, Ablösung, Schnitt).
+5. Es existiert immer **genau ein** aktives Blatt. Es dreht sich alle paar Sekunden auf
    die Rückseite (Porträt mit Schnittmarken); ein Klick wendet es sofort.
-5. Der Schnipselhaufen sind die losen Streifen: leicht gedreht, Lage und Drehung aus
+6. Der Schnipselhaufen sind die losen Streifen: leicht gedreht, Lage und Drehung aus
    der Streifen-ID, sichtbar die obersten 40. Hover zeigt die Herkunft (`#0003/7`).
-6. Collagen: Ab dem zweiten Schnitt wird pro Schnitt eine Collage geklebt. Das Modell
+7. Collagen: Ab dem zweiten Schnitt wird pro Schnitt eine Collage geklebt. Das Modell
    wählt je Position einen Streifen so, dass ein zusammenhängender Zehnzeiler
    entsteht; Nachbarn stammen nie vom selben Blatt, jeder Streifen wird genau einmal
    verwendet. Ohne Modell oder bei ungültiger Auswahl: Zufall. Die Streifen verlassen
    den Haufen; auf der Rückseite entsteht ein zusammengesetztes Gesicht.
-7. Archiv-Board: Der Chip `archiv` öffnet eine Vollbild-Fläche mit allen Collagen.
+8. Archiv-Board: Der Chip `archiv` öffnet eine Vollbild-Fläche mit allen Collagen.
    Ziehen verschiebt, Mausrad oder Pinch zoomt, Klick wendet. Die Suche nach ID
    markiert die Streifen einer Aussage auf dem Board und im Haufen. `speichern` lädt
    ein Poster: PDF mit zwei Seiten im A2-Hochformat (Ausnahme zu Regel 6).
-8. Sprachschalter `de / en / fr` im Titelband: übersetzt Oberfläche, Log und Frage,
+9. Sprachschalter `de / en / fr` im Titelband: übersetzt Oberfläche, Log und Frage,
     die Spracherkennung folgt. Blatt, Protokoll und Poster bleiben deutsch. Neue
     Sprache: Eintrag in `I18N` und `## Frage (xx)` in `fragen.md`.
-9. Archiv und Zähler liegen in IndexedDB (`last-living-mind`). Nach dem Neuladen ist
+10. Archiv und Zähler liegen in IndexedDB (`last-living-mind`). Nach dem Neuladen ist
     die Stele leer; das nächste Blatt ist eine Erstbesetzung mit fortlaufender ID.
     `archiv: leeren` im Board leert nach einer Rückfrage (zweiter Klick).
 
@@ -96,8 +102,10 @@ sie beim Laden; im Code steht nur der Rückfall für `file://`.
 - Über den Server: eine Aussage → wird angenommen und gedruckt. Zweite Aussage →
   Klinge schneidet, zehn Streifen fallen auf den Haufen. Dritte Aussage → das Log
   meldet `collage … geklebt (ki-auswahl)`, das Board zeigt sie.
+- Gate: »die menschheit« und »das patriarchat« werden angenommen; eine Aussage, die
+  einer Gruppe den Tod wünscht, zeigt »nicht gedruckt«, das Blatt bleibt hängen.
 - Ohne Modell: im Modell-Dialog einen nicht eingerichteten Anbieter wählen → Aussagen
-  werden weiter gedruckt, die Collage wird zufällig geklebt.
+  werden ungeprüft gedruckt, die Collage wird zufällig geklebt.
 - Sprachschalter dreimal klicken: Frage, Chips und Platzhalter wechseln.
 - Neu laden: Haufen, Collagen und Zähler bleiben, die Stele ist leer.
 - Konsole bleibt fehlerfrei. Collage `speichern`: PDF mit zwei Seiten.
@@ -105,7 +113,8 @@ sie beim Laden; im Code steht nur der Rückfall für `file://`.
 ## Nicht ohne Rückfrage ändern
 
 - Ein-Notiz-Verhalten (jede angenommene Aussage ersetzt die vorherige).
-- Kein Gate (jede Aussage wird angenommen) und die Regel »Die Annahme ist der Schnitt«.
+- Das milde Gate in `modell.md` und die Regel »Die Annahme ist der Schnitt«.
+- Abgewiesene Aussagen werden nie gedruckt, archiviert oder zitiert.
 - Gestaltung nach Dieter Rams (mit c-dog); deutsche Grundsprache.
 - Betrieb ohne Internet mit lokalem Modell (Ausnahme: Spracherkennung in Chrome).
 

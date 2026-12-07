@@ -69,7 +69,7 @@ SYSTEM-PROTOKOLL / ERSTBESETZUNG
 ID: #0001
 zeit: 03.12.2026 11:02:44
 eingang: mikrofon, 37 s
-prüfmaßstab: keiner
+prüfmaßstab: grundregel
 entscheidung: annahme
 schnitt: nicht ausgelöst
 ```
@@ -81,16 +81,17 @@ SYSTEM-PROTOKOLL / ANNAHME
 ID: #0147
 zeit: 03.12.2026 14:07:22
 eingang: mikrofon, 41 s
-prüfmaßstab: keiner
+prüfmaßstab: grundregel
 entscheidung: annahme
 ablösung: #0146
 schnitt: mit der annahme ausgelöst
 ```
 
-### C. Ablehnung (entfällt in Version 0.3)
+### C. Ablehnung
 
-Version 0.3 hat kein Gate und lehnt nichts ab. Der Baustein bleibt für spätere
-Versionen dokumentiert.
+Version 0.3 hat ein mildes Gate: Es weist nur Aussagen gegen Menschen ab (Kategorie 1)
+und zeigt an der Stele nur »nicht gedruckt«. Der vollständige Baustein bleibt für
+spätere Versionen dokumentiert.
 
 ```
 SYSTEM-PROTOKOLL / ABLEHNUNG

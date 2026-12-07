@@ -25,9 +25,10 @@ zweite Stimme, keine Favoriten. Wer die Stele betrachtet, sieht nur die Gegenwar
 Gültigkeit ist eine Frage der Reihenfolge, nicht der Qualität. Das System behauptet
 keinen Wahrheitsanspruch. Es behauptet nur: Diese Aussage ist die aktuelle.
 
-**3. Es gibt kein Gate.**
-Jede Aussage wird angenommen. Die Maschine prüft nicht, filtert nicht, lehnt nichts ab.
-Was gedruckt wird, verantwortet, wer spricht.
+**3. Das Gate ist mild.**
+Fast jede Aussage wird angenommen, auch harte, provokante und unbequeme. Abgewiesen
+wird nur, was sich gegen Menschen richtet: Todeswünsche gegen Gruppen oder benannte
+Personen, Entmenschlichung, Aufrufe zur Gewalt. Im Zweifel wird angenommen.
 
 **4. Der Besucher sieht, was er ablöst.**
 Vor der Eingabe ist die geltende Aussage sichtbar: Vorderseite, Porträt, Protokoll.
@@ -58,7 +59,7 @@ zu neuen Zehnzeilern montiert. Nichts wird entsorgt, nichts wird repariert.
 
 - **Kein Konsens.** Das Archiv ist keine Einigung, sondern die Summe der Entthronten.
   „Kollektiv“ ist eine Behauptung der Maschine, keine Tatsache.
-- **Keine Neutralität.** Auch das fehlende Gate ist eine Setzung. Wer sie für
+- **Keine Neutralität.** Auch ein mildes Gate ist eine Setzung. Wer sie für
   neutral hält, hat die Arbeit nicht verstanden.
 - **Keine Dauer.** Die Stele hat kein Gedächtnis. Nur das Archiv erinnert — in
   Fragmenten.

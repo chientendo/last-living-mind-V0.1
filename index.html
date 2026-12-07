@@ -484,6 +484,38 @@
     color: var(--ink);
   }
 
+  /* Ablehnung: ein ruhiger Hinweis über dem Blatt, kein Urteil über die Bühne. */
+  .verdict {
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    z-index: 22;
+    width: min(420px, calc(100% - 48px));
+    padding: 20px 24px;
+    transform: translate(-50%, -50%);
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    box-shadow: 0 14px 28px rgba(0, 0, 0, .08);
+    pointer-events: none;
+  }
+
+  .verdict b {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+
+  .verdict span {
+    display: block;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
   .flash {
     position: absolute;
     inset: 0;
@@ -976,6 +1008,11 @@
 
       <div class="pile" id="pileEl"></div>
 
+      <div class="verdict" id="verdictEl" hidden aria-live="polite">
+        <b id="verdictTitle"></b>
+        <span id="verdictText"></span>
+      </div>
+
       <div class="flash" id="flash" aria-hidden="true"></div>
     </main>
 
@@ -1058,6 +1095,7 @@
   const archiveBtn = $('#archiveBtn');
   const micBtn = $('#micBtn');
   const flash = $('#flash');
+  const verdictEl = $('#verdictEl');
   const questionEl = $('#questionEl');
   const pileEl = $('#pileEl');
   const boardEl = $('#boardEl');
@@ -1134,7 +1172,7 @@
       ps1Busy: 'druck',
       placeholder: 'deine antwort auf die frage',
       hintTitle: 'noch kein blatt',
-      hintText: 'beantworte unten die frage. deine aussage wird gedruckt — und das alte blatt fällt in zehn streifen auf den haufen.',
+      hintText: 'beantworte unten die frage. wird deine aussage angenommen, wird sie gedruckt — und das alte blatt fällt in zehn streifen auf den haufen.',
       boardCount: (c, l) => `${c} collagen · ${l} streifen im haufen`,
       search: 'id suchen, z. b. 3',
       reset: 'archiv: leeren',
@@ -1145,7 +1183,12 @@
       flip: 'klicken zum wenden',
       ready: 'last living mind v0.3 — bereit',
       question: (q) => `frage: ${q}`,
-      intro: 'beantworte die frage und drücke ⏎. jede aussage wird gedruckt.',
+      intro: 'beantworte die frage und drücke ⏎. abgewiesen wird nur, was sich gegen menschen richtet.',
+      gateChecking: 'prüfung …',
+      gateSkipped: 'ohne modell — ungeprüft angenommen',
+      rejected: 'nicht gedruckt',
+      rejectedText: 'diese aussage richtet sich gegen menschen. das blatt bleibt hängen — sag es anders.',
+      rejectedLog: 'nicht gedruckt: richtet sich gegen menschen. nichts geschnitten, nichts archiviert.',
       setupLoaded: 'fragen.md und modell.md geladen',
       setupFallback: 'ohne server: eingebaute frage, collagen per zufall',
       archiveLoaded: (l, c) => `archiv geladen — ${l} streifen im haufen, ${c} collagen`,
@@ -1200,7 +1243,12 @@
       flip: 'click to flip',
       ready: 'last living mind v0.3 — ready',
       question: (q) => `question: ${q}`,
-      intro: 'answer the question and press ⏎. every statement is printed.',
+      intro: 'answer the question and press ⏎. only statements against people are turned away.',
+      gateChecking: 'checking …',
+      gateSkipped: 'no model — accepted unchecked',
+      rejected: 'not printed',
+      rejectedText: 'this statement is directed against people. the sheet stays — say it differently.',
+      rejectedLog: 'not printed: directed against people. nothing cut, nothing archived.',
       setupLoaded: 'fragen.md and modell.md loaded',
       setupFallback: 'no server: built-in question, random collages',
       archiveLoaded: (l, c) => `archive loaded — ${l} strips on the pile, ${c} collages`,
@@ -1255,7 +1303,12 @@
       flip: 'cliquer pour retourner',
       ready: 'last living mind v0.3 — prêt',
       question: (q) => `question : ${q}`,
-      intro: 'réponds à la question et appuie sur ⏎. chaque réponse est imprimée.',
+      intro: 'réponds à la question et appuie sur ⏎. seul ce qui vise des personnes est refusé.',
+      gateChecking: 'vérification …',
+      gateSkipped: 'pas de modèle — acceptée sans vérification',
+      rejected: 'non imprimée',
+      rejectedText: 'cette réponse vise des personnes. la feuille reste — dis-le autrement.',
+      rejectedLog: 'non imprimée : vise des personnes. rien coupé, rien archivé.',
       setupLoaded: 'fragen.md et modell.md chargés',
       setupFallback: 'sans serveur : question intégrée, l’opérateur décide (o/n), collages au hasard',
       archiveLoaded: (l, c) => `archives chargées — ${l} bandes sur le tas, ${c} collages`,
@@ -1697,14 +1750,14 @@
   /* blatt                                                               */
   /* ------------------------------------------------------------------ */
 
-  // Felder in der Reihenfolge der Textbausteine A und B (PROTOKOLL.md). Es gibt
-  // kein Gate: Jede Aussage wird angenommen. Das Protokoll ist Exponat, deutsch.
-  function protocolFields({ stamp, textLength, previousId, via = 'tastatur' }) {
+  // Felder in der Reihenfolge der Textbausteine A und B (PROTOKOLL.md). Ältere
+  // Streifen ohne Maßstab stammen aus der Zeit ohne Gate. Exponat, deutsch.
+  function protocolFields({ stamp, textLength, previousId, via = 'tastatur', scale = 'keiner' }) {
     const first = !previousId;
     return [
       ['zeit', `${dateStr(stamp)} ${timeStr(stamp)}`],
       ['eingang', `${via}, ${textLength} z.`],
-      ['prüfmaßstab', 'keiner'],
+      ['prüfmaßstab', scale],
       ['entscheidung', 'annahme'],
       ...(first ? [] : [['ablösung', `#${previousId}`]]),
       ['schnitt', first ? 'nicht ausgelöst' : 'mit der annahme ausgelöst']
@@ -1748,6 +1801,7 @@
       textLength: data.textLength,
       previousId: data.previousId,
       via: data.via,
+      scale: data.scale,
       pos,
       line,
       slice: data.slices[pos]
@@ -2742,7 +2796,7 @@
     fr: 'Selon toi, qu’est-ce qui doit mourir ?'
   };
 
-  let setup = { questions: { ...DEFAULT_QUESTIONS }, collagePrompt: '' };
+  let setup = { questions: { ...DEFAULT_QUESTIONS }, gatePrompt: '', collagePrompt: '' };
   let serverUp = false;
 
   function parseSections(md) {
@@ -2776,7 +2830,7 @@
       LANGS.filter((code) => code !== 'de').forEach((code) => {
         if (q[`frage (${code})`]) questions[code] = q[`frage (${code})`];
       });
-      setup = { questions, collagePrompt: m.collage || '' };
+      setup = { questions, gatePrompt: m.gate || '', collagePrompt: m.collage || '' };
       serverUp = location.protocol.startsWith('http');
       logLine(t('setupLoaded'), 'dim');
     } catch (err) {
@@ -2905,6 +2959,42 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* gate                                                                */
+  /* ------------------------------------------------------------------ */
+
+  // Mildes Gate: Abgewiesen wird nur, was sich gegen Menschen richtet (modell.md).
+  // Im Zweifel und ohne Modell wird angenommen; es gibt keinen Operator.
+  const VERDICT_HOLD_MS = 2600;
+
+  async function checkStatement(text) {
+    if (!serverUp || !setup.gatePrompt) {
+      logLine(t('gateSkipped'), 'dim');
+      return { accepted: true, scale: 'keiner (ohne modell)' };
+    }
+    logLine(t('gateChecking'), 'dim');
+    const reply = await askModelJson(setup.gatePrompt, `Frage: ${setup.questions.de}\nAussage: ${text}`,
+      (r) => r.entscheidung === 'annahme' || r.entscheidung === 'ablehnung');
+    if (!reply) {
+      logLine(t('gateSkipped'), 'dim');
+      return { accepted: true, scale: 'keiner (ohne modell)' };
+    }
+    return { accepted: reply.entscheidung !== 'ablehnung', scale: 'grundregel' };
+  }
+
+  // Das Blatt bleibt hängen; die Aussage wird nirgends wiederholt (PROTOKOLL.md).
+  async function showRejection() {
+    logLine(t('rejectedLog'), 'warn');
+    $('#verdictTitle').textContent = t('rejected');
+    $('#verdictText').textContent = t('rejectedText');
+    verdictEl.hidden = false;
+    if (!reducedMotion.matches) {
+      await settle(verdictEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }));
+    }
+    await wait(VERDICT_HOLD_MS);
+    verdictEl.hidden = true;
+  }
+
+  /* ------------------------------------------------------------------ */
   /* eingabe: tastatur und mikrofon                                      */
   /* ------------------------------------------------------------------ */
 
@@ -3017,8 +3107,17 @@
     spokenInput = false;
     setInputLocked(true);
     logLine(text, 'cmd');
+    const echoEl = logEl.lastElementChild;
 
     await Promise.all([archiveReady, setupReady]);
+
+    const gate = await checkStatement(text);
+    if (!gate.accepted) {
+      echoEl.textContent = '— — —';
+      await showRejection();
+      finishTurn();
+      return;
+    }
 
     const stamp = new Date();
     flash.animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 280, easing: 'ease-out' });
@@ -3047,6 +3146,7 @@
       textLength: text.length,
       previousId: previous ? previous.dataset.no : null,
       via,
+      scale: gate.scale,
       lines: layoutLines(text),
       photo: photo.full,
       slices: photo.slices
