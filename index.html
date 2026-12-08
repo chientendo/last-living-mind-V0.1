@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <title>Last Living Mind</title>
 <style>
   /* HUD: Korallenrot auf Fast-Schwarz, Maschine spricht rot, Menschen weiß.
@@ -18,8 +18,17 @@
     --hud-deep: #2a1d1f;
     --on-hud: #1b191c;
     --human: #f3ece6;
+    --on-band: #f3ece6;
+    --glass: rgba(27, 25, 28, .9);
+    --cell-off: rgba(243, 236, 230, .07);
     --glow: 0 0 10px rgba(242, 85, 74, .45);
     --glow-box: 0 0 24px rgba(242, 85, 74, .22);
+    --glow-filter: drop-shadow(0 0 5px rgba(242, 85, 74, .55));
+    --paper-shadow: 0 14px 32px rgba(0, 0, 0, .55);
+    --screen:
+      repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px),
+      radial-gradient(120% 55% at 50% 115%, rgba(242, 85, 74, .32), transparent 65%),
+      #1b191c;
     --white: #ffffff;
     --paper: #fdfdfb;
     --ink: #1a1a18;
@@ -38,6 +47,31 @@
     --gap: 16px;
   }
 
+  /* Helles Thema: dunkleres Rot auf Papierweiß, ohne Glow und Vignette, nur
+     sehr schwache Scanlines. */
+  html.light {
+    color-scheme: light;
+    --bg: #f6f4f0;
+    --panel: rgba(200, 49, 42, .03);
+    --hud: #c8312a;
+    --hud-dim: #b0625b;
+    --hud-line: #e6c1bc;
+    --hud-deep: #f3e4e1;
+    --on-hud: #fdfdfb;
+    --human: #1a1a18;
+    --on-band: #fdfdfb;
+    --glass: rgba(246, 244, 240, .94);
+    --cell-off: rgba(26, 26, 24, .07);
+    --accent: #c8312a;
+    --glow: none;
+    --glow-box: none;
+    --glow-filter: none;
+    --paper-shadow: 0 10px 24px rgba(0, 0, 0, .14);
+    --screen:
+      repeating-linear-gradient(0deg, rgba(0, 0, 0, .025) 0 1px, transparent 1px 3px),
+      #f6f4f0;
+  }
+
   *, *::before, *::after { box-sizing: border-box; }
 
   html, body { height: 100%; margin: 0; }
@@ -45,10 +79,7 @@
   /* Bildschirm: rote Vignette von unten und statische Scanlines als Hintergrund,
      damit Papier darüber unberührt bleibt. */
   body {
-    background:
-      repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px),
-      radial-gradient(120% 55% at 50% 115%, rgba(242, 85, 74, .32), transparent 65%),
-      var(--bg);
+    background: var(--screen);
     background-attachment: fixed;
     color: var(--hud);
     font-family: var(--mono);
@@ -198,17 +229,14 @@
     align-items: center;
     justify-content: center;
     gap: 24px;
-    background:
-      repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px),
-      radial-gradient(120% 55% at 50% 115%, rgba(242, 85, 74, .32), transparent 65%),
-      var(--bg);
+    background: var(--screen);
   }
 
   .emblem-big {
     width: min(320px, 40vw);
     height: auto;
     color: var(--hud);
-    filter: drop-shadow(0 0 18px rgba(242, 85, 74, .55));
+    filter: var(--glow-filter);
   }
 
   .boot-title { font-size: 14px; letter-spacing: .2em; text-shadow: var(--glow); }
@@ -389,7 +417,7 @@
     font-weight: 400;
     line-height: 1.05;
     text-align: center;
-    color: var(--human);
+    color: var(--on-band);
   }
 
   /* Im Archiv dieselbe Frage, mit Luft zum Kopf des Boards. */
@@ -422,7 +450,7 @@
     position: relative;
     z-index: 5;
     width: calc(100% + 24px);
-    background: rgba(27, 25, 28, .9);
+    background: var(--glass);
   }
 
   .sh-outline {
@@ -439,7 +467,7 @@
     stroke: var(--hud);
     stroke-width: 1.5px;
     vector-effect: non-scaling-stroke;
-    filter: drop-shadow(0 0 4px rgba(242, 85, 74, .6));
+    filter: var(--glow-filter);
   }
 
   .sh-cap {
@@ -504,7 +532,7 @@
 
   .pg-bar span {
     flex: 1 1 0;
-    background: rgba(243, 236, 230, .07);
+    background: var(--cell-off);
     transition: background .12s linear;
   }
 
@@ -527,7 +555,7 @@
   .shredder.active .led,
   .shredder.printing .led { background: var(--hud); box-shadow: var(--glow); }
 
-  .shredder.active .sh-slot { box-shadow: 0 0 28px rgba(242, 85, 74, .7); }
+  .shredder.active .sh-slot { box-shadow: var(--glow-box), 0 0 0 1px var(--hud); }
 
   /* ---------------- blatt (A4, zehn Bänder) ---------------- */
 
@@ -602,7 +630,7 @@
 
   .note .front,
   .note .back {
-    box-shadow: inset 0 0 0 1px var(--line), 0 14px 32px rgba(0, 0, 0, .55);
+    box-shadow: inset 0 0 0 1px var(--line), var(--paper-shadow);
   }
 
   .back {
@@ -744,7 +772,7 @@
   .frame {
     display: flex;
     border: 1px solid var(--hud);
-    background: rgba(27, 25, 28, .96);
+    background: var(--glass);
     box-shadow: var(--glow-box);
   }
 
@@ -777,7 +805,7 @@
     margin: 0;
     padding: 12px 18px;
     background: var(--hud);
-    color: var(--human);
+    color: var(--on-band);
     font-size: 28px;
     line-height: 1;
     box-shadow: var(--glow-box);
@@ -798,7 +826,7 @@
   .maze rect { fill: currentColor; }
 
   .hint { display: flex; flex-direction: column; }
-  .hint .maze { width: 62%; margin: auto auto 10%; filter: drop-shadow(0 0 6px rgba(242, 85, 74, .5)); }
+  .hint .maze { width: 62%; margin: auto auto 10%; filter: var(--glow-filter); }
 
   .board-empty {
     display: flex;
@@ -945,7 +973,7 @@
     margin-top: var(--gap);
     padding: 10px 12px;
     border: 1px solid var(--hud);
-    background: rgba(27, 25, 28, .85);
+    background: var(--glass);
     box-shadow: var(--glow-box);
   }
 
@@ -1003,10 +1031,7 @@
     z-index: 24;
     display: flex;
     flex-direction: column;
-    background:
-      repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px),
-      radial-gradient(120% 55% at 50% 115%, rgba(242, 85, 74, .32), transparent 65%),
-      var(--bg);
+    background: var(--screen);
   }
 
   .board-head {
@@ -1111,7 +1136,7 @@
     cursor: pointer;
   }
 
-  .collage-front { box-shadow: 0 10px 28px rgba(0, 0, 0, .5); }
+  .collage-front { box-shadow: var(--paper-shadow); }
 
   .collage-back {
     position: absolute;
@@ -1176,7 +1201,7 @@
     box-shadow: var(--glow-box);
   }
 
-  dialog::backdrop { background: rgba(12, 10, 12, .7); }
+  dialog::backdrop { background: rgba(12, 10, 12, .6); }
 
   dialog[open] { display: flex; }
 
@@ -1254,15 +1279,6 @@
     .board-head { gap: 10px; }
     .board-search { width: 120px; }
   }
-
-  /* Umkehrung nur für die Oberfläche: Papier (Blatt, Streifen, Collagen) wird
-     zurückgedreht und bleibt schwarz auf weiß. */
-  html.inverted { filter: invert(1); }
-  html.inverted .hint,
-  html.inverted .note,
-  html.inverted .pile,
-  html.inverted .fly,
-  html.inverted .collage-card { filter: invert(1); }
 
   @media (prefers-reduced-motion: reduce) {
     .marquee span { animation: none; }
@@ -1354,7 +1370,7 @@
             <button class="chip switch" id="soundBtn" type="button"></button>
             <button class="chip switch" id="modelBtn" type="button"></button>
             <button class="chip switch" id="langBtn" type="button"></button>
-            <button class="chip switch" id="invertBtn" type="button"></button>
+            <button class="chip switch" id="themeBtn" type="button"></button>
           </div>
         </section>
       </aside>
@@ -1432,7 +1448,7 @@
   const camWrap = $('#cam');
   const camBtn = $('#camBtn');
   const soundBtn = $('#soundBtn');
-  const invertBtn = $('#invertBtn');
+  const themeBtn = $('#themeBtn');
   const langBtn = $('#langBtn');
   const archiveBtn = $('#archiveBtn');
   const micBtn = $('#micBtn');
@@ -1488,7 +1504,7 @@
   };
 
   let soundOn = store.get('llm-ton', 'an') !== 'aus';
-  let inverted = store.get('llm-invertiert', 'aus') === 'an';
+  let lightTheme = store.get('llm-thema', 'dunkel') === 'hell';
 
   /* ------------------------------------------------------------------ */
   /* sprache: oberfläche                                                 */
@@ -1514,7 +1530,9 @@
           skipped: 'ungeprüft', glued: 'geklebt', random: 'zufall', band: (i) => `band ${i}/10`
         }
       },
-      invert: 'invertieren',
+      theme: 'thema',
+      themeDark: 'dunkel',
+      themeLight: 'hell',
       speak: 'sprechen',
       termTitle: 'system-log',
       termHint: '⏎ = abgeben',
@@ -1591,7 +1609,9 @@
           skipped: 'unchecked', glued: 'glued', random: 'random', band: (i) => `band ${i}/10`
         }
       },
-      invert: 'invert',
+      theme: 'theme',
+      themeDark: 'dark',
+      themeLight: 'light',
       speak: 'speak',
       termTitle: 'system log',
       termHint: '⏎ = submit',
@@ -1668,7 +1688,9 @@
           skipped: 'non vérifiée', glued: 'collé', random: 'hasard', band: (i) => `bande ${i}/10`
         }
       },
-      invert: 'inverser',
+      theme: 'thème',
+      themeDark: 'sombre',
+      themeLight: 'clair',
       speak: 'parler',
       termTitle: 'journal système',
       termHint: '⏎ = envoyer',
@@ -1983,15 +2005,15 @@
     input.focus();
   });
 
-  function updateInvertBtn() {
-    document.documentElement.classList.toggle('inverted', inverted);
-    setSwitch(invertBtn, t('invert'), inverted ? t('hud').on : t('hud').off, inverted);
+  function updateThemeBtn() {
+    document.documentElement.classList.toggle('light', lightTheme);
+    setSwitch(themeBtn, t('theme'), lightTheme ? t('themeLight') : t('themeDark'), false);
   }
 
-  invertBtn.addEventListener('click', () => {
-    inverted = !inverted;
-    store.set('llm-invertiert', inverted ? 'an' : 'aus');
-    updateInvertBtn();
+  themeBtn.addEventListener('click', () => {
+    lightTheme = !lightTheme;
+    store.set('llm-thema', lightTheme ? 'hell' : 'dunkel');
+    updateThemeBtn();
     input.focus();
   });
 
@@ -3635,7 +3657,7 @@
     searchInput.placeholder = t('search');
     if (!resetArmed) resetBtn.textContent = t('reset');
     updateSoundBtn();
-    updateInvertBtn();
+    updateThemeBtn();
     updateCamBtn();
     updateModelBtn();
     showQuestion();
