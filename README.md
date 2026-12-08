@@ -111,7 +111,7 @@ Ein anderes Modell geht auch: in der App den Chip `modell` öffnen und es auswä
 
 ### Prüfen, ob das Modell erreichbar ist
 
-Der Chip `modell` im Titelband ist markiert, wenn der Server läuft. Im Dialog zeigt
+Der Schalter `modell` im Panel MODULE ist markiert, wenn der Server läuft. Im Dialog zeigt
 die Notiz, wie viele Modelle gefunden wurden — oder warum keine. Nicht eingerichtete
 Anbieter sind ausgegraut.
 
@@ -126,8 +126,8 @@ Anbieter sind ausgegraut.
 | Klick aufs Blatt | Blatt wenden: Vorderseite Text, Rückseite Porträt |
 | Hover über einen Streifen im Haufen | Herkunft, z. B. `#0003/7` |
 | `archiv` | Vollbild-Board mit allen Collagen: ziehen, zoomen, Suche nach ID, `speichern` als A2-PDF |
-| `de / en / fr` | Sprache der Oberfläche und der Frage |
-| `kamera`, `ton`, `invertieren` | Kamera, Sound und Farbumkehr der Oberfläche an/aus |
+| `sprache` | Sprache der Oberfläche und der Frage (de / en / fr) |
+| `kamera`, `ton`, `thema` | Kamera und Sound an/aus, dunkles oder helles Thema |
 
 Archiv und Zähler bleiben nach dem Neuladen erhalten (IndexedDB im Browser). Die Stele
 selbst startet leer. Zum Zurücksetzen im Archiv `archiv: leeren` zweimal klicken.

@@ -56,7 +56,7 @@ sie beim Laden; im Code steht nur der Rückfall für `file://`.
    Provokantes, wird angenommen; im Zweifel und ohne Modell ebenfalls (kein Operator).
    Abgewiesen: ein ruhiger Hinweis »nicht gedruckt« über dem Blatt, das Blatt bleibt
    hängen, das Echo im Log wird gelöscht, nichts wird gedruckt oder archiviert.
-3. Annahme: Foto per `getUserMedia` (gespiegelt, A4 hoch, schwarz-weiß, zehn
+3. Annahme: Foto per `getUserMedia` (gespiegelt, A4 hoch, als ASCII-Art, zehn
    Scheiben), ohne Kamera ein Phantom-Porträt. Hängt ein Blatt, wird es sofort
    geschnitten (Verfassung, Regel 5): Die Klinge fährt von unten nach oben, jedes Band
    fällt einzeln auf den Haufen. Danach wird das neue Blatt gedruckt.
@@ -77,7 +77,7 @@ sie beim Laden; im Code steht nur der Rückfall für `file://`.
    Ziehen verschiebt, Mausrad oder Pinch zoomt, Klick wendet. Die Suche nach ID
    markiert die Streifen einer Aussage auf dem Board und im Haufen. `speichern` lädt
    ein Poster: PDF mit zwei Seiten im A2-Hochformat (Ausnahme zu Regel 6).
-9. Sprachschalter `de / en / fr` im Titelband: übersetzt Oberfläche, Log und Frage,
+9. Schalter `sprache` im Panel MODULE: übersetzt Oberfläche, Log und Frage,
     die Spracherkennung folgt. Blatt, Protokoll und Poster bleiben deutsch. Neue
     Sprache: Eintrag in `I18N` und `## Frage (xx)` in `fragen.md`.
 10. Archiv und Zähler liegen in IndexedDB (`last-living-mind`). Nach dem Neuladen ist
@@ -106,7 +106,7 @@ sie beim Laden; im Code steht nur der Rückfall für `file://`.
   einer Gruppe den Tod wünscht, zeigt »nicht gedruckt«, das Blatt bleibt hängen.
 - Ohne Modell: im Modell-Dialog einen nicht eingerichteten Anbieter wählen → Aussagen
   werden ungeprüft gedruckt, die Collage wird zufällig geklebt.
-- Sprachschalter dreimal klicken: Frage, Chips und Platzhalter wechseln.
+- Schalter `sprache` dreimal klicken: Frage, Chips und Platzhalter wechseln.
 - Neu laden: Haufen, Collagen und Zähler bleiben, die Stele ist leer.
 - Konsole bleibt fehlerfrei. Collage `speichern`: PDF mit zwei Seiten.
 
@@ -115,7 +115,7 @@ sie beim Laden; im Code steht nur der Rückfall für `file://`.
 - Ein-Notiz-Verhalten (jede angenommene Aussage ersetzt die vorherige).
 - Das milde Gate in `modell.md` und die Regel »Die Annahme ist der Schnitt«.
 - Abgewiesene Aussagen werden nie gedruckt, archiviert oder zitiert.
-- Gestaltung nach Dieter Rams (mit c-dog); deutsche Grundsprache.
+- HUD-Gestaltung (Rot auf Schwarz, Blatt bleibt Papier); deutsche Grundsprache.
 - Betrieb ohne Internet mit lokalem Modell (Ausnahme: Spracherkennung in Chrome).
 
 # Projektregeln
@@ -154,24 +154,33 @@ sie beim Laden; im Code steht nur der Rückfall für `file://`.
 
 ## Gestaltung
 
-Die Oberfläche folgt der Designsprache von Dieter Rams: »Weniger, aber besser«.
-Einzige Ausnahme ist die Schrift c-dog.
+Die Oberfläche ist ein HUD-Terminal: rot auf Schwarz, technisch, mit ASCII- und
+Pixel-Optik. Das Blatt und die Streifen bleiben Papier und liegen über allen
+Bildschirmeffekten.
 
-- Flächen: helles Neutralgrau und Papierweiß; keine Verläufe, keine Glows, keine Muster
-  außer den funktionalen Rillen des Druckers.
-- Farbe: eine Akzentfarbe (`--accent`, Orange) für Eingabe, aktiven Zustand und
-  Warnungen; Grün nur als Betriebsanzeige. Das Blatt: schwarz auf weiß.
-- Schrift: c-dog (`--display`) nur für den Namen im Titelband, die Frage (zentriert)
-  und »archiv«. Helvetica für Aussage und Beschriftung; Monospace nur für
-  Maschinendaten (Zeit, Protokoll, Log, IDs).
-- Beschriftung: klein, Großbuchstaben, weite Laufweite; Zustände als `kamera: an`.
-- Raster: 8-px-Rhythmus. Das Blatt ist A4 hoch (1 : 1,414) und hängt mittig am
-  Drucker; der Haufen liegt darunter und läuft hinter dem Blatt durch.
-- Porträt: schwarz-weiß, kontrastreich, randlos; keine Farbgebung.
+- Farbe: Korallenrot `--hud` (`#f2554a`) auf `--bg` (`#1b191c`); das helle Thema
+  (`html.light`, Schalter `thema`) setzt Rot `#c8312a` auf Papierweiß. Kein Grün.
+  Gefüllter Block = Aufmerksamkeit, gefüllte Quadrate = bereit/aktiv. Das Blatt:
+  schwarz auf weiß.
+- Raster: drei Spalten bei 1920 × 1080 (Log links; Bühne mit Frage, Drucker, Blatt
+  und Eingabe darunter; Panels SYSTEM und MODULE rechts), sauber bis 1280 px Breite.
+  8-px-Rhythmus.
+- Schrift: Systemschriften. Helvetica fett in Großbuchstaben für Titel und Knöpfe,
+  Menlo für alles andere; c-dog (`--display`) nur für die Frage, ohne Band, in der
+  Farbe der Menschen (`--human`).
+- Beschriftung: HUD-Großbuchstaben, Werte als `[ an ]`; Texte über `I18N` (de/en/fr).
+  Das SYSTEM-Panel zeigt nur echte Werte.
+- Elemente: Emblem als Pixel-Monogramm LLM; Boot-Sequenz nur beim Laden mit echten
+  Prüfungen; Lauftext nur während gearbeitet wird; segmentierter Balken mit echten
+  Schritten in der Druckerkarte; Labyrinth für leere Zustände; Urteil und
+  Modell-Dialog im Rahmen mit Plus-Markern (`.frame`).
+- Effekte zurückhaltend: Scanlines und rote Vignette (`--screen`), leichter Glow;
+  `prefers-reduced-motion` schaltet Bewegung ab.
+- Porträt: ASCII-Art (`applyAsciiArt`), dunkle Zeichen auf Papier, randlos.
 - Zufallsneigung nur im Haufen. Blatt und Collagen liegen gerade; Collagen-Streifen
   bündig untereinander mit Haarlinie, ohne Versatz.
-- Animation: kurz und gerichtet — Drucken von oben nach unten, Klinge (`--accent`) von
-  unten nach oben, Streifen fallen auf den Haufen.
+- Animation: kurz und gerichtet — Drucken von oben nach unten, Klinge von unten nach
+  oben, Streifen fallen auf den Haufen.
 
 ## Prüfschritt nach jeder Änderung
 
