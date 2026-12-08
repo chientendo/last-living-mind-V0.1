@@ -252,6 +252,66 @@
     padding: 12px;
   }
 
+  .head-label { overflow: hidden; text-overflow: ellipsis; }
+  .head-state { margin-left: auto; font-family: var(--mono); font-weight: 400; font-size: 10px; letter-spacing: .08em; }
+
+  /* Laufband: nur solange die Maschine arbeitet, sonst steht der Zustand still. */
+  .marquee {
+    position: absolute;
+    left: 0;
+    right: 26px;
+    top: 0;
+    bottom: 0;
+    display: none;
+    align-items: center;
+    overflow: hidden;
+    background: var(--hud);
+  }
+
+  .marquee span {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    animation: marquee 7s linear infinite;
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .working .marquee { display: flex; }
+
+  /* Systemwerte: Schlüssel links, Punktlinie, Wert rechts. Nur echte Werte. */
+  .sys-list {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 10px;
+    margin: 0;
+    padding: 12px;
+    font-size: 10px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .sys-list dt {
+    display: flex;
+    gap: 6px;
+    color: var(--hud-dim);
+    white-space: nowrap;
+  }
+
+  .sys-list dd {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: right;
+    text-shadow: var(--glow);
+  }
+
+  .chip.switch { justify-content: space-between; width: 100%; }
+  .chip .state { margin-left: auto; }
+
   /* ---------------- bühne ---------------- */
 
   .stage {
@@ -710,8 +770,6 @@
     z-index: 14;
   }
 
-  .term-title { overflow: hidden; text-overflow: ellipsis; }
-
   .log {
     flex: 1 1 auto;
     min-height: 0;
@@ -1067,6 +1125,7 @@
   html.inverted .collage-card { filter: invert(1); }
 
   @media (prefers-reduced-motion: reduce) {
+    .marquee span { animation: none; }
     .card { transition-duration: .01ms; }
     .collage.glued { animation: none; }
   }
@@ -1083,7 +1142,7 @@
 
     <div class="hud">
       <section class="panel terminal">
-        <div class="panel-head caps"><span class="term-title" id="termTitle"></span></div>
+        <div class="panel-head caps"><span class="head-label" id="termTitle"></span><span class="head-state"></span><span class="marquee" aria-hidden="true"><span></span></span></div>
         <div class="log" id="log" aria-live="polite"></div>
       </section>
 
@@ -1132,14 +1191,18 @@
 
       <aside class="side">
         <section class="panel">
-          <div class="panel-head caps"><span>module</span></div>
+          <div class="panel-head caps"><span class="head-label" id="sysTitle"></span><span class="head-state"></span><span class="marquee" aria-hidden="true"><span></span></span></div>
+          <dl class="sys-list" id="sysList"></dl>
+        </section>
+        <section class="panel">
+          <div class="panel-head caps"><span class="head-label" id="modTitle"></span><span class="head-state"></span><span class="marquee" aria-hidden="true"><span></span></span></div>
           <div class="panel-body">
             <div class="cam" id="cam"><video id="video" playsinline muted autoplay></video></div>
-            <button class="chip" id="camBtn" type="button">kamera</button>
-            <button class="chip" id="soundBtn" type="button">ton</button>
-            <button class="chip" id="modelBtn" type="button">modell</button>
-            <button class="chip" id="langBtn" type="button">de</button>
-            <button class="chip" id="invertBtn" type="button">invertieren</button>
+            <button class="chip switch" id="camBtn" type="button"></button>
+            <button class="chip switch" id="soundBtn" type="button"></button>
+            <button class="chip switch" id="modelBtn" type="button"></button>
+            <button class="chip switch" id="langBtn" type="button"></button>
+            <button class="chip switch" id="invertBtn" type="button"></button>
           </div>
         </section>
       </aside>
@@ -1276,10 +1339,14 @@
       speech: 'de-DE',
       archive: 'archiv',
       model: 'modell',
-      camOn: 'kamera: an',
-      camOff: 'kamera: aus',
-      soundOn: 'ton: an',
-      soundOff: 'ton: aus',
+      hud: {
+        on: 'an', off: 'aus', cam: 'kamera', sound: 'ton', lang: 'sprache',
+        sys: 'system', mod: 'module', mic: 'mikrofon', sheet: 'blatt', pile: 'haufen',
+        cuts: 'schnitte', collages: 'collagen', rejected: 'abgewiesen',
+        offline: 'offline', live: 'aktiv', blocked: 'gesperrt', listening: 'hört zu',
+        available: 'bereit', none: 'keins', strips: (n) => `${n} streifen`,
+        act: { ready: 'bereit', gate: 'prüfung', cut: 'schnitt', print: 'druck', collage: 'collage', boot: 'systemstart' }
+      },
       invert: 'invertieren',
       speak: 'sprechen',
       termTitle: 'system-log',
@@ -1336,10 +1403,14 @@
       speech: 'en-US',
       archive: 'archive',
       model: 'model',
-      camOn: 'camera: on',
-      camOff: 'camera: off',
-      soundOn: 'sound: on',
-      soundOff: 'sound: off',
+      hud: {
+        on: 'on', off: 'off', cam: 'camera', sound: 'sound', lang: 'language',
+        sys: 'system', mod: 'modules', mic: 'microphone', sheet: 'sheet', pile: 'pile',
+        cuts: 'cuts', collages: 'collages', rejected: 'turned away',
+        offline: 'offline', live: 'live', blocked: 'blocked', listening: 'listening',
+        available: 'ready', none: 'none', strips: (n) => `${n} strips`,
+        act: { ready: 'ready', gate: 'checking', cut: 'cutting', print: 'printing', collage: 'collage', boot: 'booting' }
+      },
       invert: 'invert',
       speak: 'speak',
       termTitle: 'system log',
@@ -1396,10 +1467,14 @@
       speech: 'fr-FR',
       archive: 'archives',
       model: 'modèle',
-      camOn: 'caméra : oui',
-      camOff: 'caméra : non',
-      soundOn: 'son : oui',
-      soundOff: 'son : non',
+      hud: {
+        on: 'oui', off: 'non', cam: 'caméra', sound: 'son', lang: 'langue',
+        sys: 'système', mod: 'modules', mic: 'micro', sheet: 'feuille', pile: 'tas',
+        cuts: 'coupes', collages: 'collages', rejected: 'refusées',
+        offline: 'hors ligne', live: 'active', blocked: 'bloquée', listening: 'écoute',
+        available: 'prêt', none: 'aucune', strips: (n) => `${n} bandes`,
+        act: { ready: 'prêt', gate: 'vérification', cut: 'coupe', print: 'impression', collage: 'collage', boot: 'démarrage' }
+      },
       invert: 'inverser',
       speak: 'parler',
       termTitle: 'journal système',
@@ -1483,6 +1558,66 @@
     logEl.appendChild(el);
     while (logEl.childElementCount > 80) logEl.firstElementChild.remove();
     logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* hud: schalter, systemwerte, laufband                                */
+  /* ------------------------------------------------------------------ */
+
+  const MARQUEE_REPEAT = 8;
+  const sysList = $('#sysList');
+
+  let activity = 'ready';
+  let rejectCount = 0;
+
+  // Schalter: Name links, Zustand in eckigen Klammern rechts.
+  function setSwitch(btn, name, value, on) {
+    const label = document.createElement('span');
+    label.textContent = name;
+    const state = document.createElement('span');
+    state.className = 'state';
+    state.textContent = `[ ${value} ]`;
+    btn.replaceChildren(label, state);
+    btn.classList.toggle('on', on);
+  }
+
+  // Arbeitet die Maschine, laufen die Kopfleisten; sonst steht dort der Zustand.
+  function setActivity(key) {
+    activity = key;
+    const word = t('hud').act[key];
+    document.body.classList.toggle('working', key !== 'ready');
+    document.querySelectorAll('.head-state').forEach((el) => { el.textContent = word; });
+    const run = `${word} + `.repeat(MARQUEE_REPEAT);
+    document.querySelectorAll('.marquee span').forEach((el) => { el.textContent = run + run; });
+  }
+
+  function micState() {
+    const h = t('hud');
+    if (!Recognition) return h.none;
+    return recognition ? h.listening : h.available;
+  }
+
+  // Nur Werte, die die Stele wirklich hat; Schnitte zählen die Streifen.
+  function updateSystemPanel() {
+    const h = t('hud');
+    const cuts = (archive.loose.length + archive.collages.length * BAND_COUNT) / BAND_COUNT;
+    const rows = [
+      [t('model'), serverUp ? `${modelChoice.provider} / ${modelChoice.model}` : h.offline],
+      [h.cam, cameraReady ? h.live : (cameraBlocked ? h.blocked : h.off)],
+      [h.mic, micState()],
+      [h.sheet, currentNote ? `#${currentNote.dataset.no}` : '—'],
+      [h.pile, h.strips(archive.loose.length)],
+      [h.cuts, String(Math.round(cuts))],
+      [h.collages, String(archive.collages.length)],
+      [h.rejected, String(rejectCount)]
+    ];
+    sysList.replaceChildren(...rows.flatMap(([key, value]) => {
+      const dt = document.createElement('dt');
+      dt.textContent = key;
+      const dd = document.createElement('dd');
+      dd.textContent = value;
+      return [dt, dd];
+    }));
   }
 
   /* ------------------------------------------------------------------ */
@@ -1572,8 +1707,7 @@
   }
 
   function updateSoundBtn() {
-    soundBtn.textContent = soundOn ? t('soundOn') : t('soundOff');
-    soundBtn.classList.toggle('on', soundOn);
+    setSwitch(soundBtn, t('hud').sound, soundOn ? t('hud').on : t('hud').off, soundOn);
   }
 
   soundBtn.addEventListener('click', () => {
@@ -1586,8 +1720,7 @@
 
   function updateInvertBtn() {
     document.documentElement.classList.toggle('inverted', inverted);
-    invertBtn.textContent = t('invert');
-    invertBtn.classList.toggle('on', inverted);
+    setSwitch(invertBtn, t('invert'), inverted ? t('hud').on : t('hud').off, inverted);
   }
 
   invertBtn.addEventListener('click', () => {
@@ -1602,9 +1735,9 @@
   /* ------------------------------------------------------------------ */
 
   function updateCamBtn() {
-    camBtn.textContent = cameraReady ? t('camOn') : t('camOff');
-    camBtn.classList.toggle('on', cameraReady);
+    setSwitch(camBtn, t('hud').cam, cameraReady ? t('hud').on : t('hud').off, cameraReady);
     camWrap.classList.toggle('live', cameraReady);
+    updateSystemPanel();
   }
 
   async function startCamera() {
@@ -2379,6 +2512,7 @@
 
   function updateBoardCount() {
     boardCountEl.textContent = t('boardCount', archive.collages.length, archive.loose.length);
+    updateSystemPanel();
   }
 
   function renderCollageRow(row, side) {
@@ -2981,8 +3115,8 @@
   } catch (err) { /* alter wert */ }
 
   function updateModelBtn() {
-    modelBtn.textContent = `${t('model')}: ${modelChoice.model || '—'}`;
-    modelBtn.classList.toggle('on', serverUp);
+    setSwitch(modelBtn, t('model'), serverUp ? t('hud').on : t('hud').offline, serverUp);
+    updateSystemPanel();
   }
 
   async function fetchJson(url, options) {
@@ -3126,6 +3260,7 @@
     try { recognition.stop(); } catch (err) { /* schon beendet */ }
     recognition = null;
     micBtn.classList.remove('on');
+    updateSystemPanel();
   }
 
   micBtn.hidden = !Recognition;
@@ -3149,9 +3284,10 @@
         spokenInput = true;
       };
       recognition.onerror = (event) => logLine(t('micError', event.error), 'warn');
-      recognition.onend = () => { recognition = null; micBtn.classList.remove('on'); input.focus(); };
+      recognition.onend = () => { recognition = null; micBtn.classList.remove('on'); updateSystemPanel(); input.focus(); };
       recognition.start();
       micBtn.classList.add('on');
+      updateSystemPanel();
     } catch (err) {
       recognition = null;
       logLine(t('micNone'), 'warn');
@@ -3172,8 +3308,11 @@
 
   function applyLanguage() {
     document.documentElement.lang = lang;
-    langBtn.textContent = lang;
+    setSwitch(langBtn, t('hud').lang, lang, false);
     langBtn.title = LANGS.join(' / ');
+    $('#sysTitle').textContent = t('hud').sys;
+    $('#modTitle').textContent = t('hud').mod;
+    setActivity(activity);
     archiveBtn.textContent = t('archive');
     $('#termTitle').textContent = t('termTitle');
     $('#termHint').textContent = t('termHint');
@@ -3228,9 +3367,12 @@
 
     await Promise.all([archiveReady, setupReady]);
 
+    setActivity('gate');
     const gate = await checkStatement(text);
     if (!gate.accepted) {
       echoEl.textContent = '— — —';
+      rejectCount += 1;
+      updateSystemPanel();
       await showRejection();
       finishTurn();
       return;
@@ -3253,6 +3395,7 @@
     if (previous) {
       currentNote = null;
       logLine(t('cutting', previous.dataset.no), 'warn');
+      setActivity('cut');
       ({ landed } = await shred(previous));
     }
 
@@ -3270,13 +3413,16 @@
     });
     currentNote = note;
     saveArchive();
+    updateSystemPanel();
 
+    setActivity('print');
     await printNote(note);
     logLine(t('printed', note.dataset.no, dateStr(stamp), timeStr(stamp)), 'ok');
 
     await landed;
     if (previous) {
       logLine(t('onPile', previous.dataset.no), 'dim');
+      setActivity('collage');
       const collage = await glueCollage();
       if (collage) {
         const sources = [...new Set(collage.rows.map((row) => `#${row.noteId}`))].join(', ');
@@ -3289,6 +3435,7 @@
 
   function finishTurn() {
     busy = false;
+    setActivity('ready');
     setInputLocked(false);
   }
 
