@@ -536,7 +536,7 @@
     position: absolute;
     inset: 0;
     overflow: hidden;
-    background: #111110;
+    background: var(--paper);
     transform: rotateY(180deg);
   }
 
@@ -574,7 +574,7 @@
   .marks span::after { right: 0; }
 
   .back .marks span::before,
-  .back .marks span::after { background: rgba(255, 255, 255, .75); }
+  .back .marks span::after { background: var(--line-strong); }
 
   .band {
     position: relative;
@@ -1005,7 +1005,7 @@
 
   .collage-row:first-child::after { display: none; }
 
-  .collage-back .collage-row::after { background: rgba(255, 255, 255, .6); }
+  .collage-back .collage-row::after { background: var(--line-strong); }
 
   .slice { height: 14.142cqw; }
 
@@ -1833,11 +1833,13 @@
   /* photo                                                               */
   /* ------------------------------------------------------------------ */
 
-  // Porträt im A4-Hochformat, schwarz-weiß, kontrastreich (PROTOKOLL.md, Rückseite).
+  // Porträt im A4-Hochformat als schwarzes Punktraster auf Papier (PROTOKOLL.md,
+  // Rückseite). Die Punktfläche folgt der Dunkelheit; ganz Schwarz schließt die Zelle.
   const PHOTO_W = 480;
   const PHOTO_H = Math.round(PHOTO_W * A4_RATIO);
   const PHOTO_CONTRAST = 1.35;
-  const PHOTO_GRAIN = 14;
+  const DOT_CELL = 6;
+  const DOT_REACH = 0.72;
 
   function drawPhantom(ctx, w, h) {
     const bg = ctx.createLinearGradient(0, 0, 0, h);
@@ -1882,18 +1884,25 @@
     ctx.restore();
   }
 
-  function applyMonochrome(ctx, w, h) {
-    const image = ctx.getImageData(0, 0, w, h);
-    const px = image.data;
-    for (let i = 0; i < px.length; i += 4) {
-      const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-      const grain = (Math.random() - 0.5) * PHOTO_GRAIN;
-      const value = Math.max(0, Math.min(255, (lum - 128) * PHOTO_CONTRAST + 128 + grain));
-      px[i] = value;
-      px[i + 1] = value;
-      px[i + 2] = value;
+  function applyDotScreen(ctx, w, h) {
+    const px = ctx.getImageData(0, 0, w, h).data;
+    ctx.fillStyle = '#fdfdfb';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#111110';
+    for (let y = 0; y < h; y += DOT_CELL) {
+      for (let x = 0; x < w; x += DOT_CELL) {
+        const cx = Math.min(w - 1, x + DOT_CELL / 2);
+        const cy = Math.min(h - 1, y + DOT_CELL / 2);
+        const i = (Math.floor(cy) * w + Math.floor(cx)) * 4;
+        const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+        const value = Math.max(0, Math.min(255, (lum - 128) * PHOTO_CONTRAST + 128));
+        const r = Math.sqrt(1 - value / 255) * DOT_CELL * DOT_REACH;
+        if (r < 0.4) continue;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
-    ctx.putImageData(image, 0, 0);
   }
 
   // Zehn waagerechte Scheiben: jeder Streifen trägt ein Zehntel des Gesichts.
@@ -1923,7 +1932,7 @@
       drawPhantom(ctx, PHOTO_W, PHOTO_H);
     }
 
-    applyMonochrome(ctx, PHOTO_W, PHOTO_H);
+    applyDotScreen(ctx, PHOTO_W, PHOTO_H);
     return {
       full: canvas.toDataURL('image/jpeg', 0.86),
       slices: sliceIntoBands(canvas)
@@ -2938,7 +2947,7 @@
       if (!front && slices[pos]) ctx.drawImage(slices[pos], x, y, width, bandH);
 
       if (pos > 0) {
-        ctx.fillStyle = front ? cssVar('--line-strong') : 'rgba(255, 255, 255, .6)';
+        ctx.fillStyle = cssVar('--line-strong');
         ctx.fillRect(x, y, width, POSTER_HAIRLINE);
       }
 
