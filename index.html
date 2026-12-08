@@ -404,20 +404,18 @@
     container-type: size;
   }
 
-  /* Die Frage: weiß in einem roten Band, die einzige c-dog-Zeile. */
+  /* Die Frage: in der Farbe der Menschen, die einzige c-dog-Zeile. */
   .headline {
     flex: 0 0 auto;
     width: 100%;
     margin: 0 0 16px;
-    padding: 12px 24px 14px;
-    background: var(--hud);
-    box-shadow: var(--glow-box);
+    padding: 4px 24px 6px;
     font-family: var(--display);
     font-size: clamp(24px, 3.6cqw, 52px);
     font-weight: 400;
     line-height: 1.05;
     text-align: center;
-    color: var(--on-band);
+    color: var(--human);
   }
 
   /* Im Archiv dieselbe Frage, mit Luft zum Kopf des Boards. */
@@ -1203,7 +1201,8 @@
 
   dialog::backdrop { background: rgba(12, 10, 12, .6); }
 
-  dialog[open] { display: flex; }
+  /* .frame setzt display: flex; geschlossen bleibt der Dialog trotzdem weg. */
+  dialog:not([open]) { display: none; }
 
   dialog form {
     flex: 1 1 auto;
@@ -2106,13 +2105,16 @@
   /* photo                                                               */
   /* ------------------------------------------------------------------ */
 
-  // Porträt im A4-Hochformat als schwarzes Punktraster auf Papier (PROTOKOLL.md,
-  // Rückseite). Die Punktfläche folgt der Dunkelheit; ganz Schwarz schließt die Zelle.
+  // Porträt im A4-Hochformat als ASCII-Art auf Papier (PROTOKOLL.md, Rückseite).
+  // Je dunkler die Zelle, desto dichter das Zeichen. 70 Zeilen = 7 je Band, damit
+  // der Schnitt zwischen den Zeichenzeilen liegt.
   const PHOTO_W = 480;
   const PHOTO_H = Math.round(PHOTO_W * A4_RATIO);
   const PHOTO_CONTRAST = 1.35;
-  const DOT_CELL = 6;
-  const DOT_REACH = 0.72;
+  const ASCII_COLS = 80;
+  const ASCII_ROWS = 70;
+  const ASCII_RAMP = ' .,:;-=+*#%@';
+  const ASCII_FONT = 'bold 10px Menlo, Consolas, "Liberation Mono", monospace';
 
   function drawPhantom(ctx, w, h) {
     const bg = ctx.createLinearGradient(0, 0, 0, h);
@@ -2157,23 +2159,35 @@
     ctx.restore();
   }
 
-  function applyDotScreen(ctx, w, h) {
+  function applyAsciiArt(ctx, w, h) {
     const px = ctx.getImageData(0, 0, w, h).data;
+    const cellW = w / ASCII_COLS;
+    const cellH = h / ASCII_ROWS;
     ctx.fillStyle = '#fdfdfb';
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = '#111110';
-    for (let y = 0; y < h; y += DOT_CELL) {
-      for (let x = 0; x < w; x += DOT_CELL) {
-        const cx = Math.min(w - 1, x + DOT_CELL / 2);
-        const cy = Math.min(h - 1, y + DOT_CELL / 2);
-        const i = (Math.floor(cy) * w + Math.floor(cx)) * 4;
-        const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-        const value = Math.max(0, Math.min(255, (lum - 128) * PHOTO_CONTRAST + 128));
-        const r = Math.sqrt(1 - value / 255) * DOT_CELL * DOT_REACH;
-        if (r < 0.4) continue;
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.fill();
+    ctx.font = ASCII_FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let row = 0; row < ASCII_ROWS; row++) {
+      for (let col = 0; col < ASCII_COLS; col++) {
+        // Mittelwert der Zelle, damit feine Kanten nicht verloren gehen.
+        const x0 = Math.floor(col * cellW);
+        const y0 = Math.floor(row * cellH);
+        const x1 = Math.min(w, Math.floor((col + 1) * cellW));
+        const y1 = Math.min(h, Math.floor((row + 1) * cellH));
+        let sum = 0;
+        let count = 0;
+        for (let y = y0; y < y1; y++) {
+          for (let x = x0; x < x1; x++) {
+            const i = (y * w + x) * 4;
+            sum += 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+            count += 1;
+          }
+        }
+        const value = Math.max(0, Math.min(255, (sum / Math.max(1, count) - 128) * PHOTO_CONTRAST + 128));
+        const char = ASCII_RAMP[Math.round((1 - value / 255) * (ASCII_RAMP.length - 1))];
+        if (char !== ' ') ctx.fillText(char, (col + 0.5) * cellW, (row + 0.5) * cellH);
       }
     }
   }
@@ -2205,7 +2219,7 @@
       drawPhantom(ctx, PHOTO_W, PHOTO_H);
     }
 
-    applyDotScreen(ctx, PHOTO_W, PHOTO_H);
+    applyAsciiArt(ctx, PHOTO_W, PHOTO_H);
     return {
       full: canvas.toDataURL('image/jpeg', 0.86),
       slices: sliceIntoBands(canvas)
@@ -3777,17 +3791,17 @@
   /* emblem und systemstart                                              */
   /* ------------------------------------------------------------------ */
 
-  // Monogramm L L M, gespiegelt symmetrisch; jedes X ist ein Pixel.
+  // Monogramm L L M; jedes X ist ein Pixel.
   const EMBLEM = [
-    'X....X.....X....X',
-    'X....XX...XX....X',
-    'X....X.X.X.X....X',
-    'X....X..X..X....X',
-    'X....X.....X....X',
-    'X....X.....X....X',
-    'X....X.....X....X',
-    'X....X.....X....X',
-    'XXXX.X.....X.XXXX'
+    'X....X....X.....X',
+    'X....X....XX...XX',
+    'X....X....X.X.X.X',
+    'X....X....X..X..X',
+    'X....X....X.....X',
+    'X....X....X.....X',
+    'X....X....X.....X',
+    'X....X....X.....X',
+    'XXXX.XXXX.X.....X'
   ];
 
   const BOOT_STEP_MS = 110;
