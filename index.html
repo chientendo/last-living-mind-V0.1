@@ -477,14 +477,38 @@
     overflow: hidden;
   }
 
-  .sh-vents {
+  /* Fortschritt: ein Segment je echtem Schritt (Gate 3, Schnitt und Druck je
+     Band, Collage 3). Keine erfundenen Prozente. */
+  .progress {
     position: absolute;
     left: 14px;
     right: 14px;
-    top: 8px;
-    height: 16px;
-    background: repeating-linear-gradient(90deg, var(--hud-line) 0 2px, transparent 2px 6px);
+    top: 6px;
+    display: grid;
+    gap: 4px;
   }
+
+  .pg-text {
+    display: flex;
+    gap: 12px;
+    font-size: 9px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .pg-label { text-shadow: var(--glow); }
+  .pg-sub { margin-left: auto; overflow: hidden; text-overflow: ellipsis; color: var(--hud-dim); }
+
+  .pg-bar { display: flex; gap: 2px; height: 12px; }
+
+  .pg-bar span {
+    flex: 1 1 0;
+    background: rgba(243, 236, 230, .07);
+    transition: background .12s linear;
+  }
+
+  .pg-bar span.on { background: var(--hud); box-shadow: var(--glow); }
 
   .sh-slot {
     position: relative;
@@ -1148,7 +1172,6 @@
 
   @media (max-height: 760px) {
     :root { --sh-body: 48px; --pile-h: clamp(84px, 15vh, 120px); }
-    .sh-vents { display: none; }
   }
 
   /* Unter 1100 px rutschen die Seiten-Panels unter die Bühne. */
@@ -1221,7 +1244,10 @@
                 <span class="sh-brand">stele / drucker / schneider</span>
               </div>
               <div class="sh-body">
-                <div class="sh-vents" aria-hidden="true"></div>
+                <div class="progress" aria-hidden="true">
+                  <div class="pg-text"><span class="pg-label" id="pgLabel"></span><span class="pg-sub" id="pgSub"></span></div>
+                  <div class="pg-bar" id="pgBar"></div>
+                </div>
                 <div class="sh-slot" aria-hidden="true"><span></span></div>
               </div>
             </div>
@@ -1419,7 +1445,11 @@
         cuts: 'schnitte', collages: 'collagen', rejected: 'abgewiesen',
         offline: 'offline', live: 'aktiv', blocked: 'gesperrt', listening: 'hört zu',
         available: 'bereit', none: 'keins', strips: (n) => `${n} streifen`,
-        act: { ready: 'bereit', gate: 'prüfung', cut: 'schnitt', print: 'druck', collage: 'collage', boot: 'systemstart' }
+        act: { ready: 'bereit', gate: 'prüfung', cut: 'schnitt', print: 'druck', collage: 'collage', boot: 'systemstart' },
+        pg: {
+          send: 'anfrage gesendet', reply: 'antwort erhalten', accepted: 'angenommen', rejected: 'abgewiesen',
+          skipped: 'ungeprüft', glued: 'geklebt', random: 'zufall', band: (i) => `band ${i}/10`
+        }
       },
       invert: 'invertieren',
       speak: 'sprechen',
@@ -1489,7 +1519,11 @@
         cuts: 'cuts', collages: 'collages', rejected: 'turned away',
         offline: 'offline', live: 'live', blocked: 'blocked', listening: 'listening',
         available: 'ready', none: 'none', strips: (n) => `${n} strips`,
-        act: { ready: 'ready', gate: 'checking', cut: 'cutting', print: 'printing', collage: 'collage', boot: 'booting' }
+        act: { ready: 'ready', gate: 'checking', cut: 'cutting', print: 'printing', collage: 'collage', boot: 'booting' },
+        pg: {
+          send: 'request sent', reply: 'reply received', accepted: 'accepted', rejected: 'turned away',
+          skipped: 'unchecked', glued: 'glued', random: 'random', band: (i) => `band ${i}/10`
+        }
       },
       invert: 'invert',
       speak: 'speak',
@@ -1559,7 +1593,11 @@
         cuts: 'coupes', collages: 'collages', rejected: 'refusées',
         offline: 'hors ligne', live: 'active', blocked: 'bloquée', listening: 'écoute',
         available: 'prêt', none: 'aucune', strips: (n) => `${n} bandes`,
-        act: { ready: 'prêt', gate: 'vérification', cut: 'coupe', print: 'impression', collage: 'collage', boot: 'démarrage' }
+        act: { ready: 'prêt', gate: 'vérification', cut: 'coupe', print: 'impression', collage: 'collage', boot: 'démarrage' },
+        pg: {
+          send: 'requête envoyée', reply: 'réponse reçue', accepted: 'acceptée', rejected: 'refusée',
+          skipped: 'non vérifiée', glued: 'collé', random: 'hasard', band: (i) => `bande ${i}/10`
+        }
       },
       invert: 'inverser',
       speak: 'parler',
@@ -1714,6 +1752,28 @@
       dd.textContent = value;
       return [dt, dd];
     }));
+  }
+
+  const GATE_STEPS = 3;
+  const PROGRESS_HOLD_MS = 2500;
+  const COLLAGE_STEPS = 3;
+  const pgLabel = $('#pgLabel');
+  const pgSub = $('#pgSub');
+  const pgBar = $('#pgBar');
+
+  function showProgress(key, total) {
+    pgLabel.textContent = t('hud').act[key];
+    pgSub.textContent = '';
+    pgBar.replaceChildren(...Array.from({ length: total }, () => document.createElement('span')));
+  }
+
+  function stepProgress(done, detail = '') {
+    [...pgBar.children].forEach((cell, i) => cell.classList.toggle('on', i < done));
+    pgSub.textContent = detail;
+  }
+
+  function idleProgress() {
+    showProgress('ready', BAND_COUNT);
   }
 
   /* ------------------------------------------------------------------ */
@@ -2290,12 +2350,17 @@
   async function printNote(noteEl) {
     shredder.classList.add('printing');
     sfxPrint(PRINT_MS);
+    showProgress('print', BAND_COUNT);
+    const bandStep = (i) => stepProgress(i, `#${noteEl.dataset.no} · ${t('hud').pg.band(i)}`);
+    if (reducedMotion.matches) bandStep(BAND_COUNT);
 
     if (!reducedMotion.matches) {
       const head = document.createElement('div');
       head.className = 'print-head';
       noteArea.appendChild(head);
 
+      // Der Druckkopf läuft linear; jedes Segment ist ein fertig gedrucktes Band.
+      for (let i = 1; i <= BAND_COUNT; i++) setTimeout(() => bandStep(i), PRINT_MS * i / BAND_COUNT);
       const timing = { duration: PRINT_MS, easing: 'linear' };
       const reveal = noteEl.animate([
         { clipPath: 'inset(0 -40px 100% -40px)' },
@@ -2414,8 +2479,11 @@
 
     const strips = stripsFromNote(noteEl.noteData);
     addToPile(strips, !reducedMotion.matches);
+    showProgress('cut', BAND_COUNT);
+    const cutStep = (done, pos) => stepProgress(done, `#${noteEl.dataset.no} · ${t('hud').pg.band(pos + 1)}`);
 
     if (reducedMotion.matches) {
+      cutStep(BAND_COUNT, 0);
       noteEl.remove();
       return { landed: Promise.resolve() };
     }
@@ -2432,6 +2500,7 @@
     for (let pos = BAND_COUNT - 1; pos >= 0; pos--) {
       await moveBlade(blade, rect.top + pos * bandH);
       sfxCut();
+      cutStep(BAND_COUNT - pos, pos);
       landings.push(dropPiece(pieces[pos], strips[pos]));
       await wait(BLADE_PAUSE_MS);
     }
@@ -2829,16 +2898,19 @@
   }
 
   async function chooseRows(byPos) {
+    showProgress('collage', COLLAGE_STEPS);
     if (!serverUp || !setup.collagePrompt) return { rows: randomRows(byPos), by: 'zufall' };
 
     logLine(t('collageAsk'), 'dim');
+    stepProgress(1, `${t('hud').pg.send} · ${modelChoice.model}`);
     const user = JSON.stringify({
       positionen: byPos.map((list, pos) => ({
         position: pos + 1,
         kandidaten: list.map((strip) => ({ id: strip.id, blatt: strip.noteId, zeile: strip.line }))
       }))
     });
-    const reply = await askModelJson(setup.collagePrompt, user, (r) => !!rowsFromSelection(r.auswahl, byPos));
+    const reply = await askModelJson(setup.collagePrompt, user, (r) => !!rowsFromSelection(r.auswahl, byPos),
+      () => stepProgress(2, `${t('hud').pg.reply} · ${modelChoice.model}`));
     if (!reply) return { rows: randomRows(byPos), by: 'zufall' };
     return { rows: rowsFromSelection(reply.auswahl, byPos), by: 'modell' };
   }
@@ -2860,6 +2932,7 @@
     archive.collages.unshift(collage);
     saveArchive();
     renderBoard(reducedMotion.matches ? null : collage.id);
+    stepProgress(COLLAGE_STEPS, `#${collage.id} · ${by === 'modell' ? t('hud').pg.glued : t('hud').pg.random}`);
     return collage;
   }
 
@@ -3298,11 +3371,12 @@
   }
 
   // Unbrauchbares JSON: einmal neu fragen. Danach (oder ohne Verbindung) null.
-  async function askModelJson(system, user, isValid) {
+  async function askModelJson(system, user, isValid, onReply = () => {}) {
     for (let attempt = 1; attempt <= 2; attempt++) {
       let text;
       try {
         text = await callModel(system, user);
+        onReply();
       } catch (err) {
         logLine(t('modelDown', err.message), 'warn');
         return null;
@@ -3323,18 +3397,26 @@
   const VERDICT_HOLD_MS = 2600;
 
   async function checkStatement(text) {
+    const pg = t('hud').pg;
+    showProgress('gate', GATE_STEPS);
     if (!serverUp || !setup.gatePrompt) {
       logLine(t('gateSkipped'), 'dim');
+      stepProgress(GATE_STEPS, pg.skipped);
       return { accepted: true, scale: 'keiner (ohne modell)' };
     }
     logLine(t('gateChecking'), 'dim');
+    stepProgress(1, `${pg.send} · ${modelChoice.model}`);
     const reply = await askModelJson(setup.gatePrompt, `Frage: ${setup.questions.de}\nAussage: ${text}`,
-      (r) => r.entscheidung === 'annahme' || r.entscheidung === 'ablehnung');
+      (r) => r.entscheidung === 'annahme' || r.entscheidung === 'ablehnung',
+      () => stepProgress(2, `${pg.reply} · ${modelChoice.model}`));
     if (!reply) {
       logLine(t('gateSkipped'), 'dim');
+      stepProgress(GATE_STEPS, pg.skipped);
       return { accepted: true, scale: 'keiner (ohne modell)' };
     }
-    return { accepted: reply.entscheidung !== 'ablehnung', scale: 'grundregel' };
+    const accepted = reply.entscheidung !== 'ablehnung';
+    stepProgress(GATE_STEPS, accepted ? pg.accepted : pg.rejected);
+    return { accepted, scale: 'grundregel' };
   }
 
   // Das Blatt bleibt hängen; die Aussage wird nirgends wiederholt (PROTOKOLL.md).
@@ -3418,6 +3500,7 @@
     $('#sysTitle').textContent = t('hud').sys;
     $('#modTitle').textContent = t('hud').mod;
     setActivity(activity);
+    if (!busy) idleProgress();
     archiveBtn.textContent = t('archive');
     $('#termTitle').textContent = t('termTitle');
     $('#termHint').textContent = t('termHint');
@@ -3541,6 +3624,8 @@
   function finishTurn() {
     busy = false;
     setActivity('ready');
+    // Das letzte Ergebnis bleibt kurz stehen, dann zeigt der Balken wieder »bereit«.
+    setTimeout(() => { if (!busy) idleProgress(); }, PROGRESS_HOLD_MS);
     setInputLocked(false);
   }
 
