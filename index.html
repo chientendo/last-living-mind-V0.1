@@ -183,6 +183,55 @@
   .chip.warn,
   .chip.warn:hover { background: var(--hud); color: var(--on-hud); border-color: var(--hud); text-shadow: none; }
 
+  /* ---------------- emblem und systemstart ---------------- */
+
+  .emblem { display: block; shape-rendering: crispEdges; }
+  .emblem rect { fill: currentColor; }
+  .topbar .emblem { flex: 0 0 auto; height: 16px; width: auto; }
+
+  .boot {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    background:
+      repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px),
+      radial-gradient(120% 55% at 50% 115%, rgba(242, 85, 74, .32), transparent 65%),
+      var(--bg);
+  }
+
+  .emblem-big {
+    width: min(320px, 40vw);
+    height: auto;
+    color: var(--hud);
+    filter: drop-shadow(0 0 18px rgba(242, 85, 74, .55));
+  }
+
+  .boot-title { font-size: 14px; letter-spacing: .2em; text-shadow: var(--glow); }
+  .boot-panel { width: min(640px, calc(100vw - 48px)); }
+
+  .boot-log {
+    height: 176px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    padding: 12px;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .boot-skip {
+    color: var(--hud-dim);
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
   /* ---------------- hud: drei spalten ---------------- */
 
   .hud {
@@ -1146,6 +1195,7 @@
   <div class="app">
 
     <header class="topbar">
+      <svg class="emblem" id="emblemTop" aria-hidden="true"></svg>
       <div class="brand caps">last_living_mind · stele ver. 0.3</div>
       <div class="spacer"></div>
       <button class="chip" id="archiveBtn" type="button">archiv</button>
@@ -1239,6 +1289,16 @@
   </section>
 
   <div class="fly" id="flyLayer" aria-hidden="true"></div>
+
+  <div class="boot" id="bootEl" hidden>
+    <svg class="emblem emblem-big" id="emblemBig" aria-hidden="true"></svg>
+    <div class="boot-title caps">last_living_mind · stele ver. 0.3</div>
+    <section class="panel boot-panel">
+      <div class="panel-head caps"><span class="head-label" id="bootTitle"></span><span class="head-state"></span><span class="marquee" aria-hidden="true"><span></span></span></div>
+      <div class="boot-log" id="bootLog" aria-live="polite"></div>
+    </section>
+    <div class="boot-skip" id="bootSkip"></div>
+  </div>
 
   <dialog id="modelDialog">
     <form method="dialog" id="modelForm">
@@ -1410,7 +1470,13 @@
       micOnline: 'spracheingabe: chrome erkennt die sprache online (google)',
       micError: (e) => `spracheingabe: ${e}`,
       micNone: 'spracheingabe nicht verfügbar',
-      langSet: (name) => `sprache: ${name}`
+      langSet: (name) => `sprache: ${name}`,
+      bootTitle: 'systemstart',
+      bootSkip: 'taste drücken zum überspringen',
+      bootModel: (p, n) => `modell erreichbar — ${p}, ${n} modelle`,
+      bootModelDown: (msg) => `modell antwortet nicht (${msg}) — aussagen werden ungeprüft gedruckt`,
+      bootCam: 'kamera vorhanden — wird beim ersten klick angefragt',
+      bootMic: 'spracheingabe vorhanden'
     },
     en: {
       name: 'english',
@@ -1474,7 +1540,13 @@
       micOnline: 'speech input: chrome recognises speech online (google)',
       micError: (e) => `speech input: ${e}`,
       micNone: 'speech input unavailable',
-      langSet: (name) => `language: ${name}`
+      langSet: (name) => `language: ${name}`,
+      bootTitle: 'system start',
+      bootSkip: 'press any key to skip',
+      bootModel: (p, n) => `model reachable — ${p}, ${n} models`,
+      bootModelDown: (msg) => `model not answering (${msg}) — statements are printed unchecked`,
+      bootCam: 'camera present — requested on first click',
+      bootMic: 'speech input present'
     },
     fr: {
       name: 'français',
@@ -1538,7 +1610,13 @@
       micOnline: 'saisie vocale : chrome reconnaît la parole en ligne (google)',
       micError: (e) => `saisie vocale : ${e}`,
       micNone: 'saisie vocale indisponible',
-      langSet: (name) => `langue : ${name}`
+      langSet: (name) => `langue : ${name}`,
+      bootTitle: 'démarrage',
+      bootSkip: 'appuie sur une touche pour passer',
+      bootModel: (p, n) => `modèle joignable — ${p}, ${n} modèles`,
+      bootModelDown: (msg) => `le modèle ne répond pas (${msg}) — impression sans vérification`,
+      bootCam: 'caméra présente — demandée au premier clic',
+      bootMic: 'saisie vocale présente'
     }
   };
 
@@ -1555,7 +1633,11 @@
   /* log                                                                 */
   /* ------------------------------------------------------------------ */
 
+  // Während des Systemstarts laufen die Zeilen zusätzlich über den Startbildschirm.
+  let bootQueue = null;
+
   function logLine(text, kind = 'dim') {
+    if (bootQueue && kind !== 'cmd') bootQueue.push({ text, kind, at: performance.now() });
     const el = document.createElement('div');
     el.className = 'line ' + kind;
 
@@ -3463,17 +3545,120 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* emblem und systemstart                                              */
+  /* ------------------------------------------------------------------ */
+
+  // Monogramm L L M, gespiegelt symmetrisch; jedes X ist ein Pixel.
+  const EMBLEM = [
+    'X....X.....X....X',
+    'X....XX...XX....X',
+    'X....X.X.X.X....X',
+    'X....X..X..X....X',
+    'X....X.....X....X',
+    'X....X.....X....X',
+    'X....X.....X....X',
+    'X....X.....X....X',
+    'XXXX.X.....X.XXXX'
+  ];
+
+  const BOOT_STEP_MS = 110;
+  const BOOT_MIN_MS = 1400;
+  const BOOT_PROBE_MS = 1500;
+  const BOOT_FADE_MS = 220;
+
+  const bootEl = $('#bootEl');
+  const bootLog = $('#bootLog');
+
+  function renderEmblem(svg) {
+    svg.setAttribute('viewBox', `0 0 ${EMBLEM[0].length} ${EMBLEM.length}`);
+    EMBLEM.forEach((row, y) => [...row].forEach((cell, x) => {
+      if (cell !== 'X') return;
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', x);
+      rect.setAttribute('y', y);
+      rect.setAttribute('width', 1);
+      rect.setAttribute('height', 1);
+      svg.appendChild(rect);
+    }));
+  }
+
+  function revealBootLine() {
+    const item = bootQueue && bootQueue.shift();
+    if (!item) return;
+    const el = document.createElement('div');
+    el.className = `line ${item.kind}`;
+    el.textContent = `[${(item.at / 1000).toFixed(3).padStart(7, '0')}] ${item.text}`;
+    bootLog.appendChild(el);
+  }
+
+  // Erreichbarkeit echt prüfen: der Server fragt den Anbieter nach seinen Modellen.
+  async function probeModel() {
+    if (!serverUp) return;
+    try {
+      const timeout = wait(BOOT_PROBE_MS).then(() => { throw new Error('timeout'); });
+      const { models } = await Promise.race([fetchJson(`/api/models?provider=${modelChoice.provider}`), timeout]);
+      logLine(t('bootModel', modelChoice.provider, models.length), 'ok');
+    } catch (err) {
+      logLine(t('bootModelDown', err.message), 'warn');
+    }
+  }
+
+  async function runBootChecks(started) {
+    await Promise.all([archiveReady, setupReady]);
+    logLine(navigator.mediaDevices ? t('bootCam') : t('camNone'), 'dim');
+    logLine(Recognition ? t('bootMic') : t('micNone'), 'dim');
+    await probeModel();
+    logLine(t('ready'), 'ok');
+    logLine(t('question', currentQuestion()), 'dim');
+    logLine(t('intro'), 'dim');
+    await wait(Math.max(0, BOOT_MIN_MS - (performance.now() - started)));
+    while (bootQueue && bootQueue.length) await wait(BOOT_STEP_MS);
+  }
+
+  // Nur beim Laden: echte Prüfungen, gestaffelt; jede Taste überspringt.
+  async function runBoot() {
+    const started = performance.now();
+    if (reducedMotion.matches) {
+      await runBootChecks(started);
+      return;
+    }
+
+    bootQueue = [];
+    bootEl.hidden = false;
+    setActivity('boot');
+    const timer = setInterval(revealBootLine, BOOT_STEP_MS);
+
+    let onKey = null;
+    const skip = new Promise((resolve) => {
+      onKey = (event) => { event.preventDefault(); resolve(); };
+      window.addEventListener('keydown', onKey);
+      bootEl.addEventListener('pointerdown', resolve, { once: true });
+    });
+
+    await Promise.race([runBootChecks(started), skip]);
+    window.removeEventListener('keydown', onKey);
+    clearInterval(timer);
+    bootQueue = null;
+
+    await settle(bootEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: BOOT_FADE_MS, easing: 'ease-in' }));
+    bootEl.hidden = true;
+    setActivity('ready');
+    input.focus();
+  }
+
+  /* ------------------------------------------------------------------ */
   /* start                                                               */
   /* ------------------------------------------------------------------ */
 
+  renderEmblem($('#emblemTop'));
+  renderEmblem($('#emblemBig'));
+  $('#bootTitle').textContent = t('bootTitle');
+  $('#bootSkip').textContent = t('bootSkip');
   applyLanguage();
-  logLine(t('ready'), 'ok');
 
   const archiveReady = loadArchive();
-  const setupReady = loadSetup().then(() => {
-    logLine(t('question', currentQuestion()), 'dim');
-    logLine(t('intro'), 'dim');
-  });
+  const setupReady = loadSetup();
+  runBoot();
 
   form.addEventListener('submit', handleSubmit);
 
