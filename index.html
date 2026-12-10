@@ -142,6 +142,21 @@
   .chip.on { color: var(--ink); border-color: var(--ink); }
   .chip:disabled { opacity: .4; cursor: default; }
 
+  /* Der Modellschalter: dieselbe Form wie ein Chip, aber eine Liste. */
+  .chip.pick {
+    max-width: 220px;
+    padding-right: 20px;
+    text-overflow: ellipsis;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: calc(100% - 11px) 13px, calc(100% - 7px) 13px;
+    background-size: 4px 4px, 4px 4px;
+    background-repeat: no-repeat;
+  }
+
+  .chip.pick option { text-transform: none; letter-spacing: normal; }
+  .chip.pick optgroup { text-transform: none; letter-spacing: normal; }
+
   .chip.on::before {
     content: "";
     width: 5px;
@@ -485,38 +500,6 @@
   .protocol b {
     font-weight: 400;
     color: var(--ink);
-  }
-
-  /* Ablehnung: ein ruhiger Hinweis über dem Blatt, kein Urteil über die Bühne. */
-  .verdict {
-    position: absolute;
-    left: 50%;
-    top: 40%;
-    z-index: 22;
-    width: min(420px, calc(100% - 48px));
-    padding: 20px 24px;
-    transform: translate(-50%, -50%);
-    background: var(--surface);
-    border: 1px solid var(--line-strong);
-    border-radius: 2px;
-    box-shadow: 0 14px 28px rgba(0, 0, 0, .08);
-    pointer-events: none;
-  }
-
-  .verdict b {
-    display: block;
-    margin-bottom: 8px;
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-  }
-
-  .verdict span {
-    display: block;
-    font-size: 14px;
-    line-height: 1.5;
-    color: var(--muted);
   }
 
   .flash {
@@ -978,7 +961,7 @@
       <div class="cam" id="cam"><video id="video" playsinline muted autoplay></video></div>
       <button class="chip" id="archiveBtn" type="button">archiv</button>
       <button class="chip" id="langBtn" type="button">de</button>
-      <button class="chip" id="modelBtn" type="button">modell</button>
+      <select class="chip pick" id="modelSelect" aria-label="modell" title="modell wechseln"></select>
       <button class="chip" id="camBtn" type="button">kamera</button>
       <button class="chip" id="soundBtn" type="button">ton</button>
       <button class="chip" id="invertBtn" type="button">invertieren</button>
@@ -1010,11 +993,6 @@
       </div>
 
       <div class="pile" id="pileEl"></div>
-
-      <div class="verdict" id="verdictEl" hidden aria-live="polite">
-        <b id="verdictTitle"></b>
-        <span id="verdictText"></span>
-      </div>
 
       <div class="flash" id="flash" aria-hidden="true"></div>
     </main>
@@ -1099,7 +1077,6 @@
   const archiveBtn = $('#archiveBtn');
   const micBtn = $('#micBtn');
   const flash = $('#flash');
-  const verdictEl = $('#verdictEl');
   const questionEl = $('#questionEl');
   const pileEl = $('#pileEl');
   const boardEl = $('#boardEl');
@@ -1108,7 +1085,7 @@
   const boardCountEl = $('#boardCount');
   const searchInput = $('#searchInput');
   const resetBtn = $('#resetBtn');
-  const modelBtn = $('#modelBtn');
+  const modelSelect = $('#modelSelect');
   const modelDialog = $('#modelDialog');
   const providerSelect = $('#providerSelect');
   const modelInput = $('#modelInput');
@@ -1164,6 +1141,7 @@
       speech: 'de-DE',
       archive: 'archiv',
       model: 'modell',
+      modelConfig: 'anbieter & schlüssel …',
       camOn: 'kamera: an',
       camOff: 'kamera: aus',
       soundOn: 'ton: an',
@@ -1187,12 +1165,11 @@
       flip: 'klicken zum wenden',
       ready: 'last living mind v0.3 — bereit',
       question: (q) => `frage: ${q}`,
-      intro: 'beantworte die frage und drücke ⏎. abgewiesen wird nur, was sich gegen menschen richtet.',
+      intro: 'beantworte die frage und drücke ⏎. geschwärzt wird nur, was sich gegen menschen richtet.',
       gateChecking: 'prüfung …',
-      gateSkipped: 'ohne modell — ungeprüft angenommen',
-      rejected: 'nicht gedruckt',
-      rejectedText: 'diese aussage richtet sich gegen menschen. das blatt bleibt hängen — sag es anders.',
-      rejectedLog: 'nicht gedruckt: richtet sich gegen menschen. nichts geschnitten, nichts archiviert.',
+      gateSkipped: 'ohne modell — ungeprüft angenommen, nichts geschwärzt',
+      redacted: (n) => `geschwärzt: ${n} stellen`,
+      redactedLog: (n) => `${n} stellen auf dem blatt geschwärzt — die aussage wird gedruckt.`,
       setupLoaded: 'fragen.md und modell.md geladen',
       setupFallback: 'ohne server: eingebaute frage, collagen per zufall',
       archiveLoaded: (l, c) => `archiv geladen — ${l} streifen im haufen, ${c} collagen`,
@@ -1224,6 +1201,7 @@
       speech: 'en-US',
       archive: 'archive',
       model: 'model',
+      modelConfig: 'provider & keys …',
       camOn: 'camera: on',
       camOff: 'camera: off',
       soundOn: 'sound: on',
@@ -1247,12 +1225,11 @@
       flip: 'click to flip',
       ready: 'last living mind v0.3 — ready',
       question: (q) => `question: ${q}`,
-      intro: 'answer the question and press ⏎. only statements against people are turned away.',
+      intro: 'answer the question and press ⏎. only words against people are blacked out.',
       gateChecking: 'checking …',
-      gateSkipped: 'no model — accepted unchecked',
-      rejected: 'not printed',
-      rejectedText: 'this statement is directed against people. the sheet stays — say it differently.',
-      rejectedLog: 'not printed: directed against people. nothing cut, nothing archived.',
+      gateSkipped: 'no model — accepted unchecked, nothing blacked out',
+      redacted: (n) => `blacked out: ${n} spots`,
+      redactedLog: (n) => `${n} spots blacked out on the sheet — the statement is printed.`,
       setupLoaded: 'fragen.md and modell.md loaded',
       setupFallback: 'no server: built-in question, random collages',
       archiveLoaded: (l, c) => `archive loaded — ${l} strips on the pile, ${c} collages`,
@@ -1284,6 +1261,7 @@
       speech: 'fr-FR',
       archive: 'archives',
       model: 'modèle',
+      modelConfig: 'fournisseur et clés …',
       camOn: 'caméra : oui',
       camOff: 'caméra : non',
       soundOn: 'son : oui',
@@ -1307,12 +1285,11 @@
       flip: 'cliquer pour retourner',
       ready: 'last living mind v0.3 — prêt',
       question: (q) => `question : ${q}`,
-      intro: 'réponds à la question et appuie sur ⏎. seul ce qui vise des personnes est refusé.',
+      intro: 'réponds à la question et appuie sur ⏎. seuls les mots visant des personnes sont caviardés.',
       gateChecking: 'vérification …',
-      gateSkipped: 'pas de modèle — acceptée sans vérification',
-      rejected: 'non imprimée',
-      rejectedText: 'cette réponse vise des personnes. la feuille reste — dis-le autrement.',
-      rejectedLog: 'non imprimée : vise des personnes. rien coupé, rien archivé.',
+      gateSkipped: 'pas de modèle — acceptée sans vérification, rien de caviardé',
+      redacted: (n) => `caviardé : ${n} passages`,
+      redactedLog: (n) => `${n} passages caviardés sur la feuille — la réponse est imprimée.`,
       setupLoaded: 'fragen.md et modell.md chargés',
       setupFallback: 'sans serveur : question intégrée, l’opérateur décide (o/n), collages au hasard',
       archiveLoaded: (l, c) => `archives chargées — ${l} bandes sur le tas, ${c} collages`,
@@ -2841,7 +2818,7 @@
       serverUp = false;
       logLine(t('setupFallback'), 'warn');
     }
-    updateModelBtn();
+    fillModelSelect();
     showQuestion();
   }
 
@@ -2868,10 +2845,114 @@
     if (saved && saved.provider && saved.model) modelChoice = saved;
   } catch (err) { /* alter wert */ }
 
-  function updateModelBtn() {
-    modelBtn.textContent = `${t('model')}: ${modelChoice.model || '—'}`;
-    modelBtn.classList.toggle('on', serverUp);
+  // Der Schalter in der Titelzeile zeigt das aktive Modell; die Liste kommt aus
+  // /api/models, damit niemand Namen tippen muss. Anbieter und Schlüssel bleiben
+  // im Dialog.
+  const MODEL_CONFIG_VALUE = '__config__';
+  const MODEL_OPTION_LIMIT = 60;
+
+  function modelValue(choice) {
+    return `${choice.provider}|${choice.model}`;
   }
+
+  function updateModelSelect() {
+    const value = modelValue(modelChoice);
+    const options = [...modelSelect.options];
+    if (!options.some((option) => option.value === value)) {
+      modelSelect.appendChild(new Option(modelChoice.model || '—', value));
+    }
+    if (!options.some((option) => option.value === MODEL_CONFIG_VALUE)) {
+      modelSelect.appendChild(new Option(`— ${t('modelConfig')}`, MODEL_CONFIG_VALUE));
+    }
+    const configOption = [...modelSelect.options].find((option) => option.value === MODEL_CONFIG_VALUE);
+    configOption.textContent = `— ${t('modelConfig')}`;
+    modelSelect.value = value;
+    modelSelect.classList.toggle('on', serverUp);
+    modelSelect.title = `${t('model')}: ${modelChoice.model}`;
+  }
+
+  async function fillModelSelect() {
+    const current = modelValue(modelChoice);
+    modelSelect.replaceChildren();
+
+    let config = null;
+    try {
+      config = await fetchJson('/api/config');
+    } catch (err) {
+      config = null;
+    }
+
+    if (!config) {
+      modelSelect.appendChild(new Option(modelChoice.model || '—', current));
+      modelSelect.appendChild(new Option(`— ${t('modelConfig')}`, MODEL_CONFIG_VALUE));
+      updateModelSelect();
+      return;
+    }
+
+    for (const [provider, state] of Object.entries(config)) {
+      if (!state || !state.ready) continue;
+      let models = [];
+      try {
+        ({ models } = await fetchJson(`/api/models?provider=${provider}`));
+      } catch (err) {
+        models = [];
+      }
+      const group = document.createElement('optgroup');
+      group.label = provider;
+      models.slice(0, MODEL_OPTION_LIMIT).forEach((id) => {
+        group.appendChild(new Option(id, `${provider}|${id}`));
+      });
+      modelSelect.appendChild(group);
+    }
+
+    modelSelect.appendChild(new Option(`— ${t('modelConfig')}`, MODEL_CONFIG_VALUE));
+    updateModelSelect();
+  }
+
+  modelSelect.addEventListener('change', () => {
+    if (modelSelect.value === MODEL_CONFIG_VALUE) {
+      updateModelSelect();
+      openModelDialog();
+      return;
+    }
+    const [provider, ...rest] = modelSelect.value.split('|');
+    const model = rest.join('|');
+    if (!provider || !model) return;
+    modelChoice = { provider, model };
+    store.set('llm-modell', JSON.stringify(modelChoice));
+    updateModelSelect();
+    logLine(t('modelSet', modelChoice.provider, modelChoice.model), 'ok');
+  });
+
+  async function openModelDialog() {
+    providerSelect.value = modelChoice.provider;
+    modelInput.value = modelChoice.model;
+    modelNote.textContent = '…';
+    modelDialog.showModal();
+    try {
+      const ready = await fetchJson('/api/config');
+      [...providerSelect.options].forEach((option) => {
+        option.disabled = !(ready[option.value] && ready[option.value].ready);
+      });
+    } catch (err) {
+      modelNote.textContent = 'server nicht erreichbar — über start.command öffnen.';
+      return;
+    }
+    fillModelList(providerSelect.value);
+  }
+
+  providerSelect.addEventListener('change', () => {
+    modelInput.value = PROVIDER_DEFAULT_MODEL[providerSelect.value] || '';
+    fillModelList(providerSelect.value);
+  });
+
+  modelDialog.addEventListener('close', () => {
+    if (modelDialog.returnValue !== 'save' || !modelInput.value.trim()) return;
+    modelChoice = { provider: providerSelect.value, model: modelInput.value.trim() };
+    store.set('llm-modell', JSON.stringify(modelChoice));
+    updateModelSelect();
+    logLine(t('modelSet', modelChoice.provider, modelChoice.model), 'ok');
+  });
 
   async function fetchJson(url, options) {
     const response = await fetch(url, options);
@@ -2894,36 +2975,6 @@
       modelNote.textContent = `${err.message}. schlüssel und adressen stehen in config.local.json.`;
     }
   }
-
-  modelBtn.addEventListener('click', async () => {
-    providerSelect.value = modelChoice.provider;
-    modelInput.value = modelChoice.model;
-    modelNote.textContent = '…';
-    modelDialog.showModal();
-    try {
-      const ready = await fetchJson('/api/config');
-      [...providerSelect.options].forEach((option) => {
-        option.disabled = !(ready[option.value] && ready[option.value].ready);
-      });
-    } catch (err) {
-      modelNote.textContent = 'server nicht erreichbar — über start.command öffnen.';
-      return;
-    }
-    fillModelList(providerSelect.value);
-  });
-
-  providerSelect.addEventListener('change', () => {
-    modelInput.value = PROVIDER_DEFAULT_MODEL[providerSelect.value] || '';
-    fillModelList(providerSelect.value);
-  });
-
-  modelDialog.addEventListener('close', () => {
-    if (modelDialog.returnValue !== 'save' || !modelInput.value.trim()) return;
-    modelChoice = { provider: providerSelect.value, model: modelInput.value.trim() };
-    store.set('llm-modell', JSON.stringify(modelChoice));
-    updateModelBtn();
-    logLine(t('modelSet', modelChoice.provider, modelChoice.model), 'ok');
-  });
 
   async function callModel(system, user) {
     const data = await fetchJson('/api/llm', {
@@ -2964,39 +3015,101 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* gate                                                                */
+  /* gate: schwärzen statt ablehnen                                      */
   /* ------------------------------------------------------------------ */
 
-  // Mildes Gate: Abgewiesen wird nur, was sich gegen Menschen richtet (modell.md).
-  // Im Zweifel und ohne Modell wird angenommen; es gibt keinen Operator.
-  const VERDICT_HOLD_MS = 2600;
+  // Das Gate benennt Wörter, die sich gegen Menschen richten (modell.md).
+  // Geschwärzt wird im Text, bevor er in zehn Bänder bricht: Streifen im Haufen
+  // und Collage tragen danach nur noch Balken, nie das Wort.
+  const REDACT_CHAR = '█';
+  const REDACT_MIN_RUN = 3;
+  const REDACT_MIN_WORD = 2;
 
+  // Funktionswörter benennen niemanden. Sie bleiben stehen, damit aus
+  // »die juden« nicht »███ █████« wird.
+  const STOPWORDS = new Set([
+    'der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'eines',
+    'und', 'oder', 'aber', 'denn', 'weil', 'dass', 'wenn', 'wie', 'als', 'auch', 'nicht',
+    'wir', 'ihr', 'sie', 'es', 'ich', 'du', 'er', 'alle', 'jede', 'jeder', 'jedes',
+    'im', 'in', 'am', 'an', 'auf', 'für', 'mit', 'von', 'zu', 'zum', 'zur', 'bei', 'aus', 'gegen'
+  ]);
+
+  // Umlaute und ß sind Buchstaben; \b allein kennt sie nicht.
+  const isLetter = (ch) => Boolean(ch) && /\p{L}/u.test(ch);
+
+  // Die Grundform darf ihre deutsche Endung behalten (»obdachlose« → »obdachlosen«),
+  // aber nicht in ein anderes Wort hineinwachsen (»juden« bleibt in »judentum« stehen).
+  const GERMAN_ENDINGS = ['en', 'er', 'em', 'es', 'n', 'e', 's'];
+
+  function matchWordEnd(text, from) {
+    if (!isLetter(text[from])) return from;
+    for (const ending of GERMAN_ENDINGS) {
+      const end = from + ending.length;
+      if (text.slice(from, end).toLowerCase() === ending && !isLetter(text[end])) return end;
+    }
+    return -1;
+  }
+
+  // Nur ganze Wörter, Groß- und Kleinschreibung egal. Überlappungen verschmelzen.
+  function findRedactions(text, words) {
+    const spans = [];
+    const lower = text.toLowerCase();
+    for (const word of words) {
+      const needle = String(word).toLowerCase().trim();
+      if (needle.length < REDACT_MIN_WORD || STOPWORDS.has(needle)) continue;
+      let from = 0;
+      for (;;) {
+        const at = lower.indexOf(needle, from);
+        if (at < 0) break;
+        from = at + needle.length;
+        if (isLetter(text[at - 1])) continue;
+        const end = matchWordEnd(text, at + needle.length);
+        if (end < 0) continue;
+        spans.push([at, end]);
+      }
+    }
+    spans.sort((a, b) => a[0] - b[0]);
+    const merged = [];
+    for (const span of spans) {
+      const last = merged[merged.length - 1];
+      if (last && span[0] <= last[1]) last[1] = Math.max(last[1], span[1]);
+      else merged.push(span);
+    }
+    return merged;
+  }
+
+  function redactText(text, spans) {
+    if (!spans.length) return text;
+    let out = '';
+    let cursor = 0;
+    for (const [start, end] of spans) {
+      out += text.slice(cursor, start);
+      out += REDACT_CHAR.repeat(Math.max(REDACT_MIN_RUN, end - start));
+      cursor = end;
+    }
+    return out + text.slice(cursor);
+  }
+
+  // Ohne Modell und bei unbrauchbarer Antwort bleibt die Aussage stehen.
   async function checkStatement(text) {
+    const clean = { spans: [], text, scale: 'keiner (ohne modell)' };
     if (!serverUp || !setup.gatePrompt) {
       logLine(t('gateSkipped'), 'dim');
-      return { accepted: true, scale: 'keiner (ohne modell)' };
+      return clean;
     }
     logLine(t('gateChecking'), 'dim');
     const reply = await askModelJson(setup.gatePrompt, `Frage: ${setup.questions.de}\nAussage: ${text}`,
-      (r) => r.entscheidung === 'annahme' || r.entscheidung === 'ablehnung');
+      (r) => Array.isArray(r.schwaerzen));
     if (!reply) {
       logLine(t('gateSkipped'), 'dim');
-      return { accepted: true, scale: 'keiner (ohne modell)' };
+      return clean;
     }
-    return { accepted: reply.entscheidung !== 'ablehnung', scale: 'grundregel' };
-  }
-
-  // Das Blatt bleibt hängen; die Aussage wird nirgends wiederholt (PROTOKOLL.md).
-  async function showRejection() {
-    logLine(t('rejectedLog'), 'warn');
-    $('#verdictTitle').textContent = t('rejected');
-    $('#verdictText').textContent = t('rejectedText');
-    verdictEl.hidden = false;
-    if (!reducedMotion.matches) {
-      await settle(verdictEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }));
-    }
-    await wait(VERDICT_HOLD_MS);
-    verdictEl.hidden = true;
+    const spans = findRedactions(text, reply.schwaerzen);
+    return {
+      spans,
+      text: redactText(text, spans),
+      scale: spans.length ? `grundregel (${spans.length} geschwärzt)` : 'grundregel'
+    };
   }
 
   /* ------------------------------------------------------------------ */
@@ -3078,7 +3191,7 @@
     updateSoundBtn();
     updateInvertBtn();
     updateCamBtn();
-    updateModelBtn();
+    updateModelSelect();
     showQuestion();
     renderBoard();
   }
@@ -3095,6 +3208,15 @@
   /* ------------------------------------------------------------------ */
   /* ablauf                                                              */
   /* ------------------------------------------------------------------ */
+
+  // Das Bild entsteht beim Absenden. Während das Modell prüft, steht es längst.
+  async function captureAtSubmit() {
+    if (!cameraReady && !cameraBlocked) {
+      logLine(t('camAsk'), 'dim');
+      await Promise.race([ensureCamera(), wait(3000)]);
+    }
+    return capturePhoto();
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -3114,26 +3236,27 @@
     logLine(text, 'cmd');
     const echoEl = logEl.lastElementChild;
 
+    // Das Porträt entsteht mit dem Absenden, nicht nach der Prüfung: das Gesicht
+    // gehört zu dem Moment, in dem gesprochen wurde, nicht zu dem, in dem das
+    // Modell antwortet.
+    const photoReady = captureAtSubmit();
+
     await Promise.all([archiveReady, setupReady]);
 
     const gate = await checkStatement(text);
-    if (!gate.accepted) {
-      echoEl.textContent = '— — —';
-      await showRejection();
-      finishTurn();
-      return;
+
+    // Geschwärztes Wort verlässt die Maschine nicht: Log, Blatt und Archiv
+    // tragen von hier an nur den Balken.
+    if (gate.spans.length) {
+      echoEl.textContent = gate.text;
+      logLine(t('redactedLog', gate.spans.length), 'warn');
     }
 
     const stamp = new Date();
     flash.animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 280, easing: 'ease-out' });
     sfxClick();
 
-    if (!cameraReady && !cameraBlocked) {
-      logLine(t('camAsk'), 'dim');
-      await Promise.race([ensureCamera(), wait(3000)]);
-    }
-
-    const photo = capturePhoto();
+    const photo = await photoReady;
     const previous = currentNote;
     let landed = Promise.resolve();
 
@@ -3152,7 +3275,7 @@
       previousId: previous ? previous.dataset.no : null,
       via,
       scale: gate.scale,
-      lines: layoutLines(text),
+      lines: layoutLines(gate.text),
       photo: photo.full,
       slices: photo.slices
     });

@@ -15,8 +15,9 @@ geschnitten wird.
    zum Mitnehmen, kein QR-Code, keine URL, keine Perforation, keine Abrisskante.
    Einzige Ausnahme (Verfassung, Regel 6): Collagen-Poster aus dem Archiv tragen die
    Protokollfragmente ihrer Streifen mit.
-2. **Keine Zitate.** Eine abgelehnte Aussage wird nicht wiedergegeben — weder ganz noch
-   in Teilen. Dokumentiert wird die Kategorie, nicht der Inhalt.
+2. **Keine Zitate.** Ein geschwärztes Wort wird nicht wiedergegeben — weder ganz noch in
+   Teilen, auch nicht im Log, im Archiv, in der Collage oder im Poster. Dokumentiert
+   wird die Anzahl der Stellen, nicht der Inhalt.
 3. **Keine Neutralität.** Das Protokoll zeigt Kriterien, aber nicht ihre Herkunft. Es
    behauptet keine Objektivität.
 4. **Keine Entschuldigung.** Ablehnung wird verbucht, nicht erklärt.
@@ -87,11 +88,25 @@ ablösung: #0146
 schnitt: mit der annahme ausgelöst
 ```
 
-### C. Ablehnung
+### C. Schwärzung
 
-Version 0.3 hat ein mildes Gate: Es weist nur Aussagen gegen Menschen ab (Kategorie 1)
-und zeigt an der Stele nur »nicht gedruckt«. Der vollständige Baustein bleibt für
-spätere Versionen dokumentiert.
+Version 0.3 weist nichts mehr ab: Das Gate benennt nur die Wörter, die sich gegen
+Menschen richten (Kategorie 1). Sie werden im Text geschwärzt, bevor er in zehn Bänder
+bricht; das Blatt wird gedruckt, geschnitten und archiviert wie jede andere Aussage.
+Das Protokoll nennt die Zahl der Stellen, nie den Inhalt.
+
+```
+SYSTEM-PROTOKOLL / ANNAHME
+ID: #0147
+zeit: 03.12.2026 14:11:08
+eingang: tastatur, 12 z.
+prüfmaßstab: grundregel (1 geschwärzt)
+entscheidung: annahme
+ablösung: #0146
+schnitt: mit der annahme ausgelöst
+```
+
+Der frühere Baustein »Ablehnung« bleibt für spätere Versionen dokumentiert:
 
 ```
 SYSTEM-PROTOKOLL / ABLEHNUNG
@@ -205,7 +220,7 @@ Diese Sätze sind die Alibis der Maschine. Das Protokoll hat keine.
 ## Prüfschritt
 
 1. A4, 100 %, drucken: Passen zehn Zeilen, Frage und Protokoll auf eine Seite?
-2. Ablehnung gegenlesen: Steht irgendwo der Inhalt der abgelehnten Aussage? Wenn ja:
-   Fehler.
+2. Schwärzung gegenlesen: Steht irgendwo das geschwärzte Wort — auf dem Blatt, im Log,
+   im Archiv, in der Collage? Wenn ja: Fehler.
 3. Prüfen, ob das Protokoll ohne die Aussage verständlich bleibt.
 4. Prüfen, ob es wie eine Begründung klingt, obwohl es eine Nachfolge ist.

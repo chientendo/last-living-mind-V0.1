@@ -25,10 +25,12 @@ zweite Stimme, keine Favoriten. Wer die Stele betrachtet, sieht nur die Gegenwar
 Gültigkeit ist eine Frage der Reihenfolge, nicht der Qualität. Das System behauptet
 keinen Wahrheitsanspruch. Es behauptet nur: Diese Aussage ist die aktuelle.
 
-**3. Das Gate ist mild.**
-Fast jede Aussage wird angenommen, auch harte, provokante und unbequeme. Abgewiesen
-wird nur, was sich gegen Menschen richtet: Todeswünsche gegen Gruppen oder benannte
-Personen, Entmenschlichung, Aufrufe zur Gewalt. Im Zweifel wird angenommen.
+**3. Das Gate schwärzt, es weist nicht ab.**
+Jede Aussage wird gedruckt, auch die harte, provokante und unbequeme. Was sich gegen
+Menschen richtet — Todeswünsche gegen Gruppen oder benannte Personen,
+Entmenschlichung, Aufrufe zur Gewalt — wird an der Stelle geschwärzt: ein Balken im
+Text, sonst nichts. Die Aussage bleibt; nur ihr Angriff verschwindet. Im Zweifel wird
+nicht geschwärzt.
 
 **4. Der Besucher sieht, was er ablöst.**
 Vor der Eingabe ist die geltende Aussage sichtbar: Vorderseite, Porträt, Protokoll.

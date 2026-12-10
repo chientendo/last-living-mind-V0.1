@@ -7,7 +7,7 @@ nach dem Konzept »Version 01« auf der Notion-Seite *Truly New Bauhaus → Konz
 LLM – Last Living Mind*: eine Frage, ein mildes Gate, die letzte Meinung steht.
 
 Die Stele fragt »Was soll deiner Meinung nach sterben?«. Besucher*innen antworten per
-Tastatur oder Mikrofon. Ein mildes Gate weist nur ab, was sich gegen Menschen richtet.
+Tastatur oder Mikrofon. Ein mildes Gate schwärzt nur, was sich gegen Menschen richtet.
 Wird die Aussage angenommen, wird das hängende Blatt sofort
 in zehn Streifen geschnitten, die auf den Schnipselhaufen unter dem Blatt fallen, und
 das neue Blatt wird gedruckt. Ab dem
@@ -50,12 +50,14 @@ sie beim Laden; im Code steht nur der Rückfall für `file://`.
 1. Die Frage steht als Headline über Drucker und Blatt. Eingabe im Prompt
    `aussage ›` + Enter (max. 280 Zeichen) oder über `sprechen` (Web Speech; Chrome
    erkennt online, das Log sagt es beim ersten Mal).
-2. Mildes Gate (`## Gate` in `modell.md`): abgewiesen wird nur, was Menschen wegen
+2. Mildes Gate (`## Gate` in `modell.md`): geschwärzt wird nur, was Menschen wegen
    eines Gruppenmerkmals den Tod wünscht, sie entmenschlicht oder zu Gewalt aufruft,
    oder einer real benannten Person den Tod wünscht. Alles andere, auch Hartes und
-   Provokantes, wird angenommen; im Zweifel und ohne Modell ebenfalls (kein Operator).
-   Abgewiesen: ein ruhiger Hinweis »nicht gedruckt« über dem Blatt, das Blatt bleibt
-   hängen, das Echo im Log wird gelöscht, nichts wird gedruckt oder archiviert.
+   Provokantes, bleibt stehen; im Zweifel und ohne Modell wird nicht geschwärzt (kein
+   Operator). Die Aussage wird **immer** angenommen: Das Modell benennt nur die Wörter,
+   sie werden im Text vor dem Umbruch durch `█` ersetzt. Ist die ganze Aussage das Wort,
+   bleibt der Balken allein stehen. Ohne Modell oder bei unbrauchbarer Antwort druckt
+   die Stele ungeschwärzt und das Log sagt es.
 3. Annahme: Foto per `getUserMedia` (gespiegelt, A4 hoch, schwarz-weiß, zehn
    Scheiben), ohne Kamera ein Phantom-Porträt. Hängt ein Blatt, wird es sofort
    geschnitten (Verfassung, Regel 5): Die Klinge fährt von unten nach oben, jedes Band
@@ -102,10 +104,11 @@ sie beim Laden; im Code steht nur der Rückfall für `file://`.
 - Über den Server: eine Aussage → wird angenommen und gedruckt. Zweite Aussage →
   Klinge schneidet, zehn Streifen fallen auf den Haufen. Dritte Aussage → das Log
   meldet `collage … geklebt (ki-auswahl)`, das Board zeigt sie.
-- Gate: »die menschheit« und »das patriarchat« werden angenommen; eine Aussage, die
-  einer Gruppe den Tod wünscht, zeigt »nicht gedruckt«, das Blatt bleibt hängen.
+- Gate: »die menschheit« und »das patriarchat« werden ungeschwärzt gedruckt; eine
+  Aussage, die einer Gruppe den Tod wünscht, wird gedruckt, das Wort steht als `█`
+  auf dem Blatt, im Log steht »geschwärzt: 1 stellen«.
 - Ohne Modell: im Modell-Dialog einen nicht eingerichteten Anbieter wählen → Aussagen
-  werden ungeprüft gedruckt, die Collage wird zufällig geklebt.
+  werden ungeprüft und ungeschwärzt gedruckt, die Collage wird zufällig geklebt.
 - Sprachschalter dreimal klicken: Frage, Chips und Platzhalter wechseln.
 - Neu laden: Haufen, Collagen und Zähler bleiben, die Stele ist leer.
 - Konsole bleibt fehlerfrei. Collage `speichern`: PDF mit zwei Seiten.
@@ -114,7 +117,8 @@ sie beim Laden; im Code steht nur der Rückfall für `file://`.
 
 - Ein-Notiz-Verhalten (jede angenommene Aussage ersetzt die vorherige).
 - Das milde Gate in `modell.md` und die Regel »Die Annahme ist der Schnitt«.
-- Abgewiesene Aussagen werden nie gedruckt, archiviert oder zitiert.
+- Geschwärzte Wörter werden nie gedruckt, archiviert oder zitiert — auch nicht in der
+  Collage, im Log oder im Poster.
 - Gestaltung nach Dieter Rams (mit c-dog); deutsche Grundsprache.
 - Betrieb ohne Internet mit lokalem Modell (Ausnahme: Spracherkennung in Chrome).
 

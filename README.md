@@ -1,11 +1,11 @@
 # Last Living Mind — Version 0.3
 
 Eine Stele stellt eine einzige Frage: **»Was soll deiner Meinung nach sterben?«**
-Besucher*innen antworten per Tastatur oder Mikrofon. Ein mildes Gate weist nur ab, was
-sich gegen Menschen richtet; alles andere wird angenommen. Jede angenommene Aussage
-schneidet das hängende Blatt in zehn Streifen, die auf einen Schnipselhaufen fallen,
-und druckt ein neues Blatt mit Porträt. Ab dem zweiten Schnitt klebt ein Sprachmodell
-aus dem Haufen eine Collage, die ins Archiv wandert.
+Besucher*innen antworten per Tastatur oder Mikrofon. Ein mildes Gate schwärzt nur, was
+sich gegen Menschen richtet; alles andere bleibt stehen. Jede Aussage wird gedruckt und
+schneidet das hängende Blatt in zehn Streifen, die auf einen Schnipselhaufen fallen.
+Ab dem zweiten Schnitt klebt ein Sprachmodell aus dem Haufen eine Collage, die ins
+Archiv wandert.
 
 Der Prototyp ist eine einzelne Web-App (`index.html`) mit einem kleinen lokalen Server
 (`server.py`), der Modell-Anfragen weiterreicht.
@@ -63,8 +63,8 @@ PORT=8040 python3 server.py
 
 ## Modell einrichten
 
-Die App braucht ein Sprachmodell für zwei Dinge: das Gate (wird eine Aussage
-angenommen?) und die Collage (welcher Streifen kommt an welche Position?). Es gibt drei
+Die App braucht ein Sprachmodell für zwei Dinge: das Gate (welche Wörter werden
+geschwärzt?) und die Collage (welcher Streifen kommt an welche Position?). Es gibt drei
 Anbieter; eingerichtet wird mindestens einer.
 
 ### Variante A: lokal mit Ollama (empfohlen für die Ausstellung)
@@ -152,7 +152,7 @@ mit `(zufall)` geklebt.
 `index.html` lässt sich auch direkt per Doppelklick öffnen. Dann gilt:
 
 - die eingebaute Frage statt `fragen.md`,
-- kein Modell: kein Gate, Collagen zufällig,
+- kein Modell: kein Gate, nichts geschwärzt, Collagen zufällig,
 - Kamera und Speicher können je nach Browser eingeschränkt sein.
 
 Für die echte Installation immer über den Server starten.
