@@ -2446,6 +2446,9 @@
   const THINK_INTERVAL_MS = 45000;
   const CLOSE_CONFIRM_MS = 5000;
   const SPEECH_TIMEOUT_MS = 45000;
+  const THINKER_VOICE_NAMES = { de: 'Yannick', en: 'Daniel', fr: 'Thomas' };
+  const THINKER_VOICE_RATE = .88;
+  const THINKER_VOICE_PITCH = .92;
   const VERDICT_DISPLAY_MS = 4500;
   const VERDICT_AUDIO_LIMIT_MS = 12000;
   const TRUST_THRESHOLD = 90;
@@ -2664,7 +2667,14 @@
 
   function findLocalVoice(language) {
     const voices = window.speechSynthesis?.getVoices().filter((voice) => voice.localService) || [];
-    return voices.find((voice) => voice.lang.toLowerCase().startsWith(language)) || voices[0];
+    const code = language.toLowerCase().split('-')[0];
+    const matching = voices.filter((voice) => voice.lang.toLowerCase().split('-')[0] === code);
+    const enhanced = matching.filter((voice) => /premium|enhanced|erweitert|amélior/i.test(voice.name));
+    const preferred = (voice) => voice.name.split(' (')[0] === THINKER_VOICE_NAMES[code];
+    return enhanced.find(preferred) || matching.find(preferred) ||
+      enhanced.find((voice) => voice.default) || enhanced[0] ||
+      matching.find((voice) => voice.default) || matching[0] ||
+      voices.find((voice) => voice.default) || voices[0];
   }
 
   function speakRecord(record) {
@@ -2674,6 +2684,8 @@
       const utterance = new SpeechSynthesisUtterance(record.text);
       utterance.voice = voice;
       utterance.lang = voice.lang;
+      utterance.rate = THINKER_VOICE_RATE;
+      utterance.pitch = THINKER_VOICE_PITCH;
       const finish = (played) => {
         clearTimeout(timeout);
         utterance.onend = utterance.onerror = null;
