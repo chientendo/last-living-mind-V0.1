@@ -2,7 +2,7 @@
 
 ## Projekt
 
-**Last Living Mind, Version 0.3** — eine einzelne Web-App in `index.html`, umgesetzt
+**Last Living Mind, Version 0.4** — eine einzelne Web-App in `index.html`, umgesetzt
 nach dem Konzept »Version 01« auf der Notion-Seite *Truly New Bauhaus → Konzepte →
 LLM – Last Living Mind*: eine Frage, ein mildes Gate, die letzte Meinung steht.
 
@@ -10,9 +10,9 @@ Die Stele fragt »Was soll deiner Meinung nach sterben?«. Besucher*innen antwor
 Tastatur oder Mikrofon. Ein mildes Gate schwärzt nur, was sich gegen Menschen richtet.
 Wird die Aussage angenommen, wird das hängende Blatt sofort
 in zehn Streifen geschnitten, die auf den Schnipselhaufen unter dem Blatt fallen, und
-das neue Blatt wird gedruckt. Ab dem
-zweiten Schnitt wählt das Modell aus dem Haufen je Position einen Streifen; sie werden
-zu einer Collage geklebt und kommen ins Archiv.
+das neue Blatt wird gedruckt. Jedes gedruckte Blatt kommt ins Archiv und lässt sich als
+zweiseitiges A2-Poster drucken. Die Collage machen die Besucher*innen vor Ort: Poster
+schneiden, Streifen ins Becken, am Tisch neu zusammenlegen. Kein Modell klebt mehr.
 
 ## Start
 
@@ -25,7 +25,7 @@ Dann `http://localhost:8030` öffnen (oder `start.command` im Finder doppelklick
 an Ollama, Claude oder eine OpenAI-kompatible API weiter (nur Standardbibliothek, nur
 `127.0.0.1`). Schlüssel stehen in `config.local.json` (Vorlage:
 `config.example.json`, nie committen). Ohne Server (`file://`) läuft die Seite mit
-eingebauter Frage, Collagen werden zufällig geklebt.
+eingebauter Frage, ohne Schwärzung.
 
 Schrift: **c-dog** muss auf dem Rechner installiert sein; sie wird nicht mitgeliefert.
 Fehlt sie, fällt die Seite auf Helvetica zurück.
@@ -37,7 +37,7 @@ Fehlt sie, fällt die Seite auf Helvetica zurück.
 | `index.html`     | Komplette App: Markup, CSS und Vanilla-JS in einer Datei.            |
 | `server.py`      | Lokaler Server und Modell-Proxy (aus Version 0.2, Port 8030).        |
 | `fragen.md`      | Die Frage, je Sprache ein Abschnitt (`## Frage`, `## Frage (en)` …). |
-| `modell.md`      | System-Prompt für die Collage (`## Collage`).                        |
+| `modell.md`      | System-Prompt für das Gate (`## Gate`); `## Collage` gilt nur in 0.3. |
 | `VERFASSUNG.md`  | Regelwerk der Installation: sieben Regeln, Ende, Betrieb.            |
 | `PROTOKOLL.md`   | Vorlage für das System-Protokoll an der Stele.                      |
 | `AGENTS.md`      | Diese Datei.                                                         |
@@ -70,15 +70,14 @@ sie beim Laden; im Code steht nur der Rückfall für `file://`.
    die Rückseite (Porträt mit Schnittmarken); ein Klick wendet es sofort.
 6. Der Schnipselhaufen sind die losen Streifen: leicht gedreht, Lage und Drehung aus
    der Streifen-ID, sichtbar die obersten 40. Hover zeigt die Herkunft (`#0003/7`).
-7. Collagen: Ab dem zweiten Schnitt wird pro Schnitt eine Collage geklebt. Das Modell
-   wählt je Position einen Streifen so, dass ein zusammenhängender Zehnzeiler
-   entsteht; Nachbarn stammen nie vom selben Blatt, jeder Streifen wird genau einmal
-   verwendet. Ohne Modell oder bei ungültiger Auswahl: Zufall. Die Streifen verlassen
-   den Haufen; auf der Rückseite entsteht ein zusammengesetztes Gesicht.
-8. Archiv-Board: Der Chip `archiv` öffnet eine Vollbild-Fläche mit allen Collagen.
+7. Keine Modell-Collage (das ist der Unterschied zu 0.3): Jedes angenommene Blatt wird
+   mit seinen zehn Streifen archiviert, die Streifen bleiben im Haufen liegen. Was aus
+   den Postern wird, entscheiden die Besucher*innen am Tisch.
+8. Archiv-Board: Der Chip `archiv` öffnet eine Vollbild-Fläche mit allen Blättern.
    Ziehen verschiebt, Mausrad oder Pinch zoomt, Klick wendet. Die Suche nach ID
    markiert die Streifen einer Aussage auf dem Board und im Haufen. `speichern` lädt
-   ein Poster: PDF mit zwei Seiten im A2-Hochformat (Ausnahme zu Regel 6).
+   das Blatt als Poster: PDF mit zwei Seiten im A2-Hochformat (Ausnahme zu Regel 6),
+   Vorderseite die zehn Bänder, Rückseite das Porträt — zum Ausschneiden.
 9. Sprachschalter `de / en / fr` im Titelband: übersetzt Oberfläche, Log und Frage,
     die Spracherkennung folgt. Blatt, Protokoll und Poster bleiben deutsch. Neue
     Sprache: Eintrag in `I18N` und `## Frage (xx)` in `fragen.md`.
@@ -90,7 +89,7 @@ sie beim Laden; im Code steht nur der Rückfall für `file://`.
 - Sound (WebAudio), Sprache und Modell werden in `localStorage` gemerkt, Zugriffe in
   `try/catch`.
 - Alle Größen im Blatt sind in `cqw`; das Band (`renderBand`) ist die gemeinsame
-  Einheit für Blatt, Haufen und Collage.
+  Einheit für Blatt, Haufen und Poster.
 - Der Zeilenumbruch wird per Canvas `measureText` bei 1000 px Referenzbreite
   berechnet (`LINE_FONT`, Helvetica); Schriftgröße (3,8cqw) und Textbreite (84cqw) in CSS
   und JS müssen zusammenpassen. Der Poster-Export zeichnet mit derselben Schrift.
@@ -101,24 +100,24 @@ sie beim Laden; im Code steht nur der Rückfall für `file://`.
 
 - Syntax: Script-Block aus `index.html` mit `node --check` prüfen;
   `python3 -m py_compile server.py`.
-- Über den Server: eine Aussage → wird angenommen und gedruckt. Zweite Aussage →
-  Klinge schneidet, zehn Streifen fallen auf den Haufen. Dritte Aussage → das Log
-  meldet `collage … geklebt (ki-auswahl)`, das Board zeigt sie.
+- Über den Server: eine Aussage → wird angenommen, gedruckt und liegt im `archiv`.
+  Zweite Aussage → Klinge schneidet, zehn Streifen fallen auf den Haufen, beide
+  Blätter stehen im Board. Es wird nichts geklebt.
 - Gate: »die menschheit« und »das patriarchat« werden ungeschwärzt gedruckt; eine
   Aussage, die einer Gruppe den Tod wünscht, wird gedruckt, das Wort steht als `█`
   auf dem Blatt, im Log steht »geschwärzt: 1 stellen«.
 - Ohne Modell: im Modell-Dialog einen nicht eingerichteten Anbieter wählen → Aussagen
-  werden ungeprüft und ungeschwärzt gedruckt, die Collage wird zufällig geklebt.
+  werden ungeprüft und ungeschwärzt gedruckt.
 - Sprachschalter dreimal klicken: Frage, Chips und Platzhalter wechseln.
-- Neu laden: Haufen, Collagen und Zähler bleiben, die Stele ist leer.
-- Konsole bleibt fehlerfrei. Collage `speichern`: PDF mit zwei Seiten.
+- Neu laden: Haufen, Blätter und Zähler bleiben, die Stele ist leer.
+- Konsole bleibt fehlerfrei. `speichern` im Board: PDF mit zwei Seiten.
 
 ## Nicht ohne Rückfrage ändern
 
 - Ein-Notiz-Verhalten (jede angenommene Aussage ersetzt die vorherige).
 - Das milde Gate in `modell.md` und die Regel »Die Annahme ist der Schnitt«.
-- Geschwärzte Wörter werden nie gedruckt, archiviert oder zitiert — auch nicht in der
-  Collage, im Log oder im Poster.
+- Geschwärzte Wörter werden nie gedruckt, archiviert oder zitiert — auch nicht im
+  Log oder im Poster.
 - Gestaltung nach Dieter Rams (mit c-dog); deutsche Grundsprache.
 - Betrieb ohne Internet mit lokalem Modell (Ausnahme: Spracherkennung in Chrome).
 
@@ -172,7 +171,7 @@ Einzige Ausnahme ist die Schrift c-dog.
 - Raster: 8-px-Rhythmus. Das Blatt ist A4 hoch (1 : 1,414) und hängt mittig am
   Drucker; der Haufen liegt darunter und läuft hinter dem Blatt durch.
 - Porträt: schwarz-weiß, kontrastreich, randlos; keine Farbgebung.
-- Zufallsneigung nur im Haufen. Blatt und Collagen liegen gerade; Collagen-Streifen
+- Zufallsneigung nur im Haufen. Blatt und Poster liegen gerade; Poster-Streifen
   bündig untereinander mit Haarlinie, ohne Versatz.
 - Animation: kurz und gerichtet — Drucken von oben nach unten, Klinge (`--accent`) von
   unten nach oben, Streifen fallen auf den Haufen.
