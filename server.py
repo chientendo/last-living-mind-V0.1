@@ -26,7 +26,8 @@ MAX_BODY = 200_000
 
 CLAUDE_URL = "https://api.anthropic.com/v1/messages"
 CLAUDE_VERSION = "2026-10-21"
-CLAUDE_MAX_TOKENS = 256
+# Das Budget umfasst bei Opus auch Gedanken, die nicht ausgegeben werden.
+CLAUDE_MAX_TOKENS = 2048
 
 DEFAULTS = {
     "lokal": {"base": "http://localhost:11434/v1", "key": ""},
@@ -107,7 +108,10 @@ def ask_claude(values, model, system, messages):
     data = post_json(CLAUDE_URL, body, headers)
     if data.get("stop_reason") == "refusal":
         raise ValueError("claude hat die anfrage abgelehnt (refusal)")
-    return "".join(block.get("text", "") for block in data.get("content", []) if block.get("type") == "text")
+    text = "".join(block.get("text", "") for block in data.get("content", []) if block.get("type") == "text")
+    if data.get("stop_reason") == "max_tokens" and not text.strip():
+        raise ValueError("claude hat das tokenbudget vor der textausgabe verbraucht")
+    return text
 
 
 def list_models(name, values):
