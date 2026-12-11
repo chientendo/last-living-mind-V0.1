@@ -12,16 +12,19 @@ zerkleinern. Der Haufen gehört zur Sitzung, ein Poster-Archiv gibt es in V05 ni
 Links hängt das aktuelle Blatt. Rechts blickt eine punktierte Statue auf die Frage
 und auf die Menschen, die sie beantworten. Der Denker beginnt beim Start, reagiert
 auf neue Aussagen und denkt nach 45 Sekunden Leerlauf weiter. In seinem Monolog
-wägt er ältere und neuere Stimmen gegeneinander ab, erwägt mögliche Bedürfnisse
-und prüft, wem menschliche moralische Regeln nützen oder schaden. Er denkt in der
-dritten Person und blickt von außen auf die Menschen. `stimme: aus` anklicken, um
-eine auf dem Gerät installierte Browserstimme einzuschalten. Der Denker und das
-Gate nutzen nur den lokalen Modellanbieter; voreingestellt ist `gemma3:12b`.
+wägt er ältere und neuere Stimmen gegeneinander ab und denkt darüber nach, welche
+Bedürfnisse, Werte und moralischen Maßstäbe darin sichtbar werden. Er blickt in
+der dritten Person von außen auf die Menschen und zitiert sie im Monolog nicht.
+`stimme: aus` anklicken, um eine auf dem Gerät installierte Browserstimme
+einzuschalten. Der Denker nutzt die Claude API; das Gate prüft die Aussagen lokal.
 
 Das Gedächtnis speichert den **Originalwortlaut** und die eigenen Gedanken getrennt
 nach Typ in der lokalen IndexedDB des Browsers. Für jeden Gedanken erhält das Modell
-die aktuelle Aussage, bis zu vier direkt davor gehörte und bis zu vier über die
-ältere Geschichte verteilte Aussagen sowie bis zu fünf eigene frühere Gedanken.
+die neueste geprüfte Aussage, bis zu vier direkt davor gehörte und bis zu vier über
+die ältere Geschichte verteilte geprüfte Aussagen sowie bis zu fünf frühere
+Claude-Gedanken. An Anthropic geht nur die vom lokalen Gate geprüfte Blattfassung.
+Ungeprüfte Aussagen, ältere Einträge ohne geprüfte Fassung, Porträts und der
+Originalwortlaut geschwärzter Stellen werden nicht übermittelt.
 Gespeichert bleiben alle. Besucher*innen können die vergangenen Aussagen nicht
 nachlesen. Bei `schließung` oder
 `Alt`+`Shift`+`K` erscheint eine Bestätigung. Durch Wiederholen innerhalb von fünf
@@ -92,12 +95,12 @@ PORT=8040 python3 server.py
 
 ## Modell einrichten
 
-Das lokale Sprachmodell prüft, welche Wörter das Gate schwärzt, und schreibt die
-Gedanken der Statue. Der Modellschalter zeigt die verfügbaren lokalen Modelle.
+Das lokale Sprachmodell prüft, welche Wörter das Gate schwärzt. Der Modellschalter
+zeigt die verfügbaren lokalen Modelle für diese Prüfung.
 
 ### Lokal mit Ollama
 
-Läuft komplett ohne Internet.
+Die Prüfung läuft ohne Internet.
 
 1. Ollama installieren: <https://ollama.com>
 2. Das voreingestellte Modell laden:
@@ -114,6 +117,15 @@ Ein anderes Modell geht auch: in der App den Chip `modell` öffnen und es auswä
 
 Für einen anderen lokalen Modellserver dessen Adresse unter `lokal.base` in
 `config.local.json` eintragen. Änderungen gelten ohne Neustart.
+
+### Claude API für den Denker
+
+Den Anthropic-API-Schlüssel in `config.local.json` unter `claude.key` eintragen
+oder als `ANTHROPIC_API_KEY` beim Serverstart setzen. `config.example.json` dient
+als Vorlage. Im rechten Panel unter `Claude · Standard` ein verfügbares
+Claude-Modell wählen. `Standard` verwendet das Modell aus `claude.model`;
+voreingestellt ist `claude-sonnet-5-5`. Der Schlüssel bleibt auf dem Server.
+Der Denker braucht eine Internetverbindung und ruft Claude auch im Leerlauf ab.
 
 ### Prüfen, ob das Modell erreichbar ist
 
@@ -132,7 +144,8 @@ die Notiz, wie viele Modelle gefunden wurden — oder warum keine.
 | Hover über einen Schnipsel | Herkunft, z. B. `#0003/7.2` |
 | `de / en / fr` | Sprache der Oberfläche und der Frage |
 | `kamera`, `ton`, `invertieren` | Kamera, Sound und Farbumkehr der Oberfläche an/aus |
-| `stimme` | Gedanken der Statue vorlesen |
+| `stimme` | Gedanken der Statue mit einer lokalen Browserstimme vorlesen |
+| `Claude · Standard` | Claude-Modell des Denkers wechseln |
 | `schließung` oder `Alt`+`Shift`+`K` | Nach Bestätigung die Originalaussagen rezitieren und die Eingabe schließen |
 
 Beim Neuladen verschwinden Blatt und Haufen; der Zähler beginnt von vorn.

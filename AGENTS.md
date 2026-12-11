@@ -11,10 +11,12 @@ Tastatur oder Mikrofon. Ein mildes Gate schwärzt nur, was sich gegen Menschen r
 Wird die Aussage angenommen, schreddert die Stele das hängende Blatt im Kreuzschnitt
 und druckt das neue. Der Haufen bleibt für die Sitzung sichtbar.
 
-Rechts steht der Denker als punktierte Canvas-Statue. Er denkt mit einem lokalen
-Modell über die Frage nach, reagiert auf Aussagen und setzt nach 45 Sekunden
+Rechts steht der Denker als punktierte Canvas-Statue. Er denkt mit der Claude API
+über die Frage nach, reagiert auf Aussagen und setzt nach 45 Sekunden
 Leerlauf fort. Sein privates Browser-Gedächtnis (`last-living-mind-denker`) enthält
-Originalaussagen und eigene Gedanken. Es gibt keine Ansicht vergangener Eingaben.
+Originalaussagen, geprüfte Blattfassungen und eigene Gedanken. Für den
+Claude-Kontext nur `reviewedText` und frühere Claude-Gedanken verwenden. Das Gate
+bleibt lokal. Es gibt keine Ansicht vergangener Eingaben.
 `schließung` oder `Alt`+`Shift`+`K` zweimal startet die Rezitation der Originale mit
 einer lokalen Stimme und beendet die Eingabe bis zum Neuladen.
 
@@ -96,8 +98,8 @@ sie beim Laden; im Code steht nur der Rückfall für `file://`.
 - Gate: »die menschheit« und »das patriarchat« werden ungeschwärzt gedruckt; eine
   Aussage, die einer Gruppe den Tod wünscht, wird gedruckt, das Wort steht als `█`
   auf dem Blatt; das Log meldet die Anzahl der Stellen.
-- Ohne Modell: Ollama anhalten → Aussagen werden ungeprüft und ungeschwärzt
-  gedruckt; die Statue zeigt ihren Verbindungsstatus.
+- Ohne Ollama: Aussagen werden ungeprüft gedruckt und fehlen im Claude-Kontext.
+  Ohne Claude-API-Schlüssel meldet die Statue ihren Verbindungsstatus.
 - Sprachschalter dreimal klicken: Frage, Chips und Platzhalter wechseln.
 - Konsole bleibt fehlerfrei.
 
@@ -108,7 +110,8 @@ sie beim Laden; im Code steht nur der Rückfall für `file://`.
 - Geschwärzte Wörter erscheinen weder auf dem Blatt noch im Log. Der Denker darf
   sich an den Originalwortlaut erinnern und ihn bei Schließung laut rezitieren.
 - Gestaltung nach Dieter Rams (mit c-dog); deutsche Grundsprache.
-- Betrieb ohne Internet mit lokalem Modell (Ausnahme: Spracherkennung in Chrome).
+- Die Stele mit lokalem Gate läuft ohne Internet. Claude und die Spracherkennung
+  in Chrome brauchen eine Verbindung.
 
 # Projektregeln
 

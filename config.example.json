@@ -1,5 +1,5 @@
 {
   "lokal": { "base": "http://localhost:11434/v1", "key": "" },
-  "claude": { "key": "" },
+  "claude": { "key": "", "model": "claude-sonnet-5-5" },
   "andere": { "base": "https://api.openai.com/v1", "key": "" }
 }

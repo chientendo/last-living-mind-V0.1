@@ -26,11 +26,11 @@ MAX_BODY = 200_000
 
 CLAUDE_URL = "https://api.anthropic.com/v1/messages"
 CLAUDE_VERSION = "2026-10-21"
-CLAUDE_BETA = "server-side-fallback-2026-07-01"
+CLAUDE_MAX_TOKENS = 256
 
 DEFAULTS = {
     "lokal": {"base": "http://localhost:11434/v1", "key": ""},
-    "claude": {"key": ""},
+    "claude": {"key": "", "model": "claude-sonnet-5-5"},
     "andere": {"base": "", "key": ""},
 }
 
@@ -96,16 +96,13 @@ def ask_openai(values, model, system, messages, want_json):
 def ask_claude(values, model, system, messages):
     body = {
         "model": model,
-        "max_tokens": 4000,
+        "max_tokens": CLAUDE_MAX_TOKENS,
         "system": system,
         "messages": messages,
-        "output_config": {"effort": "low"},
-        "fallbacks": "default",
     }
     headers = {
         "x-api-key": values["key"],
         "anthropic-version": CLAUDE_VERSION,
-        "anthropic-beta": CLAUDE_BETA,
     }
     data = post_json(CLAUDE_URL, body, headers)
     if data.get("stop_reason") == "refusal":
@@ -175,7 +172,7 @@ class Handler(SimpleHTTPRequestHandler):
                 raise ValueError("anfrage zu groß oder leer")
             payload = json.loads(self.rfile.read(length).decode("utf-8"))
             name = payload["provider"]
-            model = str(payload["model"])
+            model = str(payload.get("model", "")) if name == "claude" else str(payload["model"])
             system = str(payload["system"])
             messages = [{"role": m["role"], "content": str(m["content"])} for m in payload["messages"]]
             if any(m["role"] not in ("user", "assistant") for m in messages):
@@ -191,7 +188,7 @@ class Handler(SimpleHTTPRequestHandler):
 
         try:
             if name == "claude":
-                text = ask_claude(config[name], model, system, messages)
+                text = ask_claude(config[name], model or config[name]["model"], system, messages)
             else:
                 text = ask_openai(config[name], model, system, messages, bool(payload.get("json")))
             self.send_json(200, {"text": text})

@@ -859,6 +859,9 @@
       <header>
         <h2 id="thinkerTitle">der denker</h2>
         <span class="spacer"></span>
+        <select class="chip pick" id="thinkerModelSelect" disabled>
+          <option value="">Claude · Standard</option>
+        </select>
         <button class="chip" id="voiceBtn" type="button" aria-pressed="false"></button>
         <button class="chip" id="closeBtn" type="button" aria-keyshortcuts="Alt+Shift+K"></button>
       </header>
@@ -919,6 +922,7 @@
   const questionEl = $('#questionEl');
   const pileEl = $('#pileEl');
   const modelSelect = $('#modelSelect');
+  const thinkerModelSelect = $('#thinkerModelSelect');
   const modelDialog = $('#modelDialog');
   const providerSelect = $('#providerSelect');
   const modelInput = $('#modelInput');
@@ -974,7 +978,7 @@
     de: {
       name: 'deutsch',
       speech: 'de-DE',
-      model: 'modell',
+      model: 'gate-modell',
       modelConfig: 'anbieter & schlüssel …',
       camOn: 'kamera: an',
       camOff: 'kamera: aus',
@@ -1014,12 +1018,14 @@
       micNone: 'spracheingabe nicht verfügbar',
       langSet: (name) => `sprache: ${name}`,
       thinkerTitle: 'der denker',
+      thinkerModel: 'Claude-Modell des Denkers',
+      thinkerDefaultModel: 'Claude · Standard',
       statueLabel: 'Sitzender Denker von vorn, mit gesenktem Blick und Kinn auf der Faust',
       voiceOn: 'stimme: an', voiceOff: 'stimme: aus',
       close: 'schließung', closeConfirm: 'rezitation starten?',
       thinkerWaiting: 'zwischen zwei gedanken.',
       thinkerThinking: 'der denker denkt …',
-      thinkerOffline: 'der denker braucht ein erreichbares lokales modell.',
+      thinkerOffline: 'claude nicht erreichbar — api-schlüssel und verbindung prüfen.',
       thinkerNoMemory: 'gedächtnis nicht verfügbar — nur diese sitzung.',
       thinkerNoVoice: 'keine lokale stimme verfügbar.',
       thinkerVoiceFail: 'wiedergabe fehlgeschlagen. die schließung kann erneut gestartet werden.',
@@ -1029,7 +1035,7 @@
     en: {
       name: 'english',
       speech: 'en-US',
-      model: 'model',
+      model: 'gate model',
       modelConfig: 'provider & keys …',
       camOn: 'camera: on',
       camOff: 'camera: off',
@@ -1069,12 +1075,14 @@
       micNone: 'speech input unavailable',
       langSet: (name) => `language: ${name}`,
       thinkerTitle: 'the thinker',
+      thinkerModel: 'Thinker’s Claude model',
+      thinkerDefaultModel: 'Claude · Default',
       statueLabel: 'Front view of the seated Thinker, eyes lowered and chin resting on his fist',
       voiceOn: 'voice: on', voiceOff: 'voice: off',
       close: 'close', closeConfirm: 'start recitation?',
       thinkerWaiting: 'between thoughts.',
       thinkerThinking: 'the thinker is thinking …',
-      thinkerOffline: 'the thinker needs a reachable local model.',
+      thinkerOffline: 'claude is unavailable — check the api key and connection.',
       thinkerNoMemory: 'memory unavailable — this session only.',
       thinkerNoVoice: 'no local voice available.',
       thinkerVoiceFail: 'playback failed. closing can be started again.',
@@ -1084,7 +1092,7 @@
     fr: {
       name: 'français',
       speech: 'fr-FR',
-      model: 'modèle',
+      model: 'modèle du filtre',
       modelConfig: 'fournisseur et clés …',
       camOn: 'caméra : oui',
       camOff: 'caméra : non',
@@ -1124,12 +1132,14 @@
       micNone: 'saisie vocale indisponible',
       langSet: (name) => `langue : ${name}`,
       thinkerTitle: 'le penseur',
+      thinkerModel: 'Modèle Claude du penseur',
+      thinkerDefaultModel: 'Claude · Par défaut',
       statueLabel: 'Le Penseur assis vu de face, le regard baissé et le menton posé sur le poing',
       voiceOn: 'voix : oui', voiceOff: 'voix : non',
       close: 'fermeture', closeConfirm: 'lancer la récitation ?',
       thinkerWaiting: 'entre deux pensées.',
       thinkerThinking: 'le penseur réfléchit …',
-      thinkerOffline: 'le penseur a besoin d’un modèle local accessible.',
+      thinkerOffline: 'claude est indisponible — vérifier la clé api et la connexion.',
       thinkerNoMemory: 'mémoire indisponible — cette session seulement.',
       thinkerNoVoice: 'aucune voix locale disponible.',
       thinkerVoiceFail: 'la lecture a échoué. la fermeture peut être relancée.',
@@ -1988,6 +1998,7 @@
     const saved = JSON.parse(store.get('llm-denker-modell', 'null'));
     if (saved?.provider === 'lokal' && saved.model) modelChoice = saved;
   } catch (err) { /* alter wert */ }
+  let thinkerModel = store.get('llm-denker-claude-modell', '');
 
   // Der Schalter in der Titelzeile zeigt das aktive Modell; die Liste kommt aus
   // /api/models, damit niemand Namen tippen muss. Anbieter und Schlüssel bleiben
@@ -2012,6 +2023,7 @@
     configOption.textContent = `— ${t('modelConfig')}`;
     modelSelect.value = value;
     modelSelect.classList.toggle('on', serverUp);
+    modelSelect.setAttribute('aria-label', t('model'));
     modelSelect.title = `${t('model')}: ${modelChoice.model}`;
   }
 
@@ -2032,6 +2044,7 @@
       updateModelSelect();
       return;
     }
+    if (config.claude?.ready) void fillThinkerModelSelect();
 
     for (const [provider, state] of Object.entries(config)) {
       if (provider !== 'lokal' || !state?.ready) continue;
@@ -2052,6 +2065,28 @@
     modelSelect.appendChild(new Option(`— ${t('modelConfig')}`, MODEL_CONFIG_VALUE));
     updateModelSelect();
   }
+
+  async function fillThinkerModelSelect() {
+    try {
+      const { models } = await fetchJson('/api/models?provider=claude');
+      const available = models.slice(0, MODEL_OPTION_LIMIT);
+      if (thinkerModel && !available.includes(thinkerModel)) {
+        thinkerModel = '';
+        store.set('llm-denker-claude-modell', '');
+      }
+      thinkerModelSelect.append(...available.map((model) => new Option(model, model)));
+      thinkerModelSelect.value = thinkerModel;
+      thinkerModelSelect.disabled = available.length === 0;
+    } catch (err) {
+      // Das Standardmodell bleibt auch ohne abrufbare Modellliste verfügbar.
+    }
+  }
+
+  thinkerModelSelect.addEventListener('change', () => {
+    thinkerModel = thinkerModelSelect.value;
+    store.set('llm-denker-claude-modell', thinkerModel);
+    Promise.all([setupReady, memoryReady]).then(() => scheduleThinker(0));
+  });
 
   modelSelect.addEventListener('change', () => {
     if (modelSelect.value === MODEL_CONFIG_VALUE) {
@@ -2120,16 +2155,15 @@
     }
   }
 
-  async function callModel(system, user, json = true) {
+  async function callModel(system, user, choice = modelChoice) {
     const data = await fetchJson('/api/llm', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        provider: modelChoice.provider,
-        model: modelChoice.model,
+        ...choice,
         system,
         messages: [{ role: 'user', content: user }],
-        json
+        json: choice.provider === 'lokal'
       })
     });
     return data.text || '';
@@ -2235,7 +2269,7 @@
 
   // Ohne Modell und bei unbrauchbarer Antwort bleibt die Aussage stehen.
   async function checkStatement(text) {
-    const clean = { spans: [], text, scale: 'keiner (ohne modell)' };
+    const clean = { spans: [], text, reviewed: false, scale: 'keiner (ohne modell)' };
     if (!serverUp || !setup.gatePrompt) {
       logLine(t('gateSkipped'), 'dim');
       return clean;
@@ -2251,6 +2285,7 @@
     return {
       spans,
       text: redactText(text, spans),
+      reviewed: reply.schwaerzen.every((word) => typeof word === 'string' && findRedactions(text, [word]).length > 0),
       scale: spans.length ? `grundregel (${spans.length} geschwärzt)` : 'grundregel'
     };
   }
@@ -2322,6 +2357,7 @@
   const RECENT_THOUGHTS = 5;
   const THOUGHT_MAX_SENTENCES = 2;
   const THOUGHT_MAX_LENGTH = 160;
+  const MIN_ECHO_WORDS = 3;
   const MEMORY_DB = 'last-living-mind-denker';
   const MEMORY_STORE = 'gedaechtnis';
   const STATUE_DOT_STEP = 2;
@@ -2386,10 +2422,17 @@
     ctx.fill();
   }
 
-  function formatMonologue(text, language) {
+  function formatMonologue(text, language, statements = []) {
+    const words = (value) => value.toLocaleLowerCase(language).match(/[\p{L}\p{N}]+/gu) || [];
+    const echoes = statements.map(words).filter((tokens) => tokens.length >= MIN_ECHO_WORDS)
+      .map((tokens) => ` ${tokens.join(' ')} `);
     const segmenter = new Intl.Segmenter(language, { granularity: 'sentence' });
     const sentences = Array.from(segmenter.segment(text), ({ segment }) => segment.trim())
-      .filter((sentence) => sentence && !sentence.includes('?'));
+      .filter((sentence) => {
+        if (!sentence || /[?«»„“”"]/.test(sentence)) return false;
+        const normalized = ` ${words(sentence).join(' ')} `;
+        return !echoes.some((echo) => normalized.includes(echo));
+      });
     const thought = sentences.slice(0, THOUGHT_MAX_SENTENCES).join(' ');
     if (thought.length <= THOUGHT_MAX_LENGTH) return thought;
 
@@ -2414,7 +2457,7 @@
         request.onerror = () => reject(request.error);
       });
       memory = records;
-      const lastThought = records.findLast((record) => record.kind === 'thought');
+      const lastThought = records.findLast((record) => record.kind === 'thought' && record.provider === 'claude');
       if (lastThought) {
         const text = formatMonologue(lastThought.text, lastThought.lang);
         if (text) thought = { ...lastThought, text };
@@ -2448,6 +2491,8 @@
 
   function renderThinker() {
     $('#thinkerTitle').textContent = t('thinkerTitle');
+    thinkerModelSelect.setAttribute('aria-label', t('thinkerModel'));
+    thinkerModelSelect.options[0].textContent = t('thinkerDefaultModel');
     $('#statue').setAttribute('aria-label', t('statueLabel'));
     thoughtEl.textContent = closing || closed ? '' : thought?.text || '';
     thoughtEl.lang = thought?.lang || lang;
@@ -2518,9 +2563,11 @@
   }
 
   function getStatementContext(records, reaction) {
-    const statements = records.filter((record) => record.kind === 'statement');
-    const index = reaction ? statements.indexOf(reaction) : statements.length - 1;
-    const earlier = statements.slice(0, Math.max(0, index));
+    const heard = reaction ? records.slice(0, records.indexOf(reaction) + 1) : records;
+    // Nur die geprüfte Blattfassung ist für den Claude-Kontext freigegeben.
+    const statements = heard.filter((record) => record.kind === 'statement' && typeof record.reviewedText === 'string');
+    const current = statements.at(-1);
+    const earlier = statements.slice(0, -1);
     const older = earlier.slice(0, Math.max(0, earlier.length - RECENT_STATEMENTS));
     // Aus der älteren Geschichte gleichmäßig auswählen, damit sie im Kontext bleibt.
     const sample = older.length <= OLDER_STATEMENTS ? older : Array.from(
@@ -2528,9 +2575,9 @@
       (_, i) => older[Math.round(i * (older.length - 1) / (OLDER_STATEMENTS - 1))]
     );
     return {
-      anlass: reaction ? 'neue aussage' : 'weiterdenken',
-      aktuelle_aussage: statements[index]?.text ?? null,
-      fruehere_aussagen: [...sample, ...earlier.slice(-RECENT_STATEMENTS)].map((record) => record.text)
+      anlass: reaction && current === reaction ? 'neue aussage' : 'weiterdenken',
+      aktuelle_aussage: current?.reviewedText ?? null,
+      fruehere_aussagen: [...sample, ...earlier.slice(-RECENT_STATEMENTS)].map((record) => record.reviewedText)
     };
   }
 
@@ -2542,33 +2589,35 @@
     }
     const reaction = reactions.shift() || null;
     const language = lang;
-    const model = modelChoice.model;
+    const model = thinkerModel;
     thinking = true;
     thinkerState = 'thinkerThinking';
     renderThinker();
 
     try {
-      if (!serverUp || !setup.thinkerPrompt) throw new Error('kein lokales modell');
-      const recentThoughts = memory.filter((record) => record.kind === 'thought')
+      if (!serverUp || !setup.thinkerPrompt) throw new Error('claude nicht verfügbar');
+      const recentThoughts = memory.filter((record) => record.kind === 'thought' && record.provider === 'claude')
         .slice(-RECENT_THOUGHTS)
         .map((record) => formatMonologue(record.text, record.lang)).filter(Boolean);
+      const context = getStatementContext(memory, reaction);
       const reply = await callModel(setup.thinkerPrompt, JSON.stringify({
         frage: currentQuestion(),
         sprache: t('name'),
-        ...getStatementContext(memory, reaction),
+        ...context,
         eigene_gedanken: recentThoughts
-      }), false);
+      }), { provider: 'claude', model });
       if (closing || closed) return;
-      if (language !== lang || model !== modelChoice.model) {
+      if (language !== lang || model !== thinkerModel) {
         if (reaction) reactions.unshift(reaction);
         return;
       }
       if (!reaction && (busy || reactions.length)) return;
       const text = reply.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
       if (!text || /^<think>/i.test(text)) throw new Error('kein gedanke');
-      const monologue = formatMonologue(text, language);
+      const sources = [context.aktuelle_aussage, ...context.fruehere_aussagen].filter(Boolean);
+      const monologue = formatMonologue(text, language, sources);
       if (!monologue) return;
-      thought = { kind: 'thought', text: monologue, lang: language };
+      thought = { kind: 'thought', text: monologue, lang: language, provider: 'claude' };
       thinkerState = 'thinkerWaiting';
       renderThinker();
       speakThought();
@@ -2579,7 +2628,7 @@
       thinking = false;
       if (thinkerState === 'thinkerThinking') thinkerState = 'thinkerWaiting';
       renderThinker();
-      scheduleThinker(reactions.length && !busy ? 0 : THINK_INTERVAL_MS);
+      scheduleThinker(!busy && (reactions.length || model !== thinkerModel) ? 0 : THINK_INTERVAL_MS);
     }
   }
 
@@ -2738,7 +2787,7 @@
       photo
     });
     currentNote = note;
-    const statement = { kind: 'statement', text, lang: language };
+    const statement = { kind: 'statement', text, lang: language, reviewedText: gate.reviewed ? gate.text : null };
     const saved = remember(statement);
     reactions.push(statement);
 
