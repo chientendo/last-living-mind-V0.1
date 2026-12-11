@@ -1,4 +1,4 @@
-# Last Living Mind — Version 0.5 · Schredder
+# Last Living Mind — Version 0.5.01 · Der Denker
 
 Eine Stele stellt eine einzige Frage: **»Was soll deiner Meinung nach sterben?«**
 Besucher*innen antworten per Tastatur oder Mikrofon. Ein mildes Gate schwärzt nur, was
@@ -6,6 +6,32 @@ sich gegen Menschen richtet; alles andere bleibt stehen. Jede Aussage wird gedru
 schreddert das hängende Blatt im Kreuzschnitt in 60 Schnipsel. Der Bildschirm
 simuliert den Vorgang; vor Ort kann ein handelsüblicher Aktenvernichter das Papier
 zerkleinern. Der Haufen gehört zur Sitzung, ein Poster-Archiv gibt es in V05 nicht.
+
+## Der Denker
+
+Links hängt das aktuelle Blatt. Rechts blickt eine punktierte Statue auf die Frage
+und auf die Menschen, die sie beantworten. Der Denker beginnt beim Start, reagiert
+auf neue Aussagen und denkt nach 45 Sekunden Leerlauf weiter. Er spricht die
+Besucher*innen direkt an. `stimme: aus` anklicken, um eine auf dem Gerät installierte
+Browserstimme einzuschalten. Der Denker und das Gate nutzen in dieser Variante nur
+den lokalen Modellanbieter; voreingestellt ist `gemma3:12b`.
+
+Das Gedächtnis speichert den **Originalwortlaut** und die eigenen Gedanken getrennt
+nach Typ in der lokalen IndexedDB des Browsers. Im Modellkontext stehen bis zu fünf
+frühere Aussagen und fünf frühere Gedanken; gespeichert bleiben alle. Besucher*innen
+können die vergangenen Aussagen nicht nachlesen. Bei `schließung` oder
+`Alt`+`Shift`+`K` erscheint eine Bestätigung. Durch Wiederholen innerhalb von fünf
+Sekunden liest die Stimme die Originalaussagen in Eingabereihenfolge vor, ausdrücklich
+auch Wörter, die auf dem Blatt geschwärzt wurden. Danach bleibt die Eingabe bis zum
+Neuladen geschlossen. Das Gedächtnis bleibt beim Neuladen erhalten. Für einen neuen
+Ausstellungsdurchlauf die Website-Daten dieses Browserprofils löschen.
+
+Mit `python3 server.py` starten, eine Aussage abgeben und `stimme` einschalten. Nach
+dem ersten Gedanken neu laden und über `schließung` prüfen, ob die Aussage aus dem
+Gedächtnis hörbar ist. Ohne lokale Stimme bleibt der Gedanken-Text lesbar; die
+Rezitation kann dann nicht starten.
+
+## Prototyp
 
 Der Prototyp ist eine einzelne Web-App (`index.html`) mit einem kleinen lokalen Server
 (`server.py`), der Modell-Anfragen weiterreicht.
@@ -18,8 +44,7 @@ Der Prototyp ist eine einzelne Web-App (`index.html`) mit einem kleinen lokalen 
 | --- | --- | --- |
 | **Python 3.9+** | lokaler Server und Modell-Proxy (nur Standardbibliothek, kein `pip install`) | ja |
 | **Chrome** (oder ein anderer Chromium-Browser) | Darstellung, Kamera, Spracheingabe | empfohlen |
-| **Ollama** mit einem Modell | Gate, offline | optional |
-| **Claude- oder OpenAI-Schlüssel** | statt Ollama ein Cloud-Modell | optional |
+| **Ollama** mit einem Modell | Gate und Denker, offline | für den Denker |
 | **Schrift c-dog** | Titel und Frage; wird nicht mitgeliefert | optional |
 
 Ohne Modell werden Aussagen ungeprüft angenommen. Ohne c-dog fällt die Seite auf
@@ -63,9 +88,10 @@ PORT=8040 python3 server.py
 
 ## Modell einrichten
 
-Das Sprachmodell prüft, welche Wörter das Gate schwärzt. Es gibt drei Anbieter.
+Das lokale Sprachmodell prüft, welche Wörter das Gate schwärzt, und schreibt die
+Gedanken der Statue. Der Modellschalter zeigt die verfügbaren lokalen Modelle.
 
-### Variante A: lokal mit Ollama (empfohlen für die Ausstellung)
+### Lokal mit Ollama
 
 Läuft komplett ohne Internet.
 
@@ -73,7 +99,7 @@ Läuft komplett ohne Internet.
 2. Das voreingestellte Modell laden:
 
    ```bash
-   ollama pull qwen3-vl:8b-instruct
+   ollama pull gemma3:12b
    ```
 
 3. Ollama laufen lassen (die App oder `ollama serve`). Der Server erwartet es unter
@@ -82,36 +108,13 @@ Läuft komplett ohne Internet.
 
 Ein anderes Modell geht auch: in der App den Chip `modell` öffnen und es auswählen.
 
-### Variante B: Claude oder eine andere OpenAI-kompatible API
-
-1. Die Vorlage kopieren:
-
-   ```bash
-   cp config.example.json config.local.json
-   ```
-
-2. In `config.local.json` den Schlüssel eintragen:
-
-   ```json
-   {
-     "lokal":  { "base": "http://localhost:11434/v1", "key": "" },
-     "claude": { "key": "sk-ant-…" },
-     "andere": { "base": "https://api.openai.com/v1", "key": "sk-…" }
-   }
-   ```
-
-   Für Claude reicht alternativ die Umgebungsvariable `ANTHROPIC_API_KEY`.
-
-3. In der App auf `modell` klicken, den Anbieter wählen und `übernehmen`.
-
-`config.local.json` steht in `.gitignore`, wird vom Server nie ausgeliefert und darf
-**nie** committet werden. Änderungen gelten ohne Neustart.
+Für einen anderen lokalen Modellserver dessen Adresse unter `lokal.base` in
+`config.local.json` eintragen. Änderungen gelten ohne Neustart.
 
 ### Prüfen, ob das Modell erreichbar ist
 
 Der Chip `modell` im Titelband ist markiert, wenn der Server läuft. Im Dialog zeigt
-die Notiz, wie viele Modelle gefunden wurden — oder warum keine. Nicht eingerichtete
-Anbieter sind ausgegraut.
+die Notiz, wie viele Modelle gefunden wurden — oder warum keine.
 
 ---
 
@@ -125,6 +128,8 @@ Anbieter sind ausgegraut.
 | Hover über einen Schnipsel | Herkunft, z. B. `#0003/7.2` |
 | `de / en / fr` | Sprache der Oberfläche und der Frage |
 | `kamera`, `ton`, `invertieren` | Kamera, Sound und Farbumkehr der Oberfläche an/aus |
+| `stimme` | Gedanken der Statue vorlesen |
+| `schließung` oder `Alt`+`Shift`+`K` | Nach Bestätigung die Originalaussagen rezitieren und die Eingabe schließen |
 
 Beim Neuladen verschwinden Blatt und Haufen; der Zähler beginnt von vorn.
 
@@ -160,7 +165,7 @@ Cache aus; Neuladen im Browser genügt.
 | Datei | Inhalt |
 | --- | --- |
 | `fragen.md` | Die Frage, je Sprache ein Abschnitt (`## Frage`, `## Frage (en)` …) |
-| `modell.md` | System-Prompt `## Gate` |
+| `modell.md` | System-Prompts `## Gate` und `## Denker` |
 | `VERFASSUNG.md` | Regelwerk der Installation |
 | `PROTOKOLL.md` | Vorlage für das System-Protokoll an der Stele |
 | `AGENTS.md` | Ausführliche Spezifikation, Code-Stil und Testliste |

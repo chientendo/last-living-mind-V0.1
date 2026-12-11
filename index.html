@@ -55,9 +55,36 @@
   .app {
     height: 100vh;
     height: 100dvh;
+    display: grid;
+    grid-template:
+      "header header" auto
+      "stage thinker" minmax(0, 1fr)
+      "terminal thinker" auto / minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .topbar { grid-area: header; }
+  .stage { grid-area: stage; }
+  .terminal { grid-area: terminal; }
+
+  /* ---------------- denker ---------------- */
+
+  .thinker {
+    grid-area: thinker;
     display: flex;
     flex-direction: column;
+    min-height: 0;
+    padding: 24px clamp(16px, 4vw, 64px);
+    gap: 16px;
+    overflow: auto;
+    border-left: 1px solid var(--line-strong);
+    background: var(--surface);
   }
+
+  .thinker header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .thinker h2 { margin: 0; color: var(--muted); font: 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+  .thinker canvas { flex: 1 1 240px; width: 100%; min-height: 160px; object-fit: contain; }
+  .thinker-thought { margin: 0; max-width: 46ch; font-size: clamp(16px, 2vw, 26px); line-height: 1.35; overflow-wrap: anywhere; }
+  .thinker-status { margin: 0; color: var(--muted); font: 11px/1.5 var(--mono); }
 
   .spacer { flex: 1; }
 
@@ -744,9 +771,9 @@
 
   @media (max-width: 760px) {
     body { overflow: auto; }
-    .app { height: auto; min-height: 100dvh; }
+    .app { display: flex; flex-direction: column; height: auto; min-height: 100dvh; }
     .stage { flex: 0 0 92vh; padding: 16px 14px 0; }
-    .terminal { position: sticky; bottom: 0; }
+    .thinker { min-height: 440px; border-left: 0; border-top: 1px solid var(--line); }
     .topbar { padding: 0 14px; gap: 6px; }
     .brand { font-size: 22px; }
     .chip { height: 28px; padding: 0 7px; font-size: 10px; }
@@ -828,6 +855,18 @@
       </form>
     </section>
 
+    <aside class="thinker" aria-labelledby="thinkerTitle">
+      <header>
+        <h2 id="thinkerTitle">der denker</h2>
+        <span class="spacer"></span>
+        <button class="chip" id="voiceBtn" type="button" aria-pressed="false"></button>
+        <button class="chip" id="closeBtn" type="button" aria-keyshortcuts="Alt+Shift+K"></button>
+      </header>
+      <canvas id="statue" width="300" height="340" role="img"></canvas>
+      <p class="thinker-thought" id="thoughtEl" aria-live="polite"></p>
+      <p class="thinker-status" id="thinkerStatusEl" role="status"></p>
+    </aside>
+
   </div>
 
   <div class="fly" id="flyLayer" aria-hidden="true"></div>
@@ -839,8 +878,6 @@
         <span class="label">anbieter</span>
         <select id="providerSelect">
           <option value="lokal">lokal (ollama / openai-kompatibel)</option>
-          <option value="claude">claude</option>
-          <option value="andere">andere api</option>
         </select>
       </label>
       <label>
@@ -887,6 +924,10 @@
   const modelInput = $('#modelInput');
   const modelList = $('#modelList');
   const modelNote = $('#modelNote');
+  const voiceBtn = $('#voiceBtn');
+  const closeBtn = $('#closeBtn');
+  const thoughtEl = $('#thoughtEl');
+  const thinkerStatusEl = $('#thinkerStatusEl');
 
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const rand = (min, max) => min + Math.random() * (max - min);
@@ -948,7 +989,7 @@
       placeholder: 'deine antwort auf die frage',
       hintTitle: 'noch kein blatt',
       hintText: 'beantworte unten die frage. wird deine aussage angenommen, wird sie gedruckt — und das alte blatt fällt als schnipsel auf den haufen.',
-      ready: 'last living mind v0.5 — bereit',
+      ready: 'last living mind v0.5.01 — bereit',
       question: (q) => `frage: ${q}`,
       intro: 'beantworte die frage und drücke ⏎. geschwärzt wird nur, was sich gegen menschen richtet.',
       gateChecking: 'prüfung …',
@@ -971,7 +1012,19 @@
       micOnline: 'spracheingabe: chrome erkennt die sprache online (google)',
       micError: (e) => `spracheingabe: ${e}`,
       micNone: 'spracheingabe nicht verfügbar',
-      langSet: (name) => `sprache: ${name}`
+      langSet: (name) => `sprache: ${name}`,
+      thinkerTitle: 'der denker',
+      statueLabel: 'Sitzende Statue, das Kinn auf die Hand gestützt',
+      voiceOn: 'stimme: an', voiceOff: 'stimme: aus',
+      close: 'schließung', closeConfirm: 'rezitation starten?',
+      thinkerWaiting: 'der denker wartet.',
+      thinkerThinking: 'der denker denkt …',
+      thinkerOffline: 'der denker braucht ein erreichbares lokales modell.',
+      thinkerNoMemory: 'gedächtnis nicht verfügbar — nur diese sitzung.',
+      thinkerNoVoice: 'keine lokale stimme verfügbar.',
+      thinkerVoiceFail: 'wiedergabe fehlgeschlagen. die schließung kann erneut gestartet werden.',
+      thinkerReciting: 'der denker spricht aus dem gedächtnis.',
+      thinkerClosed: 'die stele ist geschlossen.'
     },
     en: {
       name: 'english',
@@ -991,7 +1044,7 @@
       placeholder: 'your answer to the question',
       hintTitle: 'no sheet yet',
       hintText: 'answer the question below. if your statement is accepted, it is printed — and the old sheet falls onto the pile as confetti.',
-      ready: 'last living mind v0.5 — ready',
+      ready: 'last living mind v0.5.01 — ready',
       question: (q) => `question: ${q}`,
       intro: 'answer the question and press ⏎. only words against people are blacked out.',
       gateChecking: 'checking …',
@@ -1014,7 +1067,19 @@
       micOnline: 'speech input: chrome recognises speech online (google)',
       micError: (e) => `speech input: ${e}`,
       micNone: 'speech input unavailable',
-      langSet: (name) => `language: ${name}`
+      langSet: (name) => `language: ${name}`,
+      thinkerTitle: 'the thinker',
+      statueLabel: 'Seated statue with its chin resting on its hand',
+      voiceOn: 'voice: on', voiceOff: 'voice: off',
+      close: 'close', closeConfirm: 'start recitation?',
+      thinkerWaiting: 'the thinker is waiting.',
+      thinkerThinking: 'the thinker is thinking …',
+      thinkerOffline: 'the thinker needs a reachable local model.',
+      thinkerNoMemory: 'memory unavailable — this session only.',
+      thinkerNoVoice: 'no local voice available.',
+      thinkerVoiceFail: 'playback failed. closing can be started again.',
+      thinkerReciting: 'the thinker speaks from memory.',
+      thinkerClosed: 'the stele is closed.'
     },
     fr: {
       name: 'français',
@@ -1034,7 +1099,7 @@
       placeholder: 'ta réponse à la question',
       hintTitle: 'pas encore de feuille',
       hintText: 'réponds à la question ci-dessous. si ta réponse est acceptée, elle est imprimée — et l’ancienne feuille tombe en confettis sur le tas.',
-      ready: 'last living mind v0.5 — prêt',
+      ready: 'last living mind v0.5.01 — prêt',
       question: (q) => `question : ${q}`,
       intro: 'réponds à la question et appuie sur ⏎. seuls les mots visant des personnes sont caviardés.',
       gateChecking: 'vérification …',
@@ -1057,7 +1122,19 @@
       micOnline: 'saisie vocale : chrome reconnaît la parole en ligne (google)',
       micError: (e) => `saisie vocale : ${e}`,
       micNone: 'saisie vocale indisponible',
-      langSet: (name) => `langue : ${name}`
+      langSet: (name) => `langue : ${name}`,
+      thinkerTitle: 'le penseur',
+      statueLabel: 'Statue assise, le menton posé sur la main',
+      voiceOn: 'voix : oui', voiceOff: 'voix : non',
+      close: 'fermeture', closeConfirm: 'lancer la récitation ?',
+      thinkerWaiting: 'le penseur attend.',
+      thinkerThinking: 'le penseur réfléchit …',
+      thinkerOffline: 'le penseur a besoin d’un modèle local accessible.',
+      thinkerNoMemory: 'mémoire indisponible — cette session seulement.',
+      thinkerNoVoice: 'aucune voix locale disponible.',
+      thinkerVoiceFail: 'la lecture a échoué. la fermeture peut être relancée.',
+      thinkerReciting: 'le penseur parle de mémoire.',
+      thinkerClosed: 'la stèle est fermée.'
     }
   };
 
@@ -1849,7 +1926,7 @@
     fr: 'Selon toi, qu’est-ce qui doit mourir ?'
   };
 
-  let setup = { questions: { ...DEFAULT_QUESTIONS }, gatePrompt: '' };
+  let setup = { questions: { ...DEFAULT_QUESTIONS }, gatePrompt: '', thinkerPrompt: '' };
   let serverUp = false;
 
   function parseSections(md) {
@@ -1883,7 +1960,7 @@
       LANGS.filter((code) => code !== 'de').forEach((code) => {
         if (q[`frage (${code})`]) questions[code] = q[`frage (${code})`];
       });
-      setup = { questions, gatePrompt: m.gate || '' };
+      setup = { questions, gatePrompt: m.gate || '', thinkerPrompt: m.denker || '' };
       serverUp = location.protocol.startsWith('http');
       logLine(t('setupLoaded'), 'dim');
     } catch (err) {
@@ -1904,16 +1981,12 @@
   /* modell                                                              */
   /* ------------------------------------------------------------------ */
 
-  const PROVIDER_DEFAULT_MODEL = {
-    lokal: 'qwen3-vl:8b-instruct',
-    claude: 'claude-sonnet-5-5',
-    andere: ''
-  };
+  const PROVIDER_DEFAULT_MODEL = { lokal: 'gemma3:12b' };
 
   let modelChoice = { provider: 'lokal', model: PROVIDER_DEFAULT_MODEL.lokal };
   try {
-    const saved = JSON.parse(store.get('llm-modell', 'null'));
-    if (saved && saved.provider && saved.model) modelChoice = saved;
+    const saved = JSON.parse(store.get('llm-denker-modell', 'null'));
+    if (saved?.provider === 'lokal' && saved.model) modelChoice = saved;
   } catch (err) { /* alter wert */ }
 
   // Der Schalter in der Titelzeile zeigt das aktive Modell; die Liste kommt aus
@@ -1961,7 +2034,7 @@
     }
 
     for (const [provider, state] of Object.entries(config)) {
-      if (!state || !state.ready) continue;
+      if (provider !== 'lokal' || !state?.ready) continue;
       let models = [];
       try {
         ({ models } = await fetchJson(`/api/models?provider=${provider}`));
@@ -1990,7 +2063,7 @@
     const model = rest.join('|');
     if (!provider || !model) return;
     modelChoice = { provider, model };
-    store.set('llm-modell', JSON.stringify(modelChoice));
+    store.set('llm-denker-modell', JSON.stringify(modelChoice));
     updateModelSelect();
     logLine(t('modelSet', modelChoice.provider, modelChoice.model), 'ok');
   });
@@ -2020,7 +2093,7 @@
   modelDialog.addEventListener('close', () => {
     if (modelDialog.returnValue !== 'save' || !modelInput.value.trim()) return;
     modelChoice = { provider: providerSelect.value, model: modelInput.value.trim() };
-    store.set('llm-modell', JSON.stringify(modelChoice));
+    store.set('llm-denker-modell', JSON.stringify(modelChoice));
     updateModelSelect();
     logLine(t('modelSet', modelChoice.provider, modelChoice.model), 'ok');
   });
@@ -2047,7 +2120,7 @@
     }
   }
 
-  async function callModel(system, user) {
+  async function callModel(system, user, json = true) {
     const data = await fetchJson('/api/llm', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -2056,7 +2129,7 @@
         model: modelChoice.model,
         system,
         messages: [{ role: 'user', content: user }],
-        json: true
+        json
       })
     });
     return data.text || '';
@@ -2238,6 +2311,284 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* denker: statue, gedächtnis und stimme                                */
+  /* ------------------------------------------------------------------ */
+
+  const THINK_INTERVAL_MS = 45000;
+  const CLOSE_CONFIRM_MS = 5000;
+  const SPEECH_TIMEOUT_MS = 45000;
+  const MEMORY_CONTEXT_SIZE = 5;
+  const THOUGHT_MAX_LENGTH = 620;
+  const MEMORY_DB = 'last-living-mind-denker';
+  const MEMORY_STORE = 'gedaechtnis';
+  const STATUE_DOT_STEP = 3;
+
+  let memory = [];
+  const reactions = [];
+  let memoryDb = null;
+  let thought = null;
+  let finishSpeech = null;
+  let thinkTimer = null;
+  let closeTimer = null;
+  let thinkerState = 'thinkerWaiting';
+  let thinking = false;
+  let memoryReadyForClosing = false;
+  let voiceOn = false;
+  let closing = false;
+  let closed = false;
+
+  function drawStatue() {
+    const canvasEl = $('#statue');
+    const ctx = canvasEl.getContext('2d', { willReadFrequently: true });
+    const { width, height } = canvasEl;
+    const layers = [
+      ['#b2aea4', 'M49 288 L84 265 L217 265 L247 287 L239 310 L55 310Z'],
+      ['#827b6a', 'M62 275 L84 238 L199 233 L225 278 L212 292 L68 292Z'],
+      ['#534d40', 'M76 249 Q65 218 79 183 Q88 158 120 162 L167 163 Q196 179 191 206 L181 240 L188 264 L205 277 L196 284 L160 284 Q153 280 153 261 L153 218 L124 224 Q108 247 80 255Z'],
+      ['#70664f', 'M152 71 Q133 59 123 31 Q113 17 94 22 Q74 23 73 43 L76 63 L69 74 L79 80 L80 91 Q88 104 104 100 L112 116 Q92 134 92 155 Q92 193 131 203 Q162 205 178 179 Q198 151 182 103 Q172 81 152 71Z'],
+      ['#a59a80', 'M80 48 Q74 34 92 28 Q105 24 115 33 L121 54 Q110 43 103 55 L98 73 L84 77 L76 73 L82 64Z M130 77 Q163 69 175 108 Q182 131 173 148 Q157 154 151 127 Q147 106 125 96Z'],
+      ['#463f33', 'M108 101 Q126 97 142 122 Q154 151 168 164 Q164 192 137 192 Q121 189 111 169 L95 140Z'],
+      ['#958870', 'M112 102 Q112 89 99 84 L91 84 L82 80 Q76 81 78 87 L87 96 Q86 107 97 111 L104 114 Q108 134 114 156 Q121 181 134 182 Q149 181 143 163 Q124 127 112 102Z'],
+      ['#8d8065', 'M144 182 Q166 171 182 186 Q197 198 180 215 Q167 225 160 249 L155 263 Q142 260 145 241 L149 216 Q126 222 113 210Z'],
+      ['#a3977e', 'M88 173 Q110 162 122 185 Q129 199 113 218 L99 248 L111 268 L103 277 L73 276 Q63 272 70 263 L80 248 Q72 226 77 201 Q78 183 88 173Z'],
+      ['#504738', 'M76 241 Q94 231 98 217 Q99 234 90 253 L102 270 L91 273 L72 271 L83 253Z']
+    ];
+    layers.forEach(([color, path]) => {
+      ctx.fillStyle = color;
+      ctx.fill(new Path2D(path));
+    });
+
+    const pixels = ctx.getImageData(0, 0, width, height).data;
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = '#211e19';
+    for (let y = 0; y < height; y += STATUE_DOT_STEP) {
+      for (let x = 0; x < width; x += STATUE_DOT_STEP) {
+        const pixel = (y * width + x) * 4;
+        if (!pixels[pixel + 3]) continue;
+        const size = STATUE_DOT_STEP * (1 - pixels[pixel] / 310);
+        ctx.fillRect(x + (STATUE_DOT_STEP - size) / 2, y, size, size);
+      }
+    }
+  }
+
+  async function loadMemory() {
+    try {
+      memoryDb = await new Promise((resolve, reject) => {
+        const request = indexedDB.open(MEMORY_DB, 1);
+        request.onupgradeneeded = () => request.result.createObjectStore(MEMORY_STORE, { autoIncrement: true });
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+        request.onblocked = () => reject(new Error('gedächtnis blockiert'));
+      });
+      const records = await new Promise((resolve, reject) => {
+        const request = memoryDb.transaction(MEMORY_STORE).objectStore(MEMORY_STORE).getAll();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      memory = records;
+      thought = records.findLast((record) => record.kind === 'thought') || null;
+    } catch (err) {
+      memoryDb?.close();
+      memoryDb = null;
+      logLine(t('thinkerNoMemory'), 'warn');
+    } finally {
+      memoryReadyForClosing = true;
+      renderThinker();
+    }
+  }
+
+  async function remember(record) {
+    memory.push(record);
+    if (!memoryDb) return;
+    try {
+      await new Promise((resolve, reject) => {
+        const tx = memoryDb.transaction(MEMORY_STORE, 'readwrite');
+        tx.oncomplete = resolve;
+        tx.onabort = () => reject(tx.error);
+        tx.objectStore(MEMORY_STORE).add(record);
+      });
+    } catch (err) {
+      memoryDb?.close();
+      memoryDb = null;
+      logLine(t('thinkerNoMemory'), 'warn');
+    }
+  }
+
+  function renderThinker() {
+    $('#thinkerTitle').textContent = t('thinkerTitle');
+    $('#statue').setAttribute('aria-label', t('statueLabel'));
+    thoughtEl.textContent = closing || closed ? '' : thought?.text || '';
+    thoughtEl.lang = thought?.lang || lang;
+    thinkerStatusEl.textContent = t(thinkerState);
+    voiceBtn.textContent = t(voiceOn ? 'voiceOn' : 'voiceOff');
+    voiceBtn.setAttribute('aria-pressed', String(voiceOn));
+    voiceBtn.classList.toggle('on', voiceOn);
+    voiceBtn.disabled = closing || closed;
+    closeBtn.textContent = t(closeTimer ? 'closeConfirm' : 'close');
+    closeBtn.classList.toggle('warn', !!closeTimer);
+    closeBtn.disabled = !memoryReadyForClosing || closing || closed;
+  }
+
+  function findLocalVoice(language) {
+    const voices = window.speechSynthesis?.getVoices().filter((voice) => voice.localService) || [];
+    return voices.find((voice) => voice.lang.toLowerCase().startsWith(language)) || voices[0];
+  }
+
+  function speakRecord(record) {
+    const voice = findLocalVoice(record.lang);
+    if (!voice) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      const utterance = new SpeechSynthesisUtterance(record.text);
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
+      const finish = (played) => {
+        clearTimeout(timeout);
+        utterance.onend = utterance.onerror = null;
+        finishSpeech = null;
+        resolve(played);
+      };
+      const timeout = setTimeout(() => {
+        finish(false);
+        window.speechSynthesis.cancel();
+      }, SPEECH_TIMEOUT_MS);
+      utterance.onend = () => finish(true);
+      utterance.onerror = () => finish(false);
+      finishSpeech = finish;
+      try { window.speechSynthesis.speak(utterance); } catch (err) { finish(false); }
+    });
+  }
+
+  function stopThinkerSpeech() {
+    finishSpeech?.(false);
+    window.speechSynthesis?.cancel();
+  }
+
+  function speakThought() {
+    if (!voiceOn || !thought || closing || closed) return;
+    stopThinkerSpeech();
+    void speakRecord(thought);
+  }
+
+  voiceBtn.addEventListener('click', () => {
+    if (!voiceOn && !findLocalVoice(lang)) {
+      logLine(t('thinkerNoVoice'), 'warn');
+      return;
+    }
+    voiceOn = !voiceOn;
+    if (voiceOn) speakThought();
+    else stopThinkerSpeech();
+    renderThinker();
+  });
+
+  function scheduleThinker(delay = THINK_INTERVAL_MS) {
+    clearTimeout(thinkTimer);
+    if (!closing && !closed && !thinking) thinkTimer = setTimeout(runThinker, delay);
+  }
+
+  async function runThinker() {
+    if (closing || closed || thinking) return;
+    if (busy) {
+      scheduleThinker();
+      return;
+    }
+    const reaction = reactions.shift() || null;
+    const language = lang;
+    const model = modelChoice.model;
+    thinking = true;
+    thinkerState = 'thinkerThinking';
+    renderThinker();
+
+    try {
+      if (!serverUp || !setup.thinkerPrompt) throw new Error('kein lokales modell');
+      const context = (kind) => memory.filter((record) => record.kind === kind && record !== reaction)
+        .slice(-MEMORY_CONTEXT_SIZE).map((record) => record.text);
+      const reply = await callModel(setup.thinkerPrompt, JSON.stringify({
+        frage: currentQuestion(),
+        sprache: t('name'),
+        neue_aussage: reaction?.text ?? null,
+        erinnerte_aussagen: context('statement'),
+        eigene_gedanken: context('thought')
+      }), false);
+      if (closing || closed) return;
+      if (language !== lang || model !== modelChoice.model) {
+        if (reaction) reactions.unshift(reaction);
+        return;
+      }
+      if (!reaction && (busy || reactions.length)) return;
+      let text = reply.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+      if (!text || /^<think>/i.test(text)) throw new Error('kein gedanke');
+      if (text.length > THOUGHT_MAX_LENGTH) {
+        const excerpt = text.slice(0, THOUGHT_MAX_LENGTH);
+        text = excerpt.match(/^.*[.!?](?=\s|$)/s)?.[0] || `${excerpt.trimEnd()} …`;
+      }
+      thought = { kind: 'thought', text, lang: language };
+      thinkerState = 'thinkerWaiting';
+      renderThinker();
+      speakThought();
+      await remember(thought);
+    } catch (err) {
+      if (!closing && !closed) thinkerState = 'thinkerOffline';
+    } finally {
+      thinking = false;
+      if (thinkerState === 'thinkerThinking') thinkerState = 'thinkerWaiting';
+      renderThinker();
+      scheduleThinker(reactions.length && !busy ? 0 : THINK_INTERVAL_MS);
+    }
+  }
+
+  function disarmClosing() {
+    clearTimeout(closeTimer);
+    closeTimer = null;
+    renderThinker();
+  }
+
+  async function handleClosing() {
+    if (!memoryReadyForClosing || busy || closing || closed) return;
+    if (!closeTimer) {
+      closeTimer = setTimeout(disarmClosing, CLOSE_CONFIRM_MS);
+      renderThinker();
+      return;
+    }
+    disarmClosing();
+    const statements = memory.filter((record) => record.kind === 'statement');
+    if (statements.length && !findLocalVoice(lang)) {
+      thinkerState = 'thinkerNoVoice';
+      renderThinker();
+      return;
+    }
+    closing = true;
+    clearTimeout(thinkTimer);
+    stopThinkerSpeech();
+    setInputLocked(true);
+    thinkerState = 'thinkerReciting';
+    renderThinker();
+
+    let played = true;
+    for (const statement of statements) {
+      played = await speakRecord(statement);
+      if (!played) break;
+    }
+    closing = false;
+    closed = played;
+    thinkerState = closed ? 'thinkerClosed' : 'thinkerVoiceFail';
+    renderThinker();
+    if (!closed) {
+      setInputLocked(false);
+      scheduleThinker();
+    }
+  }
+
+  closeBtn.addEventListener('click', handleClosing);
+  document.addEventListener('keydown', (event) => {
+    const closeKey = event.code === 'KeyK' || event.key.toLowerCase() === 'k';
+    if (!event.repeat && event.altKey && event.shiftKey && closeKey && !modelDialog.open) {
+      event.preventDefault();
+      void handleClosing();
+    }
+    if (closeTimer && event.key === 'Escape') disarmClosing();
+  });
+
+  /* ------------------------------------------------------------------ */
   /* sprache: umschalten                                                 */
   /* ------------------------------------------------------------------ */
 
@@ -2247,7 +2598,7 @@
     langBtn.title = LANGS.join(' / ');
     $('#termTitle').textContent = t('termTitle');
     $('#termHint').textContent = t('termHint');
-    ps1El.textContent = busy ? t('ps1Busy') : t('ps1');
+    ps1El.textContent = input.disabled ? t('ps1Busy') : t('ps1');
     input.placeholder = t('placeholder');
     micBtn.textContent = t('speak');
     if (hint.isConnected) {
@@ -2259,6 +2610,7 @@
     updateCamBtn();
     updateModelSelect();
     showQuestion();
+    renderThinker();
   }
 
   langBtn.addEventListener('click', () => {
@@ -2285,7 +2637,7 @@
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || closing || closed) return;
 
     const text = input.value.trim();
     if (!text) {
@@ -2294,6 +2646,8 @@
     }
 
     const via = spokenInput ? 'mikrofon' : 'tastatur';
+    const language = lang;
+    disarmClosing();
     busy = true;
     input.value = '';
     spokenInput = false;
@@ -2304,7 +2658,7 @@
     // Modell antwortet.
     const photoReady = captureAtSubmit();
 
-    await setupReady;
+    await Promise.all([setupReady, memoryReady]);
 
     const gate = await checkStatement(text);
 
@@ -2337,11 +2691,14 @@
       photo
     });
     currentNote = note;
+    const statement = { kind: 'statement', text, lang: language };
+    const saved = remember(statement);
+    reactions.push(statement);
 
     await printNote(note);
     logLine(t('printed', note.dataset.no, dateStr(stamp), timeStr(stamp)), 'ok');
 
-    await landed;
+    await Promise.all([landed, saved]);
     if (previous) logLine(t('onPile', previous.dataset.no, SHRED_COLS * BAND_COUNT), 'dim');
 
     finishTurn();
@@ -2350,6 +2707,7 @@
   function finishTurn() {
     busy = false;
     setInputLocked(false);
+    if (reactions.length) scheduleThinker(0);
   }
 
   /* ------------------------------------------------------------------ */
@@ -2357,6 +2715,7 @@
   /* ------------------------------------------------------------------ */
 
   applyLanguage();
+  drawStatue();
   pileEl.style.setProperty('--shred-cols', String(SHRED_COLS));
   logLine(t('ready'), 'ok');
 
@@ -2364,6 +2723,8 @@
     logLine(t('question', currentQuestion()), 'dim');
     logLine(t('intro'), 'dim');
   });
+  const memoryReady = loadMemory();
+  Promise.all([setupReady, memoryReady]).then(() => scheduleThinker(0));
 
   form.addEventListener('submit', handleSubmit);
 
