@@ -27,6 +27,7 @@
     --sh-h: calc(28px + var(--sh-body));
     --pile-h: clamp(104px, 18vh, 180px);
     --strip-w: clamp(150px, 24cqw, 250px);
+    --shred-w: calc(var(--strip-w) / var(--shred-cols));
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -195,9 +196,6 @@
     color: var(--ink);
   }
 
-  /* Im Archiv dieselbe Frage, mit Luft zum Kopf des Boards. */
-  .board-question { margin: 0; padding: 24px 24px 0; }
-
   .rig {
     position: relative;
     z-index: 4;
@@ -359,8 +357,7 @@
     transition: transform 1.1s cubic-bezier(.45, 0, .2, 1);
   }
 
-  .note.flipped .card,
-  .collage-card.flipped .card { transform: rotateY(180deg); }
+  .note.flipped .card { transform: rotateY(180deg); }
 
   .face {
     backface-visibility: hidden;
@@ -524,10 +521,10 @@
 
   .pile-strip {
     position: absolute;
-    left: calc(var(--x) * (100% - var(--strip-w)));
+    left: calc(var(--x) * (100% - var(--shred-w)));
     top: calc(var(--y) * (100% - var(--strip-w) * .14142));
-    width: var(--strip-w);
-    container-type: inline-size;
+    width: var(--shred-w);
+    height: calc(var(--strip-w) * .14142);
     background: var(--paper);
     box-shadow: inset 0 0 0 1px var(--line), 0 1px 3px rgba(0, 0, 0, .18);
     transform: rotate(var(--r));
@@ -552,11 +549,6 @@
 
   .pile-strip:hover { z-index: 999; }
   .pile-strip:hover::after { opacity: 1; }
-
-  .pile-strip.hl {
-    z-index: 998;
-    outline: 2px solid var(--accent);
-  }
 
   /* ---------------- schnitt ---------------- */
 
@@ -686,176 +678,6 @@
   #input:disabled { opacity: .4; }
 
 
-  /* ---------------- archiv-board ---------------- */
-
-  .board {
-    position: fixed;
-    top: 56px;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 24;
-    display: flex;
-    flex-direction: column;
-    background: var(--bg);
-  }
-
-  .board-head {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    height: 64px;
-    padding: 0 24px;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .board-title {
-    margin: 0;
-    font-family: var(--display);
-    font-size: 34px;
-    font-weight: 400;
-    line-height: 1;
-    color: var(--ink);
-  }
-
-  .board-count {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-
-  .board-search {
-    width: 200px;
-    height: 30px;
-    padding: 0 2px;
-    border: 0;
-    border-bottom: 1px solid var(--accent);
-    outline: 0;
-    background: transparent;
-    font-family: var(--mono);
-    font-size: 13px;
-  }
-
-  .board-search::placeholder { color: var(--muted); }
-
-  .board-view {
-    position: relative;
-    flex: 1 1 auto;
-    overflow: hidden;
-    cursor: grab;
-    touch-action: none;
-  }
-
-  .board-view.dragging { cursor: grabbing; }
-
-  .board-plane {
-    position: absolute;
-    left: 0;
-    top: 0;
-    display: grid;
-    grid-template-columns: repeat(var(--cols, 1), 260px);
-    gap: 64px 56px;
-    padding: 48px;
-    transform-origin: 0 0;
-  }
-
-  .board-empty { color: var(--muted); }
-
-  .band-box {
-    position: relative;
-    container-type: inline-size;
-    background: var(--paper);
-  }
-
-  .collage {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 52px;
-    column-gap: 8px;
-    row-gap: 6px;
-  }
-
-  .collage.glued { animation: glue .35s ease-out both; }
-
-  @keyframes glue {
-    from { opacity: 0; transform: translateY(-6px); }
-    to { opacity: 1; transform: none; }
-  }
-
-  .collage-head {
-    grid-column: 1 / -1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    font-family: var(--mono);
-    font-size: 9px;
-    color: var(--muted);
-  }
-
-  .collage-head .chip { height: 24px; padding: 0 8px; font-size: 10px; }
-
-  .collage-card {
-    padding: 0 6px;
-    perspective: 1400px;
-    cursor: pointer;
-  }
-
-  .collage-front { box-shadow: 0 10px 24px rgba(0, 0, 0, .1); }
-
-  .collage-back {
-    position: absolute;
-    inset: 0;
-    transform: rotateY(180deg);
-  }
-
-  .collage-row::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 1px;
-    background: var(--line-strong);
-  }
-
-  .collage-row:first-child::after { display: none; }
-
-  .collage-back .collage-row::after { background: rgba(255, 255, 255, .6); }
-
-  .slice { height: 14.142cqw; }
-
-  .slice img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .collage-labels {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .collage-labels span {
-    flex: 1 1 0;
-    display: flex;
-    align-items: center;
-    font-family: var(--mono);
-    font-size: 8px;
-    color: var(--muted);
-    cursor: pointer;
-    user-select: none;
-  }
-
-  .collage-row.hl {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-  }
-
-  .collage-labels .hl { color: var(--accent); }
-
   /* ---------------- modell-dialog ---------------- */
 
   dialog {
@@ -933,22 +755,18 @@
     .term-bar, .prompt { padding-left: 14px; padding-right: 14px; }
     .term-hint { display: none; }
     #input { font-size: 16px; }
-    .board-head { gap: 10px; padding: 0 14px; }
-    .board-search { width: 120px; }
   }
 
-  /* Umkehrung nur für die Oberfläche: Papier (Blatt, Streifen, Collagen) wird
+  /* Umkehrung nur für die Oberfläche: Papier (Blatt, Schnipsel) wird
      zurückgedreht und bleibt schwarz auf weiß. */
   html.inverted { filter: invert(1); }
   html.inverted .hint,
   html.inverted .note,
   html.inverted .pile,
-  html.inverted .fly,
-  html.inverted .collage-card { filter: invert(1); }
+  html.inverted .fly { filter: invert(1); }
 
   @media (prefers-reduced-motion: reduce) {
     .card { transition-duration: .01ms; }
-    .collage.glued { animation: none; }
   }
 </style>
 </head>
@@ -959,7 +777,6 @@
       <div class="brand">last living mind</div>
       <div class="spacer"></div>
       <div class="cam" id="cam"><video id="video" playsinline muted autoplay></video></div>
-      <button class="chip" id="archiveBtn" type="button">archiv</button>
       <button class="chip" id="langBtn" type="button">de</button>
       <select class="chip pick" id="modelSelect" aria-label="modell" title="modell wechseln"></select>
       <button class="chip" id="camBtn" type="button">kamera</button>
@@ -975,7 +792,7 @@
           <div class="shredder" id="shredder">
             <div class="sh-cap">
               <span class="led" aria-hidden="true"></span>
-              <span class="sh-brand">stele / drucker / schneider</span>
+              <span class="sh-brand">stele / drucker / schredder</span>
             </div>
             <div class="sh-body">
               <div class="sh-vents" aria-hidden="true"></div>
@@ -1012,20 +829,6 @@
     </section>
 
   </div>
-
-  <section class="board" id="boardEl" hidden>
-    <div class="board-head">
-      <h2 class="board-title" id="boardTitle"></h2>
-      <span class="board-count" id="boardCount"></span>
-      <span class="spacer"></span>
-      <input class="board-search" id="searchInput" type="search" spellcheck="false" autocomplete="off" />
-      <button class="chip" id="resetBtn" type="button"></button>
-    </div>
-    <h2 class="headline board-question" id="boardQuestionEl"></h2>
-    <div class="board-view" id="boardView">
-      <div class="board-plane" id="boardPlane"></div>
-    </div>
-  </section>
 
   <div class="fly" id="flyLayer" aria-hidden="true"></div>
 
@@ -1074,17 +877,10 @@
   const soundBtn = $('#soundBtn');
   const invertBtn = $('#invertBtn');
   const langBtn = $('#langBtn');
-  const archiveBtn = $('#archiveBtn');
   const micBtn = $('#micBtn');
   const flash = $('#flash');
   const questionEl = $('#questionEl');
   const pileEl = $('#pileEl');
-  const boardEl = $('#boardEl');
-  const boardView = $('#boardView');
-  const boardPlane = $('#boardPlane');
-  const boardCountEl = $('#boardCount');
-  const searchInput = $('#searchInput');
-  const resetBtn = $('#resetBtn');
   const modelSelect = $('#modelSelect');
   const modelDialog = $('#modelDialog');
   const providerSelect = $('#providerSelect');
@@ -1094,7 +890,6 @@
 
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const rand = (min, max) => min + Math.random() * (max - min);
-  const pick = (list) => list[Math.floor(Math.random() * list.length)];
   const p2 = (n) => String(n).padStart(2, '0');
   const dateStr = (d) => `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()}`;
   const timeStr = (d) => `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
@@ -1109,7 +904,6 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let noteCount = 0;
-  let collageCount = 0;
   let currentNote = null;
   let busy = false;
 
@@ -1139,7 +933,6 @@
     de: {
       name: 'deutsch',
       speech: 'de-DE',
-      archive: 'archiv',
       model: 'modell',
       modelConfig: 'anbieter & schlüssel …',
       camOn: 'kamera: an',
@@ -1154,16 +947,8 @@
       ps1Busy: 'druck',
       placeholder: 'deine antwort auf die frage',
       hintTitle: 'noch kein blatt',
-      hintText: 'beantworte unten die frage. wird deine aussage angenommen, wird sie gedruckt — und das alte blatt fällt in zehn streifen auf den haufen.',
-      boardCount: (c, l) => `${c} collagen · ${l} streifen im haufen`,
-      search: 'id suchen, z. b. 3',
-      reset: 'archiv: leeren',
-      resetConfirm: 'wirklich leeren?',
-      noCollages: 'noch keine collagen. ab dem zweiten schnitt wird geklebt.',
-      collageBy: { modell: 'ki-auswahl', zufall: 'zufall' },
-      save: 'speichern',
-      flip: 'klicken zum wenden',
-      ready: 'last living mind v0.3 — bereit',
+      hintText: 'beantworte unten die frage. wird deine aussage angenommen, wird sie gedruckt — und das alte blatt fällt als schnipsel auf den haufen.',
+      ready: 'last living mind v0.5 — bereit',
       question: (q) => `frage: ${q}`,
       intro: 'beantworte die frage und drücke ⏎. geschwärzt wird nur, was sich gegen menschen richtet.',
       gateChecking: 'prüfung …',
@@ -1171,21 +956,13 @@
       redacted: (n) => `geschwärzt: ${n} stellen`,
       redactedLog: (n) => `${n} stellen auf dem blatt geschwärzt — die aussage wird gedruckt.`,
       setupLoaded: 'fragen.md und modell.md geladen',
-      setupFallback: 'ohne server: eingebaute frage, collagen per zufall',
-      archiveLoaded: (l, c) => `archiv geladen — ${l} streifen im haufen, ${c} collagen`,
-      archiveNoStore: 'archiv: kein speicher — gilt nur für diese sitzung',
-      archiveSaveFail: 'archiv: speichern fehlgeschlagen',
-      archiveCleared: 'archiv geleert',
+      setupFallback: 'ohne server: eingebaute frage, ohne schwärzung',
       modelSet: (p, m) => `modell: ${p} / ${m}`,
       modelDown: (msg) => `modell nicht erreichbar: ${msg}`,
       modelBad: (n) => `modell: antwort unbrauchbar (versuch ${n})`,
       cutting: (id) => `notiz #${id} wird geschnitten — klinge von unten nach oben`,
       printed: (id, d, tm) => `notiz #${id} gedruckt — ${d}, ${tm}`,
-      onPile: (id) => `10 streifen von #${id} auf dem haufen`,
-      collageAsk: 'collage: das modell wählt die streifen …',
-      collageGlued: (id, how, src) => `collage #${id} geklebt (${how}) — aus ${src}`,
-      posterSaved: (id, f) => `poster #${id} gespeichert — ${f} (2 seiten, a2)`,
-      posterFail: (id) => `poster #${id} konnte nicht gespeichert werden`,
+      onPile: (id, n) => `${n} schnipsel von #${id} auf dem haufen`,
       camAsk: 'kamera wird angefragt …',
       camNone: 'dieser browser gibt keine kamera frei — es wird ein phantom-porträt',
       camLive: 'kamera aktiv — dein gesicht kommt auf das blatt',
@@ -1199,7 +976,6 @@
     en: {
       name: 'english',
       speech: 'en-US',
-      archive: 'archive',
       model: 'model',
       modelConfig: 'provider & keys …',
       camOn: 'camera: on',
@@ -1214,16 +990,8 @@
       ps1Busy: 'printing',
       placeholder: 'your answer to the question',
       hintTitle: 'no sheet yet',
-      hintText: 'answer the question below. if your statement is accepted, it is printed — and the old sheet falls onto the pile in ten strips.',
-      boardCount: (c, l) => `${c} collages · ${l} strips on the pile`,
-      search: 'search id, e.g. 3',
-      reset: 'clear archive',
-      resetConfirm: 'really clear?',
-      noCollages: 'no collages yet. gluing starts with the second cut.',
-      collageBy: { modell: 'ai selection', zufall: 'random' },
-      save: 'save',
-      flip: 'click to flip',
-      ready: 'last living mind v0.3 — ready',
+      hintText: 'answer the question below. if your statement is accepted, it is printed — and the old sheet falls onto the pile as confetti.',
+      ready: 'last living mind v0.5 — ready',
       question: (q) => `question: ${q}`,
       intro: 'answer the question and press ⏎. only words against people are blacked out.',
       gateChecking: 'checking …',
@@ -1231,21 +999,13 @@
       redacted: (n) => `blacked out: ${n} spots`,
       redactedLog: (n) => `${n} spots blacked out on the sheet — the statement is printed.`,
       setupLoaded: 'fragen.md and modell.md loaded',
-      setupFallback: 'no server: built-in question, random collages',
-      archiveLoaded: (l, c) => `archive loaded — ${l} strips on the pile, ${c} collages`,
-      archiveNoStore: 'archive: no storage — kept for this session only',
-      archiveSaveFail: 'archive: saving failed',
-      archiveCleared: 'archive cleared',
+      setupFallback: 'no server: built-in question, redaction off',
       modelSet: (p, m) => `model: ${p} / ${m}`,
       modelDown: (msg) => `model unreachable: ${msg}`,
       modelBad: (n) => `model: unusable reply (attempt ${n})`,
       cutting: (id) => `sheet #${id} is being cut — blade from bottom to top`,
       printed: (id, d, tm) => `sheet #${id} printed — ${d}, ${tm}`,
-      onPile: (id) => `10 strips of #${id} on the pile`,
-      collageAsk: 'collage: the model picks the strips …',
-      collageGlued: (id, how, src) => `collage #${id} glued (${how}) — from ${src}`,
-      posterSaved: (id, f) => `poster #${id} saved — ${f} (2 pages, a2)`,
-      posterFail: (id) => `poster #${id} could not be saved`,
+      onPile: (id, n) => `${n} shreds of #${id} on the pile`,
       camAsk: 'requesting camera …',
       camNone: 'this browser offers no camera — using a phantom portrait',
       camLive: 'camera on — your face goes on the sheet',
@@ -1259,7 +1019,6 @@
     fr: {
       name: 'français',
       speech: 'fr-FR',
-      archive: 'archives',
       model: 'modèle',
       modelConfig: 'fournisseur et clés …',
       camOn: 'caméra : oui',
@@ -1274,16 +1033,8 @@
       ps1Busy: 'impression',
       placeholder: 'ta réponse à la question',
       hintTitle: 'pas encore de feuille',
-      hintText: 'réponds à la question ci-dessous. si ta réponse est acceptée, elle est imprimée — et l’ancienne feuille tombe en dix bandes sur le tas.',
-      boardCount: (c, l) => `${c} collages · ${l} bandes sur le tas`,
-      search: 'chercher un id, p. ex. 3',
-      reset: 'vider les archives',
-      resetConfirm: 'vraiment vider ?',
-      noCollages: 'pas encore de collages. le collage commence à la deuxième coupe.',
-      collageBy: { modell: 'choix de l’ia', zufall: 'hasard' },
-      save: 'enregistrer',
-      flip: 'cliquer pour retourner',
-      ready: 'last living mind v0.3 — prêt',
+      hintText: 'réponds à la question ci-dessous. si ta réponse est acceptée, elle est imprimée — et l’ancienne feuille tombe en confettis sur le tas.',
+      ready: 'last living mind v0.5 — prêt',
       question: (q) => `question : ${q}`,
       intro: 'réponds à la question et appuie sur ⏎. seuls les mots visant des personnes sont caviardés.',
       gateChecking: 'vérification …',
@@ -1291,21 +1042,13 @@
       redacted: (n) => `caviardé : ${n} passages`,
       redactedLog: (n) => `${n} passages caviardés sur la feuille — la réponse est imprimée.`,
       setupLoaded: 'fragen.md et modell.md chargés',
-      setupFallback: 'sans serveur : question intégrée, l’opérateur décide (o/n), collages au hasard',
-      archiveLoaded: (l, c) => `archives chargées — ${l} bandes sur le tas, ${c} collages`,
-      archiveNoStore: 'archives : pas de stockage — valables pour cette session seulement',
-      archiveSaveFail: 'archives : échec de l’enregistrement',
-      archiveCleared: 'archives vidées',
+      setupFallback: 'sans serveur : question intégrée, caviardage désactivé',
       modelSet: (p, m) => `modèle : ${p} / ${m}`,
       modelDown: (msg) => `modèle injoignable : ${msg}`,
       modelBad: (n) => `modèle : réponse inutilisable (essai ${n})`,
       cutting: (id) => `feuille #${id} en coupe — lame de bas en haut`,
       printed: (id, d, tm) => `feuille #${id} imprimée — ${d}, ${tm}`,
-      onPile: (id) => `10 bandes de #${id} sur le tas`,
-      collageAsk: 'collage : le modèle choisit les bandes …',
-      collageGlued: (id, how, src) => `collage #${id} collé (${how}) — de ${src}`,
-      posterSaved: (id, f) => `affiche #${id} enregistrée — ${f} (2 pages, a2)`,
-      posterFail: (id) => `affiche #${id} n’a pas pu être enregistrée`,
+      onPile: (id, n) => `${n} confettis de #${id} sur le tas`,
       camAsk: 'demande de la caméra …',
       camNone: 'ce navigateur ne donne pas de caméra — portrait fantôme',
       camLive: 'caméra active — ton visage va sur la feuille',
@@ -1614,21 +1357,6 @@
     ctx.putImageData(image, 0, 0);
   }
 
-  // Zehn waagerechte Scheiben: jeder Streifen trägt ein Zehntel des Gesichts.
-  function sliceIntoBands(canvas) {
-    const slices = [];
-    for (let i = 0; i < BAND_COUNT; i++) {
-      const y0 = Math.round(i * canvas.height / BAND_COUNT);
-      const y1 = Math.round((i + 1) * canvas.height / BAND_COUNT);
-      const part = document.createElement('canvas');
-      part.width = canvas.width;
-      part.height = y1 - y0;
-      part.getContext('2d').drawImage(canvas, 0, y0, canvas.width, y1 - y0, 0, 0, canvas.width, y1 - y0);
-      slices.push(part.toDataURL('image/jpeg', 0.8));
-    }
-    return slices;
-  }
-
   function capturePhoto() {
     const canvas = document.createElement('canvas');
     canvas.width = PHOTO_W;
@@ -1642,10 +1370,7 @@
     }
 
     applyMonochrome(ctx, PHOTO_W, PHOTO_H);
-    return {
-      full: canvas.toDataURL('image/jpeg', 0.86),
-      slices: sliceIntoBands(canvas)
-    };
+    return canvas.toDataURL('image/jpeg', 0.86);
   }
 
   /* ------------------------------------------------------------------ */
@@ -1774,23 +1499,7 @@
     return box;
   }
 
-  function stripsFromNote(data) {
-    return data.lines.map((line, pos) => ({
-      id: `${data.id}-${pos}`,
-      noteId: data.id,
-      stamp: data.stamp,
-      textLength: data.textLength,
-      previousId: data.previousId,
-      via: data.via,
-      scale: data.scale,
-      pos,
-      line,
-      slice: data.slices[pos]
-    }));
-  }
-
-
-  // Ein Band ist die Einheit für Blatt, Streifen und Collage.
+  // Ein Band ist die Einheit für Blatt und animierten Schnipsel.
   function renderBand(strip) {
     const band = document.createElement('div');
     band.className = 'band';
@@ -1841,14 +1550,15 @@
     const el = document.createElement('article');
     el.className = 'note';
     el.dataset.no = data.id;
-    el.noteData = data;
 
     const card = document.createElement('div');
     card.className = 'card';
 
     const front = document.createElement('div');
     front.className = 'face front';
-    stripsFromNote(data).forEach((strip) => front.appendChild(renderBand(strip)));
+    data.lines.forEach((line, pos) => {
+      front.appendChild(renderBand({ ...data, noteId: data.id, pos, line }));
+    });
     front.appendChild(renderMarks());
 
     const back = document.createElement('div');
@@ -1945,28 +1655,31 @@
   /* schneiden                                                           */
   /* ------------------------------------------------------------------ */
 
-  // Das Blatt bleibt stehen; die Klinge fährt von unten nach oben, hält an jeder
-  // Fuge und lässt das Band darunter auf den Haufen fallen.
+  // Die Klinge fährt von unten nach oben und löst je Band sechs Schnipsel.
+  const SHRED_COLS = 6;
   const BLADE_STEP_MS = 180;
   const BLADE_PAUSE_MS = 110;
   const BLADE_OVERHANG = 10;
   const FALL_MS = 760;
 
-  function createPiece(noteEl, rect, pos, bandH) {
+  // Ein Schnipsel ist ein Fenster der Breite 1/SHRED_COLS auf ein ganzes Band;
+  // das Band bleibt in voller Breite darunter, damit die Schrift stimmt.
+  function createPiece(noteEl, rect, pos, col, bandH) {
+    const colW = rect.width / SHRED_COLS;
     const piece = document.createElement('div');
     piece.className = 'piece';
-    piece.style.left = rect.left + 'px';
+    piece.style.left = (rect.left + col * colW) + 'px';
     piece.style.top = (rect.top + pos * bandH) + 'px';
-    piece.style.width = rect.width + 'px';
+    piece.style.width = colW + 'px';
     piece.style.height = bandH + 'px';
 
-    const sheet = document.createElement('div');
-    sheet.className = 'piece-sheet';
-    sheet.style.width = rect.width + 'px';
-    sheet.style.top = (-pos * bandH) + 'px';
-    sheet.appendChild(noteEl.querySelector('.front').cloneNode(true));
+    const cropEl = document.createElement('div');
+    cropEl.className = 'piece-sheet';
+    cropEl.style.width = rect.width + 'px';
+    cropEl.style.left = (-col * colW) + 'px';
+    cropEl.appendChild(noteEl.querySelector('.front').children[pos].cloneNode(true));
 
-    piece.appendChild(sheet);
+    piece.appendChild(cropEl);
     flyLayer.appendChild(piece);
     return piece;
   }
@@ -2001,7 +1714,6 @@
       left: pile.left + el.offsetLeft,
       top: pile.top + el.offsetTop,
       width: el.offsetWidth,
-      height: el.offsetHeight,
       rotate: pileSpot(strip).r
     };
   }
@@ -2034,12 +1746,17 @@
   }
 
   // Gibt zurück, sobald die Klinge fertig ist; `landed` erfüllt sich,
-  // wenn alle zehn Streifen auf dem Haufen liegen.
+  // wenn alle Schnipsel auf dem Haufen liegen.
   async function shred(noteEl) {
     stopFlip(noteEl);
     showFront(noteEl);
 
-    const strips = stripsFromNote(noteEl.noteData);
+    const noteId = noteEl.dataset.no;
+    const strips = Array.from({ length: BAND_COUNT * SHRED_COLS }, (_, index) => {
+      const pos = Math.floor(index / SHRED_COLS);
+      const col = index % SHRED_COLS;
+      return { id: `${noteId}-${pos}-${col}`, noteId, pos, col };
+    });
     addToPile(strips, !reducedMotion.matches);
 
     if (reducedMotion.matches) {
@@ -2049,7 +1766,7 @@
 
     const rect = noteEl.getBoundingClientRect();
     const bandH = rect.height / BAND_COUNT;
-    const pieces = strips.map((strip, pos) => createPiece(noteEl, rect, pos, bandH));
+    const pieces = strips.map((strip) => createPiece(noteEl, rect, strip.pos, strip.col, bandH));
     noteEl.style.visibility = 'hidden';
 
     shredder.classList.add('active');
@@ -2059,7 +1776,10 @@
     for (let pos = BAND_COUNT - 1; pos >= 0; pos--) {
       await moveBlade(blade, rect.top + pos * bandH);
       sfxCut();
-      landings.push(dropPiece(pieces[pos], strips[pos]));
+      const first = pos * SHRED_COLS;
+      for (let i = first; i < first + SHRED_COLS; i++) {
+        landings.push(dropPiece(pieces[i], strips[i]));
+      }
       await wait(BLADE_PAUSE_MS);
     }
 
@@ -2072,95 +1792,15 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* archiv: speicher                                                    */
+  /* der haufen                                                          */
   /* ------------------------------------------------------------------ */
 
-  // IndexedDB, weil zehn Fotostreifen pro Blatt localStorage sprengen.
-  const DB_NAME = 'last-living-mind';
-  const DB_STORE = 'archiv';
-  const DB_KEY = 'zustand';
-
-  const archive = { loose: [], collages: [] };
-  let db = null;
-
-  function openArchiveDb() {
-    return new Promise((resolve) => {
-      try {
-        const request = indexedDB.open(DB_NAME, 1);
-        request.onupgradeneeded = () => request.result.createObjectStore(DB_STORE);
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => resolve(null);
-        request.onblocked = () => resolve(null);
-      } catch (err) {
-        resolve(null);
-      }
-    });
-  }
-
-  function readArchiveState(database) {
-    return new Promise((resolve) => {
-      try {
-        const request = database.transaction(DB_STORE, 'readonly').objectStore(DB_STORE).get(DB_KEY);
-        request.onsuccess = () => resolve(request.result || null);
-        request.onerror = () => resolve(null);
-      } catch (err) {
-        resolve(null);
-      }
-    });
-  }
-
-  function saveArchive() {
-    if (!db) return;
-    try {
-      const tx = db.transaction(DB_STORE, 'readwrite');
-      tx.objectStore(DB_STORE).put({
-        noteCount,
-        collageCount,
-        loose: archive.loose,
-        collages: archive.collages
-      }, DB_KEY);
-      tx.onerror = () => logLine(t('archiveSaveFail'), 'warn');
-    } catch (err) {
-      logLine(t('archiveSaveFail'), 'warn');
-    }
-  }
-
-  async function loadArchive() {
-    db = await openArchiveDb();
-    if (!db) {
-      renderPile();
-      renderBoard();
-      logLine(t('archiveNoStore'), 'warn');
-      return;
-    }
-
-    const state = await readArchiveState(db);
-    if (state) {
-      noteCount = Number(state.noteCount) || 0;
-      collageCount = Number(state.collageCount) || 0;
-      archive.loose = Array.isArray(state.loose) ? state.loose : [];
-      archive.collages = Array.isArray(state.collages) ? state.collages : [];
-    }
-
-    renderPile();
-    renderBoard();
-    logLine(t('archiveLoaded', archive.loose.length, archive.collages.length), 'dim');
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* archiv: schnipselhaufen                                             */
-  /* ------------------------------------------------------------------ */
-
-  // Der Haufen sind die losen Streifen. Lage und Drehung hängen an der Streifen-ID,
-  // damit ein Streifen nach dem Neuladen dort liegt, wo er hingefallen ist.
-  const PILE_VISIBLE = 40;
+  // Der Haufen sind die losen Schnipsel. Lage und Drehung hängen an der Schnipsel-ID,
+  // damit jeder Schnipsel dort liegen bleibt, wo er hingefallen ist.
+  const PILE_VISIBLE = 120;
   const PILE_TILT_MAX = 14;
-  const LEAVE_MS = 320;
 
-  let hoverNote = null;
-  let stickyNote = null;
-
-  const stripLabel = (strip) => `#${strip.noteId}/${strip.pos + 1}`;
+  const stripLabel = (strip) => `#${strip.noteId}/${strip.pos + 1}.${strip.col + 1}`;
 
   function hashUnit(text) {
     let h = 2166136261;
@@ -2185,585 +1825,17 @@
     el.className = 'pile-strip';
     if (arriving) el.classList.add('arriving');
     el.dataset.strip = strip.id;
-    el.dataset.note = strip.noteId;
     el.dataset.label = stripLabel(strip);
     el.style.setProperty('--x', spot.x.toFixed(4));
     el.style.setProperty('--y', spot.y.toFixed(4));
     el.style.setProperty('--r', `${spot.r.toFixed(2)}deg`);
-    el.appendChild(renderBand(strip));
+
     return el;
   }
 
-  // Ältere Streifen liegen zuunterst; sichtbar bleibt nur die obere Schicht.
-  function renderPile(arrivingIds = new Set()) {
-    const sorted = [...archive.loose].sort((a, b) => a.noteId.localeCompare(b.noteId) || a.pos - b.pos);
-    const visible = sorted.slice(-PILE_VISIBLE);
-    pileEl.replaceChildren(...visible.map((strip) => renderPileStrip(strip, arrivingIds.has(strip.id))));
-    updateBoardCount();
-    applyHighlight();
-  }
-
   function addToPile(strips, arriving) {
-    archive.loose.push(...strips);
-    saveArchive();
-    renderPile(arriving ? new Set(strips.map((strip) => strip.id)) : new Set());
-  }
-
-  // Die Streifen einer Collage verlassen den Haufen Richtung Archiv.
-  async function takeFromPile(ids) {
-    const leaving = [...pileEl.querySelectorAll('.pile-strip')].filter((el) => ids.has(el.dataset.strip));
-    if (!reducedMotion.matches && leaving.length) {
-      await Promise.all(leaving.map((el) => settle(el.animate([
-        { opacity: 1, translate: '0 0' },
-        { opacity: 0, translate: '0 -24px' }
-      ], { duration: LEAVE_MS, easing: 'ease-in', fill: 'forwards' }))));
-    }
-    archive.loose = archive.loose.filter((strip) => !ids.has(strip.id));
-    renderPile();
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* archiv: board                                                       */
-  /* ------------------------------------------------------------------ */
-
-  const ZOOM_MIN = 0.2;
-  const ZOOM_MAX = 3;
-  const ZOOM_SPEED = 0.0015;
-  const DRAG_THRESHOLD = 4;
-  const RESET_CONFIRM_MS = 3000;
-
-  const view = { x: 0, y: 0, z: 1 };
-  let drag = null;
-  let suppressClick = false;
-  let resetArmed = false;
-  let resetTimer = null;
-
-  function applyView() {
-    boardPlane.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.z})`;
-  }
-
-  function updateBoardCount() {
-    boardCountEl.textContent = t('boardCount', archive.collages.length, archive.loose.length);
-  }
-
-  function renderCollageRow(row, side) {
-    const box = document.createElement('div');
-    box.className = 'band-box collage-row';
-    box.dataset.note = row.noteId;
-
-    if (side === 'front') {
-      box.appendChild(renderBand(row));
-      return box;
-    }
-
-    const slice = document.createElement('div');
-    slice.className = 'slice';
-    const img = document.createElement('img');
-    img.alt = '';
-    img.src = row.slice;
-    slice.appendChild(img);
-    box.appendChild(slice);
-    return box;
-  }
-
-  function renderCollage(collage, glued) {
-    const wrap = document.createElement('div');
-    wrap.className = 'collage';
-    if (glued) wrap.classList.add('glued');
-
-    const head = document.createElement('div');
-    head.className = 'collage-head';
-    const caption = document.createElement('span');
-    const how = t('collageBy')[collage.by || 'zufall'];
-    caption.textContent = `collage #${collage.id} · ${dateStr(new Date(collage.created))} · ${how}`;
-    const saveBtn = document.createElement('button');
-    saveBtn.type = 'button';
-    saveBtn.className = 'chip collage-save';
-    saveBtn.dataset.collage = collage.id;
-    saveBtn.textContent = t('save');
-    head.append(caption, saveBtn);
-
-    const cardWrap = document.createElement('div');
-    cardWrap.className = 'collage-card';
-    cardWrap.title = t('flip');
-
-    const card = document.createElement('div');
-    card.className = 'card';
-    const front = document.createElement('div');
-    front.className = 'face collage-front';
-    const back = document.createElement('div');
-    back.className = 'face collage-back';
-
-    const labels = document.createElement('div');
-    labels.className = 'collage-labels';
-
-    collage.rows.forEach((row) => {
-      front.appendChild(renderCollageRow(row, 'front'));
-      back.appendChild(renderCollageRow(row, 'back'));
-      const label = document.createElement('span');
-      label.dataset.note = row.noteId;
-      label.textContent = stripLabel(row);
-      labels.appendChild(label);
-    });
-
-    card.append(front, back);
-    cardWrap.appendChild(card);
-    wrap.append(head, cardWrap, labels);
-    return wrap;
-  }
-
-  // Lockeres Raster: etwa so viele Spalten wie Zeilen, die neueste Collage zuerst.
-  function renderBoard(gluedId = null) {
-    const items = archive.collages.map((collage) => renderCollage(collage, collage.id === gluedId));
-    if (!items.length) {
-      const empty = document.createElement('div');
-      empty.className = 'board-empty';
-      empty.textContent = t('noCollages');
-      items.push(empty);
-    }
-    boardPlane.style.setProperty('--cols', String(Math.max(1, Math.ceil(Math.sqrt(archive.collages.length)))));
-    boardPlane.replaceChildren(...items);
-    updateBoardCount();
-    applyHighlight();
-  }
-
-  function applyHighlight() {
-    const id = hoverNote || stickyNote;
-    document.querySelectorAll('.hl').forEach((el) => el.classList.remove('hl'));
-    if (!id) return;
-    [boardPlane, pileEl].forEach((root) => {
-      root.querySelectorAll(`[data-note="${id}"]`).forEach((el) => el.classList.add('hl'));
-    });
-  }
-
-  function setBoardOpen(open) {
-    boardEl.hidden = !open;
-    archiveBtn.classList.toggle('on', open);
-    if (open) renderBoard();
-    else input.focus();
-  }
-
-  archiveBtn.addEventListener('click', () => setBoardOpen(boardEl.hidden));
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !boardEl.hidden) setBoardOpen(false);
-  });
-
-  boardView.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0 || event.target.closest('button, input')) return;
-    drag = { sx: event.clientX, sy: event.clientY, x0: view.x, y0: view.y, moved: false };
-  });
-
-  window.addEventListener('pointermove', (event) => {
-    if (!drag) return;
-    const dx = event.clientX - drag.sx;
-    const dy = event.clientY - drag.sy;
-    if (!drag.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
-    drag.moved = true;
-    boardView.classList.add('dragging');
-    view.x = drag.x0 + dx;
-    view.y = drag.y0 + dy;
-    applyView();
-  });
-
-  window.addEventListener('pointerup', () => {
-    if (!drag) return;
-    suppressClick = drag.moved;
-    drag = null;
-    boardView.classList.remove('dragging');
-  });
-
-  // Mausrad und Trackpad-Pinch (ctrl + wheel) zoomen um den Zeiger.
-  boardView.addEventListener('wheel', (event) => {
-    event.preventDefault();
-    const rect = boardView.getBoundingClientRect();
-    const px = event.clientX - rect.left;
-    const py = event.clientY - rect.top;
-    const z = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, view.z * Math.exp(-event.deltaY * ZOOM_SPEED * (event.ctrlKey ? 4 : 1))));
-    view.x = px - (px - view.x) * (z / view.z);
-    view.y = py - (py - view.y) * (z / view.z);
-    view.z = z;
-    applyView();
-  }, { passive: false });
-
-  boardEl.addEventListener('click', (event) => {
-    if (suppressClick) {
-      suppressClick = false;
-      return;
-    }
-    const saveBtn = event.target.closest('.collage-save');
-    if (saveBtn) {
-      const collage = archive.collages.find((item) => item.id === saveBtn.dataset.collage);
-      if (collage) saveCollage(collage, saveBtn);
-      return;
-    }
-    const label = event.target.closest('.collage-labels span');
-    if (label) {
-      stickyNote = stickyNote === label.dataset.note ? null : label.dataset.note;
-      applyHighlight();
-      return;
-    }
-    const card = event.target.closest('.collage-card');
-    if (card) card.classList.toggle('flipped');
-  });
-
-  boardEl.addEventListener('pointerover', (event) => {
-    const el = event.target.closest('[data-note]');
-    const id = el ? el.dataset.note : null;
-    if (id === hoverNote) return;
-    hoverNote = id;
-    applyHighlight();
-  });
-
-  boardEl.addEventListener('pointerleave', () => {
-    hoverNote = null;
-    applyHighlight();
-  });
-
-  // Suche nach Herkunft: „3“, „#0003“ oder „0003/7“ markieren alle Streifen von #0003.
-  searchInput.addEventListener('input', () => {
-    const digits = (searchInput.value.match(/\d+/) || [''])[0];
-    stickyNote = digits ? digits.slice(-NOTE_ID_DIGITS).padStart(NOTE_ID_DIGITS, '0') : null;
-    applyHighlight();
-  });
-
-  /* ------------------------------------------------------------------ */
-  /* archiv: collagen                                                    */
-  /* ------------------------------------------------------------------ */
-
-  // Jeder Streifen behält seine Position; Nachbarn stammen nie vom selben Blatt.
-  // Das Modell wählt nur aus, es schreibt nichts um (Verfassung, Regel 7).
-  const COLLAGE_MIN_PER_POS = 2;
-
-  function randomRows(byPos) {
-    const rows = [];
-    for (let pos = 0; pos < BAND_COUNT; pos++) {
-      const previousNote = pos ? rows[pos - 1].noteId : null;
-      rows.push(pick(byPos[pos].filter((strip) => strip.noteId !== previousNote)));
-    }
-    return rows;
-  }
-
-  // Prüft die Auswahl des Modells: zehn bekannte IDs, je an ihrer Position,
-  // keine Nachbarn vom selben Blatt. Sonst null.
-  function rowsFromSelection(ids, byPos) {
-    if (!Array.isArray(ids) || ids.length !== BAND_COUNT) return null;
-    const rows = ids.map((id, pos) => byPos[pos].find((strip) => strip.id === String(id)));
-    if (rows.some((row) => !row)) return null;
-    if (rows.some((row, pos) => pos && row.noteId === rows[pos - 1].noteId)) return null;
-    return rows;
-  }
-
-  async function chooseRows(byPos) {
-    if (!serverUp || !setup.collagePrompt) return { rows: randomRows(byPos), by: 'zufall' };
-
-    logLine(t('collageAsk'), 'dim');
-    const user = JSON.stringify({
-      positionen: byPos.map((list, pos) => ({
-        position: pos + 1,
-        kandidaten: list.map((strip) => ({ id: strip.id, blatt: strip.noteId, zeile: strip.line }))
-      }))
-    });
-    const reply = await askModelJson(setup.collagePrompt, user, (r) => !!rowsFromSelection(r.auswahl, byPos));
-    if (!reply) return { rows: randomRows(byPos), by: 'zufall' };
-    return { rows: rowsFromSelection(reply.auswahl, byPos), by: 'modell' };
-  }
-
-  async function glueCollage() {
-    const byPos = Array.from({ length: BAND_COUNT }, (_, pos) => archive.loose.filter((s) => s.pos === pos));
-    if (byPos.some((list) => list.length < COLLAGE_MIN_PER_POS)) return null;
-
-    const { rows, by } = await chooseRows(byPos);
-    await takeFromPile(new Set(rows.map((row) => row.id)));
-
-    collageCount += 1;
-    const collage = {
-      id: String(collageCount).padStart(NOTE_ID_DIGITS, '0'),
-      created: new Date().toISOString(),
-      by,
-      rows
-    };
-    archive.collages.unshift(collage);
-    saveArchive();
-    renderBoard(reducedMotion.matches ? null : collage.id);
-    return collage;
-  }
-
-  function disarmReset() {
-    clearTimeout(resetTimer);
-    resetArmed = false;
-    resetBtn.textContent = t('reset');
-    resetBtn.classList.remove('warn');
-  }
-
-  function clearArchive() {
-    archive.loose = [];
-    archive.collages = [];
-    stickyNote = null;
-    searchInput.value = '';
-    saveArchive();
-    renderPile();
-    renderBoard();
-    logLine(t('archiveCleared'), 'warn');
-  }
-
-  resetBtn.addEventListener('click', () => {
-    if (busy) return;
-    if (!resetArmed) {
-      resetArmed = true;
-      resetBtn.textContent = t('resetConfirm');
-      resetBtn.classList.add('warn');
-      resetTimer = setTimeout(disarmReset, RESET_CONFIRM_MS);
-      return;
-    }
-    disarmReset();
-    clearArchive();
-  });
-
-  /* ------------------------------------------------------------------ */
-  /* archiv: collage speichern                                           */
-  /* ------------------------------------------------------------------ */
-
-  // Poster als PDF: Seite 1 Vorderseite, Seite 2 Rückseite (Ausnahme zu Regel 6).
-  // Format A2 hoch, beidseitig druckbar (Wenden an der langen Kante): Die Collage
-  // steht mittig, Versätze sind auf der Rückseite gespiegelt, damit sie deckt.
-  // Maße wie im Blatt: 1 u entspricht 1cqw, ein Band ist 14,142 u hoch.
-  const POSTER_PX_W = 2480;
-  const POSTER_PX_H = Math.round(POSTER_PX_W * Math.SQRT2);
-  const POSTER_PT_W = 1190.55;
-  const POSTER_PT_H = 1683.78;
-  const POSTER_COLLAGE_W = 1984;
-  const POSTER_CAPTION_SIZE = 30;
-  const POSTER_LABEL_SIZE = 24;
-  const POSTER_LABEL_GAP = 40;
-  const POSTER_HAIRLINE = 2;
-  const POSTER_JPEG_QUALITY = 0.92;
-  const EXPORT_LINE = '"Helvetica Neue", Helvetica, Arial, sans-serif';
-  const EXPORT_MONO = '"SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace';
-
-  const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-
-  function loadImage(src) {
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = () => resolve(null);
-      img.src = src;
-    });
-  }
-
-  function wrapText(ctx, text, maxWidth) {
-    const lines = [];
-    let line = '';
-    text.split(' ').forEach((word) => {
-      const candidate = line ? `${line} ${word}` : word;
-      if (line && ctx.measureText(candidate).width > maxWidth) {
-        lines.push(line);
-        line = word;
-      } else {
-        line = candidate;
-      }
-    });
-    if (line) lines.push(line);
-    return lines;
-  }
-
-  function drawProtocol(ctx, row, x, y, width, u) {
-    const size = 1.25 * u;
-    const lineH = size * 1.3;
-    ctx.font = `${size}px ${EXPORT_MONO}`;
-    ctx.textBaseline = 'top';
-
-    ctx.fillStyle = cssVar('--ink');
-    ctx.textAlign = 'left';
-    ctx.fillText(protocolTitle(row.previousId).toUpperCase(), x, y);
-    ctx.textAlign = 'right';
-    ctx.fillText(`#${row.noteId}`, x + width, y);
-
-    const run = protocolFields({ ...row, stamp: new Date(row.stamp) }).map(([key, value]) => `${key} ${value}`).join(' · ');
-
-    ctx.fillStyle = cssVar('--muted');
-    ctx.textAlign = 'left';
-    wrapText(ctx, run, width).forEach((text, i) => ctx.fillText(text, x, y + (i + 1) * lineH));
-  }
-
-  function drawBandFront(ctx, row, x, y, width) {
-    const u = width / 100;
-    const height = 14.142 * u;
-    const lineSize = 3.8 * u;
-    const lastBand = row.pos === BAND_COUNT - 1;
-    const lineTop = lastBand ? y + 1.4 * u : y + (height - lineSize * 1.15) / 2;
-    const baseline = lineTop + lineSize * 0.95;
-
-    ctx.fillStyle = cssVar('--paper');
-    ctx.fillRect(x, y, width, height);
-
-    ctx.textBaseline = 'alphabetic';
-    ctx.font = `${1.6 * u}px ${EXPORT_MONO}`;
-    ctx.fillStyle = cssVar('--muted');
-    ctx.textAlign = 'right';
-    ctx.fillText(String(row.pos + 1), x + 9 * u, baseline);
-
-    ctx.font = `${lineSize}px ${EXPORT_LINE}`;
-    ctx.fillStyle = cssVar('--ink');
-    ctx.textAlign = 'left';
-    ctx.fillText(row.line, x + 11 * u, baseline, 84 * u);
-
-    if (row.pos === 0) {
-      const stamp = new Date(row.stamp);
-      ctx.font = `${1.5 * u}px ${EXPORT_MONO}`;
-      ctx.fillStyle = cssVar('--muted');
-      ctx.textBaseline = 'top';
-      ctx.textAlign = 'left';
-      ctx.fillText(`notiz #${row.noteId} · geltende meinung`.toUpperCase(), x + 5 * u, y + 1.4 * u);
-      ctx.textAlign = 'right';
-      ctx.fillText(`${dateStr(stamp)} ${timeStr(stamp)}`, x + 95 * u, y + 1.4 * u);
-    }
-
-    if (lastBand) drawProtocol(ctx, row, x + 5 * u, lineTop + lineSize * 1.15 + 0.9 * u, 90 * u, u);
-  }
-
-  // Zeichnet eine Posterseite: 'front' mit Bändern, 'back' mit Porträt-Scheiben.
-  function drawPosterPage(collage, slices, side) {
-    const width = POSTER_COLLAGE_W;
-    const bandH = width * 0.14142;
-    const left = (POSTER_PX_W - width) / 2;
-    const top = (POSTER_PX_H - bandH * BAND_COUNT) / 2;
-    const front = side === 'front';
-
-    const canvas = document.createElement('canvas');
-    canvas.width = POSTER_PX_W;
-    canvas.height = POSTER_PX_H;
-    const ctx = canvas.getContext('2d');
-    ctx.imageSmoothingQuality = 'high';
-
-    ctx.fillStyle = cssVar('--bg');
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    ctx.font = `${POSTER_CAPTION_SIZE}px ${EXPORT_MONO}`;
-    ctx.fillStyle = cssVar('--muted');
-    ctx.textBaseline = 'bottom';
-    ctx.textAlign = 'left';
-    const sideName = front ? 'vorderseite' : 'rückseite';
-    ctx.fillText(`collage #${collage.id} · ${dateStr(new Date(collage.created))} — ${sideName}`, left, top - POSTER_CAPTION_SIZE);
-
-    collage.rows.forEach((row, pos) => {
-      const y = top + pos * bandH;
-      const x = left;
-
-      if (front) drawBandFront(ctx, row, x, y, width);
-      if (!front && slices[pos]) ctx.drawImage(slices[pos], x, y, width, bandH);
-
-      if (pos > 0) {
-        ctx.fillStyle = front ? cssVar('--line-strong') : 'rgba(255, 255, 255, .6)';
-        ctx.fillRect(x, y, width, POSTER_HAIRLINE);
-      }
-
-      // Herkunft am Rand; auf der Rückseite gespiegelt hinter derselben Kante.
-      ctx.font = `${POSTER_LABEL_SIZE}px ${EXPORT_MONO}`;
-      ctx.fillStyle = cssVar('--muted');
-      ctx.textBaseline = 'middle';
-      ctx.textAlign = front ? 'left' : 'right';
-      const labelX = front ? left + width + POSTER_LABEL_GAP : left - POSTER_LABEL_GAP;
-      ctx.fillText(stripLabel(row), labelX, y + bandH / 2);
-    });
-
-    return canvas;
-  }
-
-  async function canvasToJpeg(canvas) {
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', POSTER_JPEG_QUALITY));
-    if (!blob) throw new Error('kein bild');
-    return new Uint8Array(await blob.arrayBuffer());
-  }
-
-  // Minimales PDF ohne Bibliothek: je Seite ein JPEG, seitenfüllend.
-  function buildPdf(jpegs, title) {
-    const encoder = new TextEncoder();
-    const parts = [];
-    const offsets = [];
-    let length = 0;
-
-    const push = (chunk) => {
-      const bytes = typeof chunk === 'string' ? encoder.encode(chunk) : chunk;
-      parts.push(bytes);
-      length += bytes.length;
-    };
-    const openObject = (id) => {
-      offsets[id] = length;
-      push(`${id} 0 obj\n`);
-    };
-
-    const pageIds = jpegs.map((_, i) => 4 + i * 3);
-    const objectCount = 3 + jpegs.length * 3;
-
-    push('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
-    openObject(1);
-    push('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
-    openObject(2);
-    push(`<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${jpegs.length} >>\nendobj\n`);
-    openObject(3);
-    push(`<< /Title (${title}) /Producer (last living mind) >>\nendobj\n`);
-
-    jpegs.forEach((jpeg, i) => {
-      const pageId = pageIds[i];
-      const content = `q ${POSTER_PT_W} 0 0 ${POSTER_PT_H} 0 0 cm /Im0 Do Q`;
-
-      openObject(pageId);
-      push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${POSTER_PT_W} ${POSTER_PT_H}] `);
-      push(`/Resources << /XObject << /Im0 ${pageId + 2} 0 R >> >> /Contents ${pageId + 1} 0 R >>\nendobj\n`);
-
-      openObject(pageId + 1);
-      push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream\nendobj\n`);
-
-      openObject(pageId + 2);
-      push(`<< /Type /XObject /Subtype /Image /Width ${POSTER_PX_W} /Height ${POSTER_PX_H} `);
-      push(`/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`);
-      push(jpeg);
-      push('\nendstream\nendobj\n');
-    });
-
-    const xrefStart = length;
-    push(`xref\n0 ${objectCount + 1}\n0000000000 65535 f \n`);
-    for (let id = 1; id <= objectCount; id += 1) {
-      push(`${String(offsets[id]).padStart(10, '0')} 00000 n \n`);
-    }
-    push(`trailer\n<< /Size ${objectCount + 1} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`);
-
-    return new Blob(parts, { type: 'application/pdf' });
-  }
-
-  async function drawPoster(collage) {
-    const slices = await Promise.all(collage.rows.map((row) => loadImage(row.slice)));
-    const jpegs = [];
-    for (const side of ['front', 'back']) {
-      jpegs.push(await canvasToJpeg(drawPosterPage(collage, slices, side)));
-    }
-    return buildPdf(jpegs, `collage #${collage.id}`);
-  }
-
-  function downloadBlob(blob, fileName) {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  async function saveCollage(collage, btn) {
-    const fileName = `collage-${collage.id}-poster.pdf`;
-    btn.disabled = true;
-    try {
-      downloadBlob(await drawPoster(collage), fileName);
-      logLine(t('posterSaved', collage.id, fileName), 'ok');
-    } catch (err) {
-      logLine(t('posterFail', collage.id), 'warn');
-    } finally {
-      btn.disabled = false;
-    }
+    pileEl.append(...strips.map((strip) => renderPileStrip(strip, arriving)));
+    while (pileEl.children.length > PILE_VISIBLE) pileEl.firstElementChild.remove();
   }
 
   /* ------------------------------------------------------------------ */
@@ -2777,7 +1849,7 @@
     fr: 'Selon toi, qu’est-ce qui doit mourir ?'
   };
 
-  let setup = { questions: { ...DEFAULT_QUESTIONS }, gatePrompt: '', collagePrompt: '' };
+  let setup = { questions: { ...DEFAULT_QUESTIONS }, gatePrompt: '' };
   let serverUp = false;
 
   function parseSections(md) {
@@ -2811,7 +1883,7 @@
       LANGS.filter((code) => code !== 'de').forEach((code) => {
         if (q[`frage (${code})`]) questions[code] = q[`frage (${code})`];
       });
-      setup = { questions, gatePrompt: m.gate || '', collagePrompt: m.collage || '' };
+      setup = { questions, gatePrompt: m.gate || '' };
       serverUp = location.protocol.startsWith('http');
       logLine(t('setupLoaded'), 'dim');
     } catch (err) {
@@ -2826,7 +1898,6 @@
 
   function showQuestion() {
     questionEl.textContent = currentQuestion();
-    $('#boardQuestionEl').textContent = currentQuestion();
   }
 
   /* ------------------------------------------------------------------ */
@@ -3019,8 +2090,7 @@
   /* ------------------------------------------------------------------ */
 
   // Das Gate benennt Wörter, die sich gegen Menschen richten (modell.md).
-  // Geschwärzt wird im Text, bevor er in zehn Bänder bricht: Streifen im Haufen
-  // und Collage tragen danach nur noch Balken, nie das Wort.
+  // Geschwärzt wird im Text, bevor er in zehn Bänder bricht.
   const REDACT_CHAR = '█';
   const REDACT_MIN_RUN = 3;
   const REDACT_MIN_WORD = 2;
@@ -3175,7 +2245,6 @@
     document.documentElement.lang = lang;
     langBtn.textContent = lang;
     langBtn.title = LANGS.join(' / ');
-    archiveBtn.textContent = t('archive');
     $('#termTitle').textContent = t('termTitle');
     $('#termHint').textContent = t('termHint');
     ps1El.textContent = busy ? t('ps1Busy') : t('ps1');
@@ -3185,15 +2254,11 @@
       $('#hintTitle').textContent = t('hintTitle');
       $('#hintText').textContent = t('hintText');
     }
-    $('#boardTitle').textContent = t('archive');
-    searchInput.placeholder = t('search');
-    if (!resetArmed) resetBtn.textContent = t('reset');
     updateSoundBtn();
     updateInvertBtn();
     updateCamBtn();
     updateModelSelect();
     showQuestion();
-    renderBoard();
   }
 
   langBtn.addEventListener('click', () => {
@@ -3233,24 +2298,17 @@
     input.value = '';
     spokenInput = false;
     setInputLocked(true);
-    logLine(text, 'cmd');
-    const echoEl = logEl.lastElementChild;
 
     // Das Porträt entsteht mit dem Absenden, nicht nach der Prüfung: das Gesicht
     // gehört zu dem Moment, in dem gesprochen wurde, nicht zu dem, in dem das
     // Modell antwortet.
     const photoReady = captureAtSubmit();
 
-    await Promise.all([archiveReady, setupReady]);
+    await setupReady;
 
     const gate = await checkStatement(text);
 
-    // Geschwärztes Wort verlässt die Maschine nicht: Log, Blatt und Archiv
-    // tragen von hier an nur den Balken.
-    if (gate.spans.length) {
-      echoEl.textContent = gate.text;
-      logLine(t('redactedLog', gate.spans.length), 'warn');
-    }
+    if (gate.spans.length) logLine(t('redactedLog', gate.spans.length), 'warn');
 
     const stamp = new Date();
     flash.animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 280, easing: 'ease-out' });
@@ -3276,24 +2334,15 @@
       via,
       scale: gate.scale,
       lines: layoutLines(gate.text),
-      photo: photo.full,
-      slices: photo.slices
+      photo
     });
     currentNote = note;
-    saveArchive();
 
     await printNote(note);
     logLine(t('printed', note.dataset.no, dateStr(stamp), timeStr(stamp)), 'ok');
 
     await landed;
-    if (previous) {
-      logLine(t('onPile', previous.dataset.no), 'dim');
-      const collage = await glueCollage();
-      if (collage) {
-        const sources = [...new Set(collage.rows.map((row) => `#${row.noteId}`))].join(', ');
-        logLine(t('collageGlued', collage.id, t('collageBy')[collage.by], sources), 'ok');
-      }
-    }
+    if (previous) logLine(t('onPile', previous.dataset.no, SHRED_COLS * BAND_COUNT), 'dim');
 
     finishTurn();
   }
@@ -3308,9 +2357,9 @@
   /* ------------------------------------------------------------------ */
 
   applyLanguage();
+  pileEl.style.setProperty('--shred-cols', String(SHRED_COLS));
   logLine(t('ready'), 'ok');
 
-  const archiveReady = loadArchive();
   const setupReady = loadSetup().then(() => {
     logLine(t('question', currentQuestion()), 'dim');
     logLine(t('intro'), 'dim');

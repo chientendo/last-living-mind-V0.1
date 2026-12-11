@@ -1,11 +1,11 @@
-# Last Living Mind — Version 0.3
+# Last Living Mind — Version 0.5 · Schredder
 
 Eine Stele stellt eine einzige Frage: **»Was soll deiner Meinung nach sterben?«**
 Besucher*innen antworten per Tastatur oder Mikrofon. Ein mildes Gate schwärzt nur, was
 sich gegen Menschen richtet; alles andere bleibt stehen. Jede Aussage wird gedruckt und
-schneidet das hängende Blatt in zehn Streifen, die auf einen Schnipselhaufen fallen.
-Ab dem zweiten Schnitt klebt ein Sprachmodell aus dem Haufen eine Collage, die ins
-Archiv wandert.
+schreddert das hängende Blatt im Kreuzschnitt in 60 Schnipsel. Der Bildschirm
+simuliert den Vorgang; vor Ort kann ein handelsüblicher Aktenvernichter das Papier
+zerkleinern. Der Haufen gehört zur Sitzung, ein Poster-Archiv gibt es in V05 nicht.
 
 Der Prototyp ist eine einzelne Web-App (`index.html`) mit einem kleinen lokalen Server
 (`server.py`), der Modell-Anfragen weiterreicht.
@@ -18,12 +18,12 @@ Der Prototyp ist eine einzelne Web-App (`index.html`) mit einem kleinen lokalen 
 | --- | --- | --- |
 | **Python 3.9+** | lokaler Server und Modell-Proxy (nur Standardbibliothek, kein `pip install`) | ja |
 | **Chrome** (oder ein anderer Chromium-Browser) | Darstellung, Kamera, Spracheingabe | empfohlen |
-| **Ollama** mit einem Modell | Gate und Collagen-Auswahl, offline | optional |
+| **Ollama** mit einem Modell | Gate, offline | optional |
 | **Claude- oder OpenAI-Schlüssel** | statt Ollama ein Cloud-Modell | optional |
-| **Schrift c-dog** | Titel, Frage und »archiv«; wird nicht mitgeliefert | optional |
+| **Schrift c-dog** | Titel und Frage; wird nicht mitgeliefert | optional |
 
-Ohne Modell läuft alles trotzdem: Aussagen werden dann ungeprüft angenommen und
-Collagen zufällig geklebt. Ohne c-dog fällt die Seite auf Helvetica zurück.
+Ohne Modell werden Aussagen ungeprüft angenommen. Ohne c-dog fällt die Seite auf
+Helvetica zurück.
 
 Python prüfen:
 
@@ -63,9 +63,7 @@ PORT=8040 python3 server.py
 
 ## Modell einrichten
 
-Die App braucht ein Sprachmodell für zwei Dinge: das Gate (welche Wörter werden
-geschwärzt?) und die Collage (welcher Streifen kommt an welche Position?). Es gibt drei
-Anbieter; eingerichtet wird mindestens einer.
+Das Sprachmodell prüft, welche Wörter das Gate schwärzt. Es gibt drei Anbieter.
 
 ### Variante A: lokal mit Ollama (empfohlen für die Ausstellung)
 
@@ -124,26 +122,21 @@ Anbieter sind ausgegraut.
 | `aussage ›` + Enter | Aussage abgeben (max. 280 Zeichen) |
 | `sprechen` | Spracheingabe (Chrome erkennt online) |
 | Klick aufs Blatt | Blatt wenden: Vorderseite Text, Rückseite Porträt |
-| Hover über einen Streifen im Haufen | Herkunft, z. B. `#0003/7` |
-| `archiv` | Vollbild-Board mit allen Collagen: ziehen, zoomen, Suche nach ID, `speichern` als A2-PDF |
+| Hover über einen Schnipsel | Herkunft, z. B. `#0003/7.2` |
 | `de / en / fr` | Sprache der Oberfläche und der Frage |
 | `kamera`, `ton`, `invertieren` | Kamera, Sound und Farbumkehr der Oberfläche an/aus |
 
-Archiv und Zähler bleiben nach dem Neuladen erhalten (IndexedDB im Browser). Die Stele
-selbst startet leer. Zum Zurücksetzen im Archiv `archiv: leeren` zweimal klicken.
+Beim Neuladen verschwinden Blatt und Haufen; der Zähler beginnt von vorn.
 
 ---
 
 ## Ablauf ausprobieren
 
 1. Erste Aussage, z. B. »das patriarchat« → wird gedruckt.
-2. Zweite Aussage → die Klinge schneidet das erste Blatt, zehn Streifen fallen auf
-   den Haufen, das neue Blatt wird gedruckt.
-3. Dritte Aussage → das Log meldet `collage … geklebt (ki-auswahl)`; im `archiv`
-   erscheint die Collage.
+2. Zweite Aussage → das erste Blatt fällt in 60 Schnipseln auf den Haufen, das
+   neue Blatt wird gedruckt.
 
-Ohne Modell steht im Log `ohne modell — ungeprüft angenommen`, und die Collage wird
-mit `(zufall)` geklebt.
+Ohne Modell steht im Log `ohne modell — ungeprüft angenommen, nichts geschwärzt`.
 
 ---
 
@@ -152,7 +145,7 @@ mit `(zufall)` geklebt.
 `index.html` lässt sich auch direkt per Doppelklick öffnen. Dann gilt:
 
 - die eingebaute Frage statt `fragen.md`,
-- kein Modell: kein Gate, nichts geschwärzt, Collagen zufällig,
+- kein Modell: kein Gate, nichts geschwärzt,
 - Kamera und Speicher können je nach Browser eingeschränkt sein.
 
 Für die echte Installation immer über den Server starten.
@@ -167,7 +160,7 @@ Cache aus; Neuladen im Browser genügt.
 | Datei | Inhalt |
 | --- | --- |
 | `fragen.md` | Die Frage, je Sprache ein Abschnitt (`## Frage`, `## Frage (en)` …) |
-| `modell.md` | System-Prompts: `## Gate` und `## Collage` |
+| `modell.md` | System-Prompt `## Gate` |
 | `VERFASSUNG.md` | Regelwerk der Installation |
 | `PROTOKOLL.md` | Vorlage für das System-Protokoll an der Stele |
 | `AGENTS.md` | Ausführliche Spezifikation, Code-Stil und Testliste |
