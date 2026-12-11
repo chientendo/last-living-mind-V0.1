@@ -11,15 +11,18 @@ zerkleinern. Der Haufen gehört zur Sitzung, ein Poster-Archiv gibt es in V05 ni
 
 Links hängt das aktuelle Blatt. Rechts blickt eine punktierte Statue auf die Frage
 und auf die Menschen, die sie beantworten. Der Denker beginnt beim Start, reagiert
-auf neue Aussagen und denkt nach 45 Sekunden Leerlauf weiter. Er spricht die
-Besucher*innen direkt an. `stimme: aus` anklicken, um eine auf dem Gerät installierte
-Browserstimme einzuschalten. Der Denker und das Gate nutzen in dieser Variante nur
-den lokalen Modellanbieter; voreingestellt ist `gemma3:12b`.
+auf neue Aussagen und denkt nach 45 Sekunden Leerlauf weiter. Er wägt ältere und
+neuere Stimmen gegeneinander ab, fragt nach möglichen Bedürfnissen und prüft, wem
+menschliche moralische Regeln nützen oder schaden. `stimme: aus` anklicken, um eine
+auf dem Gerät installierte Browserstimme einzuschalten. Der Denker und das Gate
+nutzen nur den lokalen Modellanbieter; voreingestellt ist `gemma3:12b`.
 
 Das Gedächtnis speichert den **Originalwortlaut** und die eigenen Gedanken getrennt
-nach Typ in der lokalen IndexedDB des Browsers. Im Modellkontext stehen bis zu fünf
-frühere Aussagen und fünf frühere Gedanken; gespeichert bleiben alle. Besucher*innen
-können die vergangenen Aussagen nicht nachlesen. Bei `schließung` oder
+nach Typ in der lokalen IndexedDB des Browsers. Für jeden Gedanken erhält das Modell
+die aktuelle Aussage, bis zu vier direkt davor gehörte und bis zu vier über die
+ältere Geschichte verteilte Aussagen sowie bis zu fünf eigene frühere Gedanken.
+Gespeichert bleiben alle. Besucher*innen können die vergangenen Aussagen nicht
+nachlesen. Bei `schließung` oder
 `Alt`+`Shift`+`K` erscheint eine Bestätigung. Durch Wiederholen innerhalb von fünf
 Sekunden liest die Stimme die Originalaussagen in Eingabereihenfolge vor, ausdrücklich
 auch Wörter, die auf dem Blatt geschwärzt wurden. Danach bleibt die Eingabe bis zum

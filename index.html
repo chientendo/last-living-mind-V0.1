@@ -2317,7 +2317,9 @@
   const THINK_INTERVAL_MS = 45000;
   const CLOSE_CONFIRM_MS = 5000;
   const SPEECH_TIMEOUT_MS = 45000;
-  const MEMORY_CONTEXT_SIZE = 5;
+  const RECENT_STATEMENTS = 4;
+  const OLDER_STATEMENTS = 4;
+  const RECENT_THOUGHTS = 5;
   const THOUGHT_MAX_SENTENCES = 2;
   const THOUGHT_MAX_LENGTH = 160;
   const MEMORY_DB = 'last-living-mind-denker';
@@ -2511,6 +2513,23 @@
     if (!closing && !closed && !thinking) thinkTimer = setTimeout(runThinker, delay);
   }
 
+  function getStatementContext(records, reaction) {
+    const statements = records.filter((record) => record.kind === 'statement');
+    const index = reaction ? statements.indexOf(reaction) : statements.length - 1;
+    const earlier = statements.slice(0, Math.max(0, index));
+    const older = earlier.slice(0, Math.max(0, earlier.length - RECENT_STATEMENTS));
+    // Aus der älteren Geschichte gleichmäßig auswählen, damit sie im Kontext bleibt.
+    const sample = older.length <= OLDER_STATEMENTS ? older : Array.from(
+      { length: OLDER_STATEMENTS },
+      (_, i) => older[Math.round(i * (older.length - 1) / (OLDER_STATEMENTS - 1))]
+    );
+    return {
+      anlass: reaction ? 'neue aussage' : 'weiterdenken',
+      aktuelle_aussage: statements[index]?.text ?? null,
+      fruehere_aussagen: [...sample, ...earlier.slice(-RECENT_STATEMENTS)].map((record) => record.text)
+    };
+  }
+
   async function runThinker() {
     if (closing || closed || thinking) return;
     if (busy) {
@@ -2526,15 +2545,13 @@
 
     try {
       if (!serverUp || !setup.thinkerPrompt) throw new Error('kein lokales modell');
-      const context = (kind) => memory.filter((record) => record.kind === kind && record !== reaction)
-        .slice(-MEMORY_CONTEXT_SIZE)
-        .map((record) => kind === 'thought' ? shortenThought(record.text, record.lang) : record.text);
+      const recentThoughts = memory.filter((record) => record.kind === 'thought')
+        .slice(-RECENT_THOUGHTS).map((record) => shortenThought(record.text, record.lang));
       const reply = await callModel(setup.thinkerPrompt, JSON.stringify({
         frage: currentQuestion(),
         sprache: t('name'),
-        neue_aussage: reaction?.text ?? null,
-        erinnerte_aussagen: context('statement'),
-        eigene_gedanken: context('thought')
+        ...getStatementContext(memory, reaction),
+        eigene_gedanken: recentThoughts
       }), false);
       if (closing || closed) return;
       if (language !== lang || model !== modelChoice.model) {
