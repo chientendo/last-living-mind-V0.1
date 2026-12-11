@@ -2318,7 +2318,8 @@
   const CLOSE_CONFIRM_MS = 5000;
   const SPEECH_TIMEOUT_MS = 45000;
   const MEMORY_CONTEXT_SIZE = 5;
-  const THOUGHT_MAX_LENGTH = 620;
+  const THOUGHT_MAX_SENTENCES = 2;
+  const THOUGHT_MAX_LENGTH = 160;
   const MEMORY_DB = 'last-living-mind-denker';
   const MEMORY_STORE = 'gedaechtnis';
   const STATUE_DOT_STEP = 2;
@@ -2383,6 +2384,18 @@
     ctx.fill();
   }
 
+  function shortenThought(text, language) {
+    const segmenter = new Intl.Segmenter(language, { granularity: 'sentence' });
+    const sentences = Array.from(segmenter.segment(text), ({ segment }) => segment.trim());
+    const thought = sentences.slice(0, THOUGHT_MAX_SENTENCES).join(' ');
+    if (thought.length <= THOUGHT_MAX_LENGTH) return thought;
+
+    const first = sentences[0];
+    if (first.length <= THOUGHT_MAX_LENGTH) return first;
+    const excerpt = first.slice(0, THOUGHT_MAX_LENGTH - 1);
+    return `${excerpt.replace(/\s+\S*$/, '')}…`;
+  }
+
   async function loadMemory() {
     try {
       memoryDb = await new Promise((resolve, reject) => {
@@ -2398,7 +2411,8 @@
         request.onerror = () => reject(request.error);
       });
       memory = records;
-      thought = records.findLast((record) => record.kind === 'thought') || null;
+      const lastThought = records.findLast((record) => record.kind === 'thought');
+      if (lastThought) thought = { ...lastThought, text: shortenThought(lastThought.text, lastThought.lang) };
     } catch (err) {
       memoryDb?.close();
       memoryDb = null;
@@ -2513,7 +2527,8 @@
     try {
       if (!serverUp || !setup.thinkerPrompt) throw new Error('kein lokales modell');
       const context = (kind) => memory.filter((record) => record.kind === kind && record !== reaction)
-        .slice(-MEMORY_CONTEXT_SIZE).map((record) => record.text);
+        .slice(-MEMORY_CONTEXT_SIZE)
+        .map((record) => kind === 'thought' ? shortenThought(record.text, record.lang) : record.text);
       const reply = await callModel(setup.thinkerPrompt, JSON.stringify({
         frage: currentQuestion(),
         sprache: t('name'),
@@ -2527,13 +2542,9 @@
         return;
       }
       if (!reaction && (busy || reactions.length)) return;
-      let text = reply.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+      const text = reply.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
       if (!text || /^<think>/i.test(text)) throw new Error('kein gedanke');
-      if (text.length > THOUGHT_MAX_LENGTH) {
-        const excerpt = text.slice(0, THOUGHT_MAX_LENGTH);
-        text = excerpt.match(/^.*[.!?](?=\s|$)/s)?.[0] || `${excerpt.trimEnd()} …`;
-      }
-      thought = { kind: 'thought', text, lang: language };
+      thought = { kind: 'thought', text: shortenThought(text, language), lang: language };
       thinkerState = 'thinkerWaiting';
       renderThinker();
       speakThought();
