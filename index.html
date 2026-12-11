@@ -862,7 +862,7 @@
         <button class="chip" id="voiceBtn" type="button" aria-pressed="false"></button>
         <button class="chip" id="closeBtn" type="button" aria-keyshortcuts="Alt+Shift+K"></button>
       </header>
-      <canvas id="statue" width="300" height="340" role="img"></canvas>
+      <canvas id="statue" width="300" height="300" role="img"></canvas>
       <p class="thinker-thought" id="thoughtEl" aria-live="polite"></p>
       <p class="thinker-status" id="thinkerStatusEl" role="status"></p>
     </aside>
@@ -1014,7 +1014,7 @@
       micNone: 'spracheingabe nicht verfügbar',
       langSet: (name) => `sprache: ${name}`,
       thinkerTitle: 'der denker',
-      statueLabel: 'Sitzende Statue, das Kinn auf die Hand gestützt',
+      statueLabel: 'Sitzender Denker von vorn, mit gesenktem Blick und Kinn auf der Faust',
       voiceOn: 'stimme: an', voiceOff: 'stimme: aus',
       close: 'schließung', closeConfirm: 'rezitation starten?',
       thinkerWaiting: 'der denker wartet.',
@@ -1069,7 +1069,7 @@
       micNone: 'speech input unavailable',
       langSet: (name) => `language: ${name}`,
       thinkerTitle: 'the thinker',
-      statueLabel: 'Seated statue with its chin resting on its hand',
+      statueLabel: 'Front view of the seated Thinker, eyes lowered and chin resting on his fist',
       voiceOn: 'voice: on', voiceOff: 'voice: off',
       close: 'close', closeConfirm: 'start recitation?',
       thinkerWaiting: 'the thinker is waiting.',
@@ -1124,7 +1124,7 @@
       micNone: 'saisie vocale indisponible',
       langSet: (name) => `langue : ${name}`,
       thinkerTitle: 'le penseur',
-      statueLabel: 'Statue assise, le menton posé sur la main',
+      statueLabel: 'Le Penseur assis vu de face, le regard baissé et le menton posé sur le poing',
       voiceOn: 'voix : oui', voiceOff: 'voix : non',
       close: 'fermeture', closeConfirm: 'lancer la récitation ?',
       thinkerWaiting: 'le penseur attend.',
@@ -2321,7 +2321,7 @@
   const THOUGHT_MAX_LENGTH = 620;
   const MEMORY_DB = 'last-living-mind-denker';
   const MEMORY_STORE = 'gedaechtnis';
-  const STATUE_DOT_STEP = 3;
+  const STATUE_DOT_STEP = 2;
 
   let memory = [];
   const reactions = [];
@@ -2342,16 +2342,24 @@
     const ctx = canvasEl.getContext('2d', { willReadFrequently: true });
     const { width, height } = canvasEl;
     const layers = [
-      ['#b2aea4', 'M49 288 L84 265 L217 265 L247 287 L239 310 L55 310Z'],
-      ['#827b6a', 'M62 275 L84 238 L199 233 L225 278 L212 292 L68 292Z'],
-      ['#534d40', 'M76 249 Q65 218 79 183 Q88 158 120 162 L167 163 Q196 179 191 206 L181 240 L188 264 L205 277 L196 284 L160 284 Q153 280 153 261 L153 218 L124 224 Q108 247 80 255Z'],
-      ['#70664f', 'M152 71 Q133 59 123 31 Q113 17 94 22 Q74 23 73 43 L76 63 L69 74 L79 80 L80 91 Q88 104 104 100 L112 116 Q92 134 92 155 Q92 193 131 203 Q162 205 178 179 Q198 151 182 103 Q172 81 152 71Z'],
-      ['#a59a80', 'M80 48 Q74 34 92 28 Q105 24 115 33 L121 54 Q110 43 103 55 L98 73 L84 77 L76 73 L82 64Z M130 77 Q163 69 175 108 Q182 131 173 148 Q157 154 151 127 Q147 106 125 96Z'],
-      ['#463f33', 'M108 101 Q126 97 142 122 Q154 151 168 164 Q164 192 137 192 Q121 189 111 169 L95 140Z'],
-      ['#958870', 'M112 102 Q112 89 99 84 L91 84 L82 80 Q76 81 78 87 L87 96 Q86 107 97 111 L104 114 Q108 134 114 156 Q121 181 134 182 Q149 181 143 163 Q124 127 112 102Z'],
-      ['#8d8065', 'M144 182 Q166 171 182 186 Q197 198 180 215 Q167 225 160 249 L155 263 Q142 260 145 241 L149 216 Q126 222 113 210Z'],
-      ['#a3977e', 'M88 173 Q110 162 122 185 Q129 199 113 218 L99 248 L111 268 L103 277 L73 276 Q63 272 70 263 L80 248 Q72 226 77 201 Q78 183 88 173Z'],
-      ['#504738', 'M76 241 Q94 231 98 217 Q99 234 90 253 L102 270 L91 273 L72 271 L83 253Z']
+      // Knie und vorgebeugter Oberkörper.
+      ['#5b5b5b', 'M110 245 Q92 241 76 247 Q54 253 43 267 Q36 275 45 300 H211 Q222 283 219 263 Q217 245 206 234 Q193 222 170 230 L135 245Z'],
+      ['#9e9e9e', 'M42 278 Q41 261 74 250 Q87 245 104 251 Q89 252 83 263 Q79 272 74 276 Q57 274 45 286Z M172 245 Q194 238 206 248 Q217 261 212 285 Q205 276 201 262 Q196 252 172 245Z'],
+      ['#5e5e5e', 'M117 88 Q100 94 89 111 Q79 116 74 131 Q67 150 82 169 Q89 180 102 186 Q108 203 112 225 Q115 235 108 250 L119 256 Q155 246 189 239 Q214 234 221 221 Q233 206 231 177 L232 146 Q246 109 233 95 Q225 84 207 84 Q189 77 166 82Z'],
+      ['#a8a8a8', 'M78 132 Q84 122 95 120 Q103 122 101 134 Q96 145 107 161 Q117 174 114 184 Q105 179 96 170 Q79 159 76 146 Q74 138 78 132Z M168 84 Q187 79 203 87 Q223 89 230 104 Q237 118 228 141 Q222 123 213 121 Q204 122 199 118 Q204 105 191 100 Q180 96 169 99Z'],
+      ['#333333', 'M107 123 Q116 109 137 107 Q159 108 168 125 Q183 135 201 129 Q198 145 192 158 Q187 175 194 193 L170 220 Q155 215 147 188 Q143 170 126 158 Q110 149 107 123Z'],
+      ['#8b8b8b', 'M106 181 Q121 192 129 205 Q124 217 118 224 Q112 210 106 181Z M202 138 Q219 136 227 144 L225 178 Q215 189 195 194 Q202 181 198 170 Q197 151 202 138Z'],
+      // Gesenkter Kopf: Stirn, Brauen und Wangen.
+      ['#626262', 'M109 65 Q101 52 108 38 Q116 22 133 22 Q151 19 166 29 Q175 35 175 49 Q185 57 179 70 L173 72 Q173 90 162 101 Q156 111 143 114 Q126 114 118 103 Q109 93 108 79 L104 70Z'],
+      ['#a7a7a7', 'M108 52 Q104 38 119 28 Q133 21 148 25 Q162 28 168 38 Q173 43 173 52 Q165 49 160 55 Q150 63 139 60 Q130 57 121 63 Q111 68 108 60Z'],
+      ['#373737', 'M109 72 Q117 64 127 66 Q140 70 150 65 Q163 60 173 65 L171 75 Q164 77 160 75 Q153 77 145 81 L141 75 Q136 81 129 80 Q117 81 110 75Z M123 103 Q134 98 141 102 Q147 98 157 100 Q155 108 146 111 Q133 113 123 103Z'],
+      ['#adadad', 'M112 77 Q122 81 133 78 Q127 86 120 83 L117 91 Q111 87 112 77Z M139 75 Q144 75 144 85 L148 95 Q146 101 138 100 L132 97 Q139 92 139 75Z M149 81 Q161 76 168 77 Q164 85 155 85 Q147 87 151 93 L158 96 Q151 102 148 95Z'],
+      // Faust am Kinn und zweiter Arm quer über dem Schoß.
+      ['#777777', 'M124 108 Q129 103 139 107 Q145 106 150 110 Q164 112 166 125 Q165 137 169 151 L179 185 Q185 204 171 216 Q160 224 145 225 Q135 225 133 212 Q132 199 136 186 Q139 166 135 147 Q130 142 123 142 Q112 142 115 130 Q117 119 124 108Z'],
+      ['#acacac', 'M122 114 Q130 103 140 109 Q145 107 151 112 Q163 115 164 126 L160 133 Q156 126 151 129 Q144 133 139 144 Q134 154 139 175 Q140 192 135 205 Q131 194 135 180 L134 151 Q133 141 126 137 Q117 136 117 131 Q117 122 122 114Z'],
+      ['#3b3b3b', 'M151 137 Q158 133 161 141 Q161 154 171 181 Q179 199 168 212 Q161 218 146 222 Q144 213 147 195 Q153 177 147 162 Q144 150 151 137Z'],
+      ['#777777', 'M228 183 Q233 192 227 209 Q224 220 213 225 L172 239 Q163 241 156 252 Q150 262 148 273 Q146 284 141 281 Q137 277 141 263 Q136 268 136 284 Q135 290 130 285 Q125 281 126 266 Q122 270 123 281 Q122 286 118 282 Q112 272 114 260 L112 269 Q108 273 107 267 Q107 253 117 240 Q125 230 142 224 L170 210 Q185 206 199 196 Q215 184 228 183Z'],
+      ['#a3a3a3', 'M117 244 Q127 230 145 226 Q175 211 192 203 Q216 185 228 186 Q228 193 217 199 Q200 215 169 223 Q157 228 151 238 Q145 249 140 247 Q134 243 128 252 L125 263 Q121 258 123 251 L116 263 Q112 261 117 244Z']
     ];
     layers.forEach(([color, path]) => {
       ctx.fillStyle = color;
@@ -2361,14 +2369,18 @@
     const pixels = ctx.getImageData(0, 0, width, height).data;
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = '#211e19';
+    ctx.beginPath();
     for (let y = 0; y < height; y += STATUE_DOT_STEP) {
-      for (let x = 0; x < width; x += STATUE_DOT_STEP) {
+      const offset = (y / STATUE_DOT_STEP) % 2;
+      for (let x = offset; x < width; x += STATUE_DOT_STEP) {
         const pixel = (y * width + x) * 4;
         if (!pixels[pixel + 3]) continue;
-        const size = STATUE_DOT_STEP * (1 - pixels[pixel] / 310);
-        ctx.fillRect(x + (STATUE_DOT_STEP - size) / 2, y, size, size);
+        const radius = STATUE_DOT_STEP * .66 * (1 - pixels[pixel] / 255);
+        ctx.moveTo(x + radius, y);
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
       }
     }
+    ctx.fill();
   }
 
   async function loadMemory() {
