@@ -726,6 +726,13 @@
     white-space: nowrap;
   }
 
+  .board-task {
+    margin: 8px 24px 0;
+    color: var(--muted);
+    font: 12px/1.5 var(--sans);
+    text-align: center;
+  }
+
   .board-search {
     width: 200px;
     height: 30px;
@@ -1014,6 +1021,7 @@
       <button class="chip" id="resetBtn" type="button"></button>
     </div>
     <h2 class="headline board-question" id="boardQuestionEl"></h2>
+    <p class="board-task" id="boardTask"></p>
     <div class="board-view" id="boardView">
       <div class="board-plane" id="boardPlane"></div>
     </div>
@@ -1152,7 +1160,8 @@
       noSheets: 'noch kein blatt im archiv. jede angenommene aussage landet hier.',
       save: 'speichern',
       flip: 'klicken zum wenden',
-      ready: 'last living mind v0.3 — bereit',
+      boardTask: 'druckt ein poster, schneidet es in zehn streifen und legt sie ins becken. zieht streifen heraus und legt gemeinsam am tisch eine neue aussage.',
+      ready: 'last living mind v0.4 — bereit',
       question: (q) => `frage: ${q}`,
       intro: 'beantworte die frage und drücke ⏎. geschwärzt wird nur, was sich gegen menschen richtet.',
       gateChecking: 'prüfung …',
@@ -1209,7 +1218,8 @@
       noSheets: 'no sheet archived yet. every accepted statement lands here.',
       save: 'save',
       flip: 'click to flip',
-      ready: 'last living mind v0.3 — ready',
+      boardTask: 'print a poster, cut it into ten strips and drop them into the basin. draw strips and make a new statement together at the table.',
+      ready: 'last living mind v0.4 — ready',
       question: (q) => `question: ${q}`,
       intro: 'answer the question and press ⏎. only words against people are blacked out.',
       gateChecking: 'checking …',
@@ -1266,7 +1276,8 @@
       noSheets: 'aucune feuille archivée. chaque réponse acceptée y arrive.',
       save: 'enregistrer',
       flip: 'cliquer pour retourner',
-      ready: 'last living mind v0.3 — prêt',
+      boardTask: 'imprimez une affiche, découpez-la en dix bandes et déposez-les dans le bac. piochez des bandes et composez ensemble une nouvelle réponse sur la table.',
+      ready: 'last living mind v0.4 — prêt',
       question: (q) => `question : ${q}`,
       intro: 'réponds à la question et appuie sur ⏎. seuls les mots visant des personnes sont caviardés.',
       gateChecking: 'vérification …',
@@ -2059,7 +2070,8 @@
   // IndexedDB, weil zehn Fotostreifen pro Blatt localStorage sprengen.
   const DB_NAME = 'last-living-mind';
   const DB_STORE = 'archiv';
-  const DB_KEY = 'zustand';
+  const DB_KEY = 'zustand-v04';
+  const LEGACY_DB_KEY = 'zustand';
 
   const archive = { loose: [], sheets: [] };
   let db = null;
@@ -2078,10 +2090,10 @@
     });
   }
 
-  function readArchiveState(database) {
+  function readArchiveState(database, key) {
     return new Promise((resolve) => {
       try {
-        const request = database.transaction(DB_STORE, 'readonly').objectStore(DB_STORE).get(DB_KEY);
+        const request = database.transaction(DB_STORE, 'readonly').objectStore(DB_STORE).get(key);
         request.onsuccess = () => resolve(request.result || null);
         request.onerror = () => resolve(null);
       } catch (err) {
@@ -2114,7 +2126,11 @@
       return;
     }
 
-    const state = await readArchiveState(db);
+    let state = await readArchiveState(db, DB_KEY);
+    if (!state) {
+      const legacy = await readArchiveState(db, LEGACY_DB_KEY);
+      if (Array.isArray(legacy?.sheets)) state = legacy;
+    }
     if (state) {
       noteCount = Number(state.noteCount) || 0;
       archive.loose = Array.isArray(state.loose) ? state.loose : [];
@@ -2449,7 +2465,7 @@
   const POSTER_PX_H = Math.round(POSTER_PX_W * Math.SQRT2);
   const POSTER_PT_W = 1190.55;
   const POSTER_PT_H = 1683.78;
-  const POSTER_COLLAGE_W = 1984;
+  const POSTER_SHEET_W = 1984;
   const POSTER_CAPTION_SIZE = 30;
   const POSTER_LABEL_SIZE = 24;
   const POSTER_LABEL_GAP = 40;
@@ -2542,7 +2558,7 @@
 
   // Zeichnet eine Posterseite: 'front' mit Bändern, 'back' mit Porträt-Scheiben.
   function drawPosterPage(sheet, slices, side) {
-    const width = POSTER_COLLAGE_W;
+    const width = POSTER_SHEET_W;
     const bandH = width * 0.14142;
     const left = (POSTER_PX_W - width) / 2;
     const top = (POSTER_PX_H - bandH * BAND_COUNT) / 2;
@@ -3103,6 +3119,7 @@
       $('#hintText').textContent = t('hintText');
     }
     $('#boardTitle').textContent = t('archive');
+    $('#boardTask').textContent = t('boardTask');
     searchInput.placeholder = t('search');
     if (!resetArmed) resetBtn.textContent = t('reset');
     updateSoundBtn();
@@ -3150,8 +3167,6 @@
     input.value = '';
     spokenInput = false;
     setInputLocked(true);
-    logLine(text, 'cmd');
-    const echoEl = logEl.lastElementChild;
 
     // Das Porträt entsteht mit dem Absenden, nicht nach der Prüfung: das Gesicht
     // gehört zu dem Moment, in dem gesprochen wurde, nicht zu dem, in dem das
@@ -3162,12 +3177,8 @@
 
     const gate = await checkStatement(text);
 
-    // Geschwärztes Wort verlässt die Maschine nicht: Log, Blatt und Archiv
-    // tragen von hier an nur den Balken.
-    if (gate.spans.length) {
-      echoEl.textContent = gate.text;
-      logLine(t('redactedLog', gate.spans.length), 'warn');
-    }
+    logLine(gate.text, 'cmd');
+    if (gate.spans.length) logLine(t('redactedLog', gate.spans.length), 'warn');
 
     const stamp = new Date();
     flash.animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 280, easing: 'ease-out' });

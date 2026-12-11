@@ -7,6 +7,8 @@ schneidet das hängende Blatt in zehn Streifen, die auf einen Schnipselhaufen fa
 Jedes Blatt kommt ins Archiv; von dort lässt es sich als zweiseitiges A2-Poster
 drucken. Zusammengelegt wird nicht mehr von der Maschine, sondern vor Ort: Poster
 schneiden, Streifen in ein Becken, am Tisch zu einer Collage legen.
+Das Poster beidseitig bei 100 % an der langen Kante wenden und entlang der
+Bandgrenzen schneiden.
 
 Der Prototyp ist eine einzelne Web-App (`index.html`) mit einem kleinen lokalen Server
 (`server.py`), der Modell-Anfragen weiterreicht.

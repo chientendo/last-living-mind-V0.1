@@ -81,7 +81,7 @@ sie beim Laden; im Code steht nur der Rückfall für `file://`.
 9. Sprachschalter `de / en / fr` im Titelband: übersetzt Oberfläche, Log und Frage,
     die Spracherkennung folgt. Blatt, Protokoll und Poster bleiben deutsch. Neue
     Sprache: Eintrag in `I18N` und `## Frage (xx)` in `fragen.md`.
-10. Archiv und Zähler liegen in IndexedDB (`last-living-mind`). Nach dem Neuladen ist
+10. Archiv und Zähler liegen in IndexedDB (`last-living-mind`, Schlüssel `zustand-v04`). Nach dem Neuladen ist
     die Stele leer; das nächste Blatt ist eine Erstbesetzung mit fortlaufender ID.
     `archiv: leeren` im Board leert nach einer Rückfrage (zweiter Klick).
 
