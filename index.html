@@ -2458,8 +2458,8 @@
   const RECENT_STATEMENTS = 4;
   const OLDER_STATEMENTS = 4;
   const RECENT_THOUGHTS = 5;
-  const THOUGHT_MAX_SENTENCES = 2;
-  const THOUGHT_MAX_LENGTH = 160;
+  const THOUGHT_MAX_SENTENCES = 3;
+  const THOUGHT_MAX_LENGTH = 280;
   const MIN_ECHO_WORDS = 3;
   const MEMORY_DB = 'last-living-mind-denker';
   const MEMORY_STORE = 'gedaechtnis';
@@ -2539,12 +2539,14 @@
         const normalized = ` ${words(sentence).join(' ')} `;
         return !echoes.some((echo) => normalized.includes(echo));
       });
-    const thought = sentences.slice(0, THOUGHT_MAX_SENTENCES).join(' ');
-    if (thought.length <= THOUGHT_MAX_LENGTH) return thought;
-
-    const first = sentences[0];
-    if (first.length <= THOUGHT_MAX_LENGTH) return first;
-    const excerpt = first.slice(0, THOUGHT_MAX_LENGTH - 1);
+    let thought = '';
+    for (const sentence of sentences.slice(0, THOUGHT_MAX_SENTENCES)) {
+      const next = thought ? `${thought} ${sentence}` : sentence;
+      if (next.length > THOUGHT_MAX_LENGTH) break;
+      thought = next;
+    }
+    if (thought || !sentences.length) return thought;
+    const excerpt = sentences[0].slice(0, THOUGHT_MAX_LENGTH - 1);
     return `${excerpt.replace(/\s+\S*$/, '')}…`;
   }
 

@@ -11,10 +11,10 @@ zerkleinern. Der Haufen gehört zur Sitzung, ein Poster-Archiv gibt es in V05 ni
 
 Links hängt das aktuelle Blatt. Rechts blickt eine punktierte Statue auf die Frage
 und auf die Menschen, die sie beantworten. Der Denker beginnt beim Start, reagiert
-auf neue Aussagen und denkt nach 45 Sekunden Leerlauf weiter. In seinem Monolog
-wägt er ältere und neuere Stimmen gegeneinander ab und denkt darüber nach, welche
-Bedürfnisse, Werte und moralischen Maßstäbe darin sichtbar werden. Er blickt in
-der dritten Person von außen auf die Menschen und zitiert sie im Monolog nicht.
+auf neue Aussagen und denkt nach 45 Sekunden Leerlauf weiter. Sein Monolog folgt
+einem eigenen Gedankengang über die Menschen. Neue Aussagen können diesen Gedanken
+vertiefen, erschüttern oder umlenken; ältere bleiben als Erinnerungen verfügbar.
+Er blickt in der dritten Person von außen auf die Menschen und zitiert sie nicht.
 `stimme: aus` anklicken, um eine auf dem Gerät installierte Browserstimme
 einzuschalten. Das Menü rechts bietet Claude und lokale Ollama-Modelle; das Gate
 behält seine eigene lokale Auswahl.
