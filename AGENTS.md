@@ -2,7 +2,7 @@
 
 ## Projekt
 
-**Last Living Mind, Version 0.5.01** — eine einzelne Web-App in `index.html`, umgesetzt
+**Last Living Mind, Version 0.5.02** — eine einzelne Web-App in `index.html`, umgesetzt
 nach dem Konzept »Version 01« auf der Notion-Seite *Truly New Bauhaus → Konzepte →
 LLM – Last Living Mind*: eine Frage, ein mildes Gate, die letzte Meinung steht.
 
@@ -11,14 +11,21 @@ Tastatur oder Mikrofon. Ein mildes Gate schwärzt nur, was sich gegen Menschen r
 Wird die Aussage angenommen, schreddert die Stele das hängende Blatt im Kreuzschnitt
 und druckt das neue. Der Haufen bleibt für die Sitzung sichtbar.
 
-Rechts steht der Denker als punktierte Canvas-Statue. Er denkt mit der Claude API
-über die Frage nach, reagiert auf Aussagen und setzt nach 45 Sekunden
-Leerlauf fort. Sein privates Browser-Gedächtnis (`last-living-mind-denker`) enthält
+Rechts steht der Denker als punktierte Canvas-Statue. Er denkt mit Claude oder
+einem lokalen Modell über die Frage nach, reagiert auf Aussagen und setzt nach
+45 Sekunden Leerlauf fort. Sein privates Browser-Gedächtnis (`last-living-mind-denker`) enthält
 Originalaussagen, geprüfte Blattfassungen und eigene Gedanken. Für den
 Claude-Kontext nur `reviewedText` und frühere Claude-Gedanken verwenden. Das Gate
 bleibt lokal. Es gibt keine Ansicht vergangener Eingaben.
 `schließung` oder `Alt`+`Shift`+`K` zweimal startet die Rezitation der Originale mit
 einer lokalen Stimme und beendet die Eingabe bis zum Neuladen.
+
+Die Waage beginnt bei 50:50 und wertet jede geprüfte Aussage höchstens einmal. Nur
+gültige Bewertungen von −8 bis +8 bewegen den Stand. Einmalig nach 24 Bewertungen
+ohne Urteil spricht der Denker einen Zwischenmonolog. Ab 90 % Vertrauen bleibt er
+bei den Menschen; bei 90 % gegen sie verkündet er das Ende und der Browser wird
+schwarz. Bewertungen und Ende überstehen ein Neuladen. `Alt`+`Shift`+`R` startet
+aus dem Schwarzbild einen neuen Durchlauf mit demselben Gedächtnis.
 
 ## Start
 
@@ -99,7 +106,8 @@ sie beim Laden; im Code steht nur der Rückfall für `file://`.
   Aussage, die einer Gruppe den Tod wünscht, wird gedruckt, das Wort steht als `█`
   auf dem Blatt; das Log meldet die Anzahl der Stellen.
 - Ohne Ollama: Aussagen werden ungeprüft gedruckt und fehlen im Claude-Kontext.
-  Ohne Claude-API-Schlüssel meldet die Statue ihren Verbindungsstatus.
+  Ohne Claude-API-Schlüssel meldet die Statue ihren Verbindungsstatus, sofern
+  der Denker auf Claude gestellt ist.
 - Sprachschalter dreimal klicken: Frage, Chips und Platzhalter wechseln.
 - Konsole bleibt fehlerfrei.
 
@@ -177,3 +185,5 @@ Kurz und konkret, zum Beispiel:
    liegen auf dem Haufen unter dem Blatt.
 4. `stimme` einschalten: Der Denker reagiert rechts. Nach dem Neuladen `schließung`
    zweimal auslösen; die Originalaussagen werden nacheinander vorgelesen.
+5. Für die Abwägung rechts `lokal · wie das gate` oder ein Claude-Modell wählen;
+   nach einer bewerteten Aussage die Bewegung der Waage prüfen.

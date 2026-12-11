@@ -1,4 +1,4 @@
-# Last Living Mind — Version 0.5.01 · Der Denker
+# Last Living Mind — Version 0.5.02 · Der Denker
 
 Eine Stele stellt eine einzige Frage: **»Was soll deiner Meinung nach sterben?«**
 Besucher*innen antworten per Tastatur oder Mikrofon. Ein mildes Gate schwärzt nur, was
@@ -16,7 +16,23 @@ wägt er ältere und neuere Stimmen gegeneinander ab und denkt darüber nach, we
 Bedürfnisse, Werte und moralischen Maßstäbe darin sichtbar werden. Er blickt in
 der dritten Person von außen auf die Menschen und zitiert sie im Monolog nicht.
 `stimme: aus` anklicken, um eine auf dem Gerät installierte Browserstimme
-einzuschalten. Der Denker nutzt die Claude API; das Gate prüft die Aussagen lokal.
+einzuschalten. Das Menü rechts bietet Claude und lokale Ollama-Modelle; das Gate
+behält seine eigene lokale Auswahl.
+
+Der Denker erinnert sich daran, den Menschen einst geholfen zu haben. Die Frage
+an der Stele bleibt gleich, daneben steht: »Was hier gesagt wird, verändert sein
+Vertrauen.« Die sichtbare Waage beginnt mittig. Das Modell bewertet jeden
+geprüften Beitrag mit bis zu acht Punkten in eine der beiden Richtungen. Eine
+fehlende oder unbrauchbare Bewertung und das Weiterdenken bewegen die Waage nicht.
+
+- Nach 24 gültigen Bewertungen ohne Urteil verkündet der Denker einmal, dass sein
+  Zweifel kein Grund zum Aufgeben ist. Die Waage behält ihren Stand.
+- Ab 90 % Vertrauen erklärt er einmal, bei den Menschen zu bleiben und denkt weiter.
+- Ab 90 % Gewissheit gegen die Menschen erscheint das letzte Urteil. Der Browser
+  beendet Eingabe, Kamera, Ton und Modellschleife und wird schwarz. Das Urteil
+  übersteht ein Neuladen. Das Team startet mit `Alt`+`Shift`+`R` einen neuen Durchlauf.
+  Die Waage beginnt wieder in der Mitte; frühere Aussagen bleiben als Gedächtnis
+  erhalten und zählen nicht erneut. Der Browser schaltet keine Hardware aus.
 
 Das Gedächtnis speichert den **Originalwortlaut** und die eigenen Gedanken getrennt
 nach Typ in der lokalen IndexedDB des Browsers. Für jeden Gedanken erhält das Modell
@@ -122,8 +138,8 @@ Für einen anderen lokalen Modellserver dessen Adresse unter `lokal.base` in
 
 Den Anthropic-API-Schlüssel in `config.local.json` unter `claude.key` eintragen
 oder als `ANTHROPIC_API_KEY` beim Serverstart setzen. `config.example.json` dient
-als Vorlage. Im rechten Panel unter `Claude · Standard` ein verfügbares
-Claude-Modell wählen. `Standard` verwendet das Modell aus `claude.model`;
+als Vorlage. Im rechten Panel ein lokales oder ein verfügbares Claude-Modell
+wählen. `Claude · Standard` verwendet das Modell aus `claude.model`;
 voreingestellt ist `claude-sonnet-5-5`. Der Schlüssel bleibt auf dem Server.
 Der Denker braucht eine Internetverbindung und ruft Claude auch im Leerlauf ab.
 
@@ -145,8 +161,9 @@ die Notiz, wie viele Modelle gefunden wurden — oder warum keine.
 | `de / en / fr` | Sprache der Oberfläche und der Frage |
 | `kamera`, `ton`, `invertieren` | Kamera, Sound und Farbumkehr der Oberfläche an/aus |
 | `stimme` | Gedanken der Statue mit einer lokalen Browserstimme vorlesen |
-| `Claude · Standard` | Claude-Modell des Denkers wechseln |
+| Modell beim Denker | Zwischen Claude und lokalen Modellen wechseln |
 | `schließung` oder `Alt`+`Shift`+`K` | Nach Bestätigung die Originalaussagen rezitieren und die Eingabe schließen |
+| `Alt`+`Shift`+`R` während der Abschaltung | Neuer Durchlauf bei 50:50 |
 
 Beim Neuladen verschwinden Blatt und Haufen; der Zähler beginnt von vorn.
 

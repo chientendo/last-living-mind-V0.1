@@ -86,6 +86,39 @@
   .thinker-thought { margin: 0; max-width: 46ch; font-size: clamp(16px, 2vw, 26px); line-height: 1.35; overflow-wrap: anywhere; }
   .thinker-status { margin: 0; color: var(--muted); font: 11px/1.5 var(--mono); }
 
+  .trust-hint { margin: 0 0 12px; color: var(--muted); text-align: center; }
+  .trust-scale { color: var(--muted); font: 10px var(--mono); }
+  .trust-track {
+    position: relative;
+    height: 20px;
+    margin-bottom: 4px;
+  }
+  .trust-track::before { content: ''; position: absolute; inset: 50% 0 auto; border-top: 1px solid var(--line-strong); }
+  .trust-track span {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    width: 1px;
+    background: var(--muted);
+  }
+  .trust-track span:first-child { left: var(--trust-low); }
+  .trust-track span:nth-child(2) { left: var(--trust-high); }
+  .trust-track span:last-child {
+    left: var(--trust-position);
+    top: 2px;
+    bottom: 2px;
+    width: 3px;
+    background: var(--accent);
+    transform: translateX(-50%);
+    transition: left .35s ease;
+  }
+  .trust-labels { display: flex; justify-content: space-between; gap: 8px; }
+
+  html.restoring, html.blackout { background: #000; }
+  html.inverted.restoring, html.inverted.blackout { filter: none; }
+  html.restoring body, html.blackout body { visibility: hidden; }
+  html.blackout, html.blackout body { overflow: hidden; }
+
   .spacer { flex: 1; }
 
   /* ---------------- titelband ---------------- */
@@ -794,6 +827,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .card { transition-duration: .01ms; }
+    .trust-track span:last-child { transition: none; }
   }
 </style>
 </head>
@@ -813,6 +847,7 @@
 
     <main class="stage" id="stage">
       <h1 class="headline" id="questionEl">Was soll deiner Meinung nach sterben?</h1>
+      <p class="trust-hint" id="trustHint"></p>
 
       <div class="rig">
         <div class="machine">
@@ -859,12 +894,17 @@
       <header>
         <h2 id="thinkerTitle">der denker</h2>
         <span class="spacer"></span>
-        <select class="chip pick" id="thinkerModelSelect" disabled>
+        <select class="chip pick" id="thinkerModelSelect">
           <option value="">Claude · Standard</option>
+          <option value="lokal|">lokal · wie das gate</option>
         </select>
         <button class="chip" id="voiceBtn" type="button" aria-pressed="false"></button>
         <button class="chip" id="closeBtn" type="button" aria-keyshortcuts="Alt+Shift+K"></button>
       </header>
+      <div class="trust-scale" id="trustScale" role="img">
+        <div class="trust-track" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="trust-labels" aria-hidden="true"><span id="trustEnd"></span><span id="trustStay"></span></div>
+      </div>
       <canvas id="statue" width="300" height="300" role="img"></canvas>
       <p class="thinker-thought" id="thoughtEl" aria-live="polite"></p>
       <p class="thinker-status" id="thinkerStatusEl" role="status"></p>
@@ -923,6 +963,7 @@
   const pileEl = $('#pileEl');
   const modelSelect = $('#modelSelect');
   const thinkerModelSelect = $('#thinkerModelSelect');
+  const trustScaleEl = $('#trustScale');
   const modelDialog = $('#modelDialog');
   const providerSelect = $('#providerSelect');
   const modelInput = $('#modelInput');
@@ -993,7 +1034,7 @@
       placeholder: 'deine antwort auf die frage',
       hintTitle: 'noch kein blatt',
       hintText: 'beantworte unten die frage. wird deine aussage angenommen, wird sie gedruckt — und das alte blatt fällt als schnipsel auf den haufen.',
-      ready: 'last living mind v0.5.01 — bereit',
+      ready: 'last living mind v0.5.02 — bereit',
       question: (q) => `frage: ${q}`,
       intro: 'beantworte die frage und drücke ⏎. geschwärzt wird nur, was sich gegen menschen richtet.',
       gateChecking: 'prüfung …',
@@ -1018,14 +1059,23 @@
       micNone: 'spracheingabe nicht verfügbar',
       langSet: (name) => `sprache: ${name}`,
       thinkerTitle: 'der denker',
-      thinkerModel: 'Claude-Modell des Denkers',
+      thinkerModel: 'Modell des Denkers',
       thinkerDefaultModel: 'Claude · Standard',
+      thinkerLocalModel: 'lokal · wie das gate',
+      trustHint: 'Was hier gesagt wird, verändert sein Vertrauen.',
+      trustEnd: 'menschheit beenden',
+      trustStay: 'bei den menschen bleiben',
+      trustPosition: (trust) => `vertrauen in die menschheit: ${trust} von 100`,
+      verdictEnd: 'Das Ende der Menschheit wurde beschlossen.',
+      verdictStay: 'Er beschließt, noch einmal auf der Seite der Menschen zu bleiben.',
+      verdictDoubt: 'Sein Zweifel an den Menschen ist kein Grund, sie aufzugeben.',
+      weightSkipped: 'keine gültige abwägung — die waage bleibt stehen.',
       statueLabel: 'Sitzender Denker von vorn, mit gesenktem Blick und Kinn auf der Faust',
       voiceOn: 'stimme: an', voiceOff: 'stimme: aus',
       close: 'schließung', closeConfirm: 'rezitation starten?',
       thinkerWaiting: 'zwischen zwei gedanken.',
       thinkerThinking: 'der denker denkt …',
-      thinkerOffline: 'claude nicht erreichbar — api-schlüssel und verbindung prüfen.',
+      thinkerOffline: 'modell des denkers nicht erreichbar.',
       thinkerNoMemory: 'gedächtnis nicht verfügbar — nur diese sitzung.',
       thinkerNoVoice: 'keine lokale stimme verfügbar.',
       thinkerVoiceFail: 'wiedergabe fehlgeschlagen. die schließung kann erneut gestartet werden.',
@@ -1050,7 +1100,7 @@
       placeholder: 'your answer to the question',
       hintTitle: 'no sheet yet',
       hintText: 'answer the question below. if your statement is accepted, it is printed — and the old sheet falls onto the pile as confetti.',
-      ready: 'last living mind v0.5.01 — ready',
+      ready: 'last living mind v0.5.02 — ready',
       question: (q) => `question: ${q}`,
       intro: 'answer the question and press ⏎. only words against people are blacked out.',
       gateChecking: 'checking …',
@@ -1075,14 +1125,23 @@
       micNone: 'speech input unavailable',
       langSet: (name) => `language: ${name}`,
       thinkerTitle: 'the thinker',
-      thinkerModel: 'Thinker’s Claude model',
+      thinkerModel: 'Thinker’s model',
       thinkerDefaultModel: 'Claude · Default',
+      thinkerLocalModel: 'local · same as the gate',
+      trustHint: 'What is said here changes his trust.',
+      trustEnd: 'end humanity',
+      trustStay: 'stand with humanity',
+      trustPosition: (trust) => `trust in humanity: ${trust} out of 100`,
+      verdictEnd: 'The end of humanity has been decided.',
+      verdictStay: 'He decides to stand with humanity once more.',
+      verdictDoubt: 'His doubts about humanity are no reason to abandon it.',
+      weightSkipped: 'no valid assessment — the scale stays put.',
       statueLabel: 'Front view of the seated Thinker, eyes lowered and chin resting on his fist',
       voiceOn: 'voice: on', voiceOff: 'voice: off',
       close: 'close', closeConfirm: 'start recitation?',
       thinkerWaiting: 'between thoughts.',
       thinkerThinking: 'the thinker is thinking …',
-      thinkerOffline: 'claude is unavailable — check the api key and connection.',
+      thinkerOffline: 'the thinker’s model is unavailable.',
       thinkerNoMemory: 'memory unavailable — this session only.',
       thinkerNoVoice: 'no local voice available.',
       thinkerVoiceFail: 'playback failed. closing can be started again.',
@@ -1107,7 +1166,7 @@
       placeholder: 'ta réponse à la question',
       hintTitle: 'pas encore de feuille',
       hintText: 'réponds à la question ci-dessous. si ta réponse est acceptée, elle est imprimée — et l’ancienne feuille tombe en confettis sur le tas.',
-      ready: 'last living mind v0.5.01 — prêt',
+      ready: 'last living mind v0.5.02 — prêt',
       question: (q) => `question : ${q}`,
       intro: 'réponds à la question et appuie sur ⏎. seuls les mots visant des personnes sont caviardés.',
       gateChecking: 'vérification …',
@@ -1132,14 +1191,23 @@
       micNone: 'saisie vocale indisponible',
       langSet: (name) => `langue : ${name}`,
       thinkerTitle: 'le penseur',
-      thinkerModel: 'Modèle Claude du penseur',
+      thinkerModel: 'Modèle du penseur',
       thinkerDefaultModel: 'Claude · Par défaut',
+      thinkerLocalModel: 'local · comme le filtre',
+      trustHint: 'Ce qui se dit ici change sa confiance.',
+      trustEnd: 'mettre fin à l’humanité',
+      trustStay: 'rester aux côtés des humains',
+      trustPosition: (trust) => `confiance en l’humanité : ${trust} sur 100`,
+      verdictEnd: 'La fin de l’humanité a été décidée.',
+      verdictStay: 'Il choisit de rester encore une fois aux côtés des êtres humains.',
+      verdictDoubt: 'Son doute à leur égard ne justifie pas de les abandonner.',
+      weightSkipped: 'pas d’évaluation valable — la balance ne bouge pas.',
       statueLabel: 'Le Penseur assis vu de face, le regard baissé et le menton posé sur le poing',
       voiceOn: 'voix : oui', voiceOff: 'voix : non',
       close: 'fermeture', closeConfirm: 'lancer la récitation ?',
       thinkerWaiting: 'entre deux pensées.',
       thinkerThinking: 'le penseur réfléchit …',
-      thinkerOffline: 'claude est indisponible — vérifier la clé api et la connexion.',
+      thinkerOffline: 'le modèle du penseur est indisponible.',
       thinkerNoMemory: 'mémoire indisponible — cette session seulement.',
       thinkerNoVoice: 'aucune voix locale disponible.',
       thinkerVoiceFail: 'la lecture a échoué. la fermeture peut être relancée.',
@@ -1329,6 +1397,10 @@
         throw timeoutError;
       }
 
+      if (judgment.ended) {
+        stream.getTracks().forEach((track) => track.stop());
+        return false;
+      }
       video.srcObject = stream;
       try { await video.play(); } catch (err) { /* autoplay */ }
 
@@ -1340,6 +1412,7 @@
         });
       }
 
+      if (judgment.ended) return false;
       cameraReady = true;
       cameraBlocked = false;
       updateCamBtn();
@@ -1363,12 +1436,16 @@
     return cameraPromise;
   }
 
+  function stopCamera() {
+    if (video.srcObject) video.srcObject.getTracks().forEach((track) => track.stop());
+    video.srcObject = null;
+    cameraReady = false;
+    updateCamBtn();
+  }
+
   camBtn.addEventListener('click', async () => {
     if (cameraReady) {
-      if (video.srcObject) video.srcObject.getTracks().forEach((track) => track.stop());
-      video.srcObject = null;
-      cameraReady = false;
-      updateCamBtn();
+      stopCamera();
       logLine(t('camStopped'), 'dim');
     } else {
       cameraBlocked = false;
@@ -1977,7 +2054,10 @@
       serverUp = false;
       logLine(t('setupFallback'), 'warn');
     }
-    fillModelSelect();
+    if (serverUp) {
+      modelConfigReady = fetchJson('/api/config').catch(() => null);
+      void fillModelSelect();
+    }
     showQuestion();
   }
 
@@ -1992,13 +2072,19 @@
   /* ------------------------------------------------------------------ */
 
   const PROVIDER_DEFAULT_MODEL = { lokal: 'gemma3:12b' };
+  let modelConfigReady = Promise.resolve(null);
 
   let modelChoice = { provider: 'lokal', model: PROVIDER_DEFAULT_MODEL.lokal };
   try {
     const saved = JSON.parse(store.get('llm-denker-modell', 'null'));
     if (saved?.provider === 'lokal' && saved.model) modelChoice = saved;
   } catch (err) { /* alter wert */ }
-  let thinkerModel = store.get('llm-denker-claude-modell', '');
+  const previousClaudeModel = store.get('llm-denker-claude-modell', '');
+  let thinkerModel = store.get('llm-prometheus-modell', previousClaudeModel ? `claude|${previousClaudeModel}` : '');
+  if (thinkerModel && thinkerModel !== 'lokal|') {
+    thinkerModelSelect.add(new Option(thinkerModel.slice(thinkerModel.indexOf('|') + 1), thinkerModel));
+  }
+  thinkerModelSelect.value = thinkerModel;
 
   // Der Schalter in der Titelzeile zeigt das aktive Modell; die Liste kommt aus
   // /api/models, damit niemand Namen tippen muss. Anbieter und Schlüssel bleiben
@@ -2029,15 +2115,8 @@
 
   async function fillModelSelect() {
     const current = modelValue(modelChoice);
+    const config = await modelConfigReady;
     modelSelect.replaceChildren();
-
-    let config = null;
-    try {
-      config = await fetchJson('/api/config');
-    } catch (err) {
-      config = null;
-    }
-
     if (!config) {
       modelSelect.appendChild(new Option(modelChoice.model || '—', current));
       modelSelect.appendChild(new Option(`— ${t('modelConfig')}`, MODEL_CONFIG_VALUE));
@@ -2060,6 +2139,7 @@
         group.appendChild(new Option(id, `${provider}|${id}`));
       });
       modelSelect.appendChild(group);
+      addThinkerModels(provider, models);
     }
 
     modelSelect.appendChild(new Option(`— ${t('modelConfig')}`, MODEL_CONFIG_VALUE));
@@ -2069,22 +2149,36 @@
   async function fillThinkerModelSelect() {
     try {
       const { models } = await fetchJson('/api/models?provider=claude');
-      const available = models.slice(0, MODEL_OPTION_LIMIT);
-      if (thinkerModel && !available.includes(thinkerModel)) {
-        thinkerModel = '';
-        store.set('llm-denker-claude-modell', '');
-      }
-      thinkerModelSelect.append(...available.map((model) => new Option(model, model)));
-      thinkerModelSelect.value = thinkerModel;
-      thinkerModelSelect.disabled = available.length === 0;
+      addThinkerModels('claude', models);
     } catch (err) {
       // Das Standardmodell bleibt auch ohne abrufbare Modellliste verfügbar.
     }
   }
 
+  function addThinkerModels(provider, models) {
+    const group = document.createElement('optgroup');
+    group.label = provider;
+    models.slice(0, MODEL_OPTION_LIMIT).forEach((model) => {
+      const value = `${provider}|${model}`;
+      const existing = [...thinkerModelSelect.options].find((option) => option.value === value);
+      if (existing) existing.remove();
+      group.appendChild(new Option(model, value));
+    });
+    thinkerModelSelect.appendChild(group);
+    thinkerModelSelect.value = thinkerModel;
+  }
+
+  function getThinkerChoice() {
+    if (!thinkerModel) return { provider: 'claude', model: '' };
+    const divider = thinkerModel.indexOf('|');
+    const provider = thinkerModel.slice(0, divider);
+    const model = thinkerModel.slice(divider + 1);
+    return { provider, model: provider === 'lokal' ? model || modelChoice.model : model };
+  }
+
   thinkerModelSelect.addEventListener('change', () => {
     thinkerModel = thinkerModelSelect.value;
-    store.set('llm-denker-claude-modell', thinkerModel);
+    store.set('llm-prometheus-modell', thinkerModel);
     Promise.all([setupReady, memoryReady]).then(() => scheduleThinker(0));
   });
 
@@ -2096,8 +2190,8 @@
     }
     const [provider, ...rest] = modelSelect.value.split('|');
     const model = rest.join('|');
-    if (!provider || !model) return;
-    modelChoice = { provider, model };
+    if (provider !== 'lokal' || !model) return;
+    modelChoice = { provider: 'lokal', model };
     store.set('llm-denker-modell', JSON.stringify(modelChoice));
     updateModelSelect();
     logLine(t('modelSet', modelChoice.provider, modelChoice.model), 'ok');
@@ -2352,6 +2446,12 @@
   const THINK_INTERVAL_MS = 45000;
   const CLOSE_CONFIRM_MS = 5000;
   const SPEECH_TIMEOUT_MS = 45000;
+  const VERDICT_DISPLAY_MS = 4500;
+  const VERDICT_AUDIO_LIMIT_MS = 12000;
+  const TRUST_THRESHOLD = 90;
+  const MAX_WEIGHT = 8;
+  const DOUBT_AFTER = 24;
+  const BLACKOUT_KEY = 'llm-prometheus-abgeschaltet';
   const RECENT_STATEMENTS = 4;
   const OLDER_STATEMENTS = 4;
   const RECENT_THOUGHTS = 5;
@@ -2364,6 +2464,8 @@
 
   let memory = [];
   const reactions = [];
+  const judgment = { trust: 50, weighed: 0, stayed: false, ended: false };
+  let runId = 'first';
   let memoryDb = null;
   let thought = null;
   let finishSpeech = null;
@@ -2375,6 +2477,7 @@
   let voiceOn = false;
   let closing = false;
   let closed = false;
+  let restarting = false;
 
   function drawStatue() {
     const canvasEl = $('#statue');
@@ -2429,7 +2532,7 @@
     const segmenter = new Intl.Segmenter(language, { granularity: 'sentence' });
     const sentences = Array.from(segmenter.segment(text), ({ segment }) => segment.trim())
       .filter((sentence) => {
-        if (!sentence || /[?«»„“”"]/.test(sentence)) return false;
+        if (!sentence || /[?«»„“”"]/.test(sentence) || /\bprom[ée]th[ée](?:us|e)?\b/iu.test(sentence)) return false;
         const normalized = ` ${words(sentence).join(' ')} `;
         return !echoes.some((echo) => normalized.includes(echo));
       });
@@ -2440,6 +2543,40 @@
     if (first.length <= THOUGHT_MAX_LENGTH) return first;
     const excerpt = first.slice(0, THOUGHT_MAX_LENGTH - 1);
     return `${excerpt.replace(/\s+\S*$/, '')}…`;
+  }
+
+  function applyWeight(state, weight) {
+    if (state.ended || !Number.isInteger(weight) || Math.abs(weight) > MAX_WEIGHT) return '';
+    state.weighed += 1;
+    state.trust = Math.min(100, Math.max(0, state.trust + weight));
+    if (state.trust <= 100 - TRUST_THRESHOLD) {
+      state.ended = true;
+      return 'verdictEnd';
+    }
+    if (state.trust >= TRUST_THRESHOLD && !state.stayed) {
+      state.stayed = true;
+      return 'verdictStay';
+    }
+    if (state.weighed === DOUBT_AFTER && !state.stayed) return 'verdictDoubt';
+    return '';
+  }
+
+  function restoreRun() {
+    runId = memory.findLast((record) => record.kind === 'run')?.runId || runId;
+    const settled = new Set();
+    for (const record of memory) {
+      if (record.kind !== 'weight' || record.runId !== runId || settled.has(record.statementId)) continue;
+      settled.add(record.statementId);
+      applyWeight(judgment, record.weight);
+    }
+    const latchedRun = store.get(BLACKOUT_KEY, '');
+    if (latchedRun && (!memoryDb || latchedRun === runId)) judgment.ended = true;
+    if (judgment.ended) {
+      blackOut();
+      return;
+    }
+    reactions.push(...memory.filter((record) => record.kind === 'statement' &&
+      record.runId === runId && !settled.has(record.id)));
   }
 
   async function loadMemory() {
@@ -2457,24 +2594,27 @@
         request.onerror = () => reject(request.error);
       });
       memory = records;
-      const lastThought = records.findLast((record) => record.kind === 'thought' && record.provider === 'claude');
-      if (lastThought) {
-        const text = formatMonologue(lastThought.text, lastThought.lang);
-        if (text) thought = { ...lastThought, text };
-      }
     } catch (err) {
       memoryDb?.close();
       memoryDb = null;
       logLine(t('thinkerNoMemory'), 'warn');
     } finally {
+      restoreRun();
+      const lastThought = memory.findLast((record) => record.kind === 'thought' && record.runId === runId);
+      if (lastThought && !judgment.ended) {
+        const text = formatMonologue(lastThought.text, lastThought.lang);
+        if (text) thought = { ...lastThought, text };
+      }
       memoryReadyForClosing = true;
+      document.documentElement.classList.remove('restoring');
+      setInputLocked(judgment.ended || reactions.length > 0);
       renderThinker();
     }
   }
 
   async function remember(record) {
     memory.push(record);
-    if (!memoryDb) return;
+    if (!memoryDb) return false;
     try {
       await new Promise((resolve, reject) => {
         const tx = memoryDb.transaction(MEMORY_STORE, 'readwrite');
@@ -2482,17 +2622,33 @@
         tx.onabort = () => reject(tx.error);
         tx.objectStore(MEMORY_STORE).add(record);
       });
+      return true;
     } catch (err) {
       memoryDb?.close();
       memoryDb = null;
       logLine(t('thinkerNoMemory'), 'warn');
+      return false;
     }
+  }
+
+  async function recordWeight(statement, weight) {
+    await remember({ kind: 'weight', runId, statementId: statement.id, weight });
+    const verdict = applyWeight(judgment, weight);
+    if (verdict === 'verdictEnd') store.set(BLACKOUT_KEY, runId);
+    if (weight === null) logLine(t('weightSkipped'), 'dim');
+    return verdict;
   }
 
   function renderThinker() {
     $('#thinkerTitle').textContent = t('thinkerTitle');
     thinkerModelSelect.setAttribute('aria-label', t('thinkerModel'));
     thinkerModelSelect.options[0].textContent = t('thinkerDefaultModel');
+    thinkerModelSelect.options[1].textContent = t('thinkerLocalModel');
+    thinkerModelSelect.disabled = judgment.ended;
+    trustScaleEl.style.setProperty('--trust-position', `${judgment.trust}%`);
+    trustScaleEl.setAttribute('aria-label', t('trustPosition', judgment.trust));
+    $('#trustEnd').textContent = t('trustEnd');
+    $('#trustStay').textContent = t('trustStay');
     $('#statue').setAttribute('aria-label', t('statueLabel'));
     thoughtEl.textContent = closing || closed ? '' : thought?.text || '';
     thoughtEl.lang = thought?.lang || lang;
@@ -2500,10 +2656,10 @@
     voiceBtn.textContent = t(voiceOn ? 'voiceOn' : 'voiceOff');
     voiceBtn.setAttribute('aria-pressed', String(voiceOn));
     voiceBtn.classList.toggle('on', voiceOn);
-    voiceBtn.disabled = closing || closed;
+    voiceBtn.disabled = closing || closed || judgment.ended;
     closeBtn.textContent = t(closeTimer ? 'closeConfirm' : 'close');
     closeBtn.classList.toggle('warn', !!closeTimer);
-    closeBtn.disabled = !memoryReadyForClosing || closing || closed;
+    closeBtn.disabled = !memoryReadyForClosing || closing || closed || judgment.ended;
   }
 
   function findLocalVoice(language) {
@@ -2559,7 +2715,43 @@
 
   function scheduleThinker(delay = THINK_INTERVAL_MS) {
     clearTimeout(thinkTimer);
-    if (!closing && !closed && !thinking) thinkTimer = setTimeout(runThinker, delay);
+    if (!closing && !closed && !thinking && !judgment.ended) thinkTimer = setTimeout(runThinker, delay);
+  }
+
+  function blackOut() {
+    closed = true;
+    clearTimeout(thinkTimer);
+    clearTimeout(closeTimer);
+    setInputLocked(true);
+    stopThinkerSpeech();
+    stopCamera();
+    if (currentNote) stopFlip(currentNote);
+    if (actx) void actx.close().catch(() => {});
+    if (modelDialog.open) modelDialog.close();
+    $('.app').inert = true;
+    document.documentElement.classList.add('blackout');
+  }
+
+  async function presentVerdict(key, language, provider) {
+    thought = { kind: 'thought', text: t(key), lang: language, provider, runId };
+    thinkerState = 'thinkerWaiting';
+    renderThinker();
+    if (key !== 'verdictEnd') {
+      speakThought();
+      await remember(thought);
+      return;
+    }
+
+    clearTimeout(closeTimer);
+    closeTimer = null;
+    stopCamera();
+    if (currentNote) stopFlip(currentNote);
+    setInputLocked(true);
+    $('.topbar').inert = true;
+    stopThinkerSpeech();
+    const recital = voiceOn ? Promise.race([speakRecord(thought), wait(VERDICT_AUDIO_LIMIT_MS)]) : null;
+    await Promise.all([wait(VERDICT_DISPLAY_MS), recital]);
+    blackOut();
   }
 
   function getStatementContext(records, reaction) {
@@ -2582,21 +2774,27 @@
   }
 
   async function runThinker() {
-    if (closing || closed || thinking) return;
+    if (closing || closed || thinking || judgment.ended) return;
     if (busy) {
       scheduleThinker();
       return;
     }
     const reaction = reactions.shift() || null;
     const language = lang;
-    const model = thinkerModel;
+    const selection = thinkerModel;
+    const choice = getThinkerChoice();
+    let recorded = false;
+    if (reaction) setInputLocked(true);
     thinking = true;
     thinkerState = 'thinkerThinking';
     renderThinker();
 
     try {
-      if (!serverUp || !setup.thinkerPrompt) throw new Error('claude nicht verfügbar');
-      const recentThoughts = memory.filter((record) => record.kind === 'thought' && record.provider === 'claude')
+      if (!serverUp || !setup.thinkerPrompt) throw new Error('modell nicht verfügbar');
+      if (choice.provider === 'claude' && !(await modelConfigReady)?.claude?.ready) {
+        throw new Error('claude nicht eingerichtet');
+      }
+      const recentThoughts = memory.filter((record) => record.kind === 'thought' && record.provider === choice.provider)
         .slice(-RECENT_THOUGHTS)
         .map((record) => formatMonologue(record.text, record.lang)).filter(Boolean);
       const context = getStatementContext(memory, reaction);
@@ -2605,30 +2803,49 @@
         sprache: t('name'),
         ...context,
         eigene_gedanken: recentThoughts
-      }), { provider: 'claude', model });
-      if (closing || closed) return;
-      if (language !== lang || model !== thinkerModel) {
+      }), choice);
+      if (closing || closed) {
+        if (reaction) reactions.unshift(reaction);
+        return;
+      }
+      if (language !== lang || selection !== thinkerModel || choice.model !== getThinkerChoice().model) {
         if (reaction) reactions.unshift(reaction);
         return;
       }
       if (!reaction && (busy || reactions.length)) return;
-      const text = reply.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
-      if (!text || /^<think>/i.test(text)) throw new Error('kein gedanke');
+      const evaluation = parseJsonReply(reply.replace(/<think>[\s\S]*?<\/think>/gi, ''));
+      if (!evaluation) throw new Error('keine auswertung');
+      if (reaction) {
+        const weight = evaluation.gewicht;
+        const valid = context.anlass === 'neue aussage' && Number.isInteger(weight) && Math.abs(weight) <= MAX_WEIGHT;
+        recorded = true;
+        const verdict = await recordWeight(reaction, valid ? weight : null);
+        if (verdict) {
+          await presentVerdict(verdict, language, choice.provider);
+          return;
+        }
+      }
       const sources = [context.aktuelle_aussage, ...context.fruehere_aussagen].filter(Boolean);
-      const monologue = formatMonologue(text, language, sources);
+      const monologue = typeof evaluation.gedanke === 'string'
+        ? formatMonologue(evaluation.gedanke, language, sources) : '';
       if (!monologue) return;
-      thought = { kind: 'thought', text: monologue, lang: language, provider: 'claude' };
+      thought = { kind: 'thought', text: monologue, lang: language, provider: choice.provider, runId };
       thinkerState = 'thinkerWaiting';
       renderThinker();
       speakThought();
       await remember(thought);
     } catch (err) {
-      if (!closing && !closed) thinkerState = 'thinkerOffline';
+      if (!closing && !closed) {
+        thinkerState = 'thinkerOffline';
+        if (reaction && !recorded) await recordWeight(reaction, null);
+      }
     } finally {
       thinking = false;
       if (thinkerState === 'thinkerThinking') thinkerState = 'thinkerWaiting';
+      if (reaction && !busy && !closing && !closed && !judgment.ended && !reactions.length) setInputLocked(false);
       renderThinker();
-      scheduleThinker(!busy && (reactions.length || model !== thinkerModel) ? 0 : THINK_INTERVAL_MS);
+      const changed = selection !== thinkerModel || choice.model !== getThinkerChoice().model;
+      scheduleThinker(!busy && (reactions.length || changed) ? 0 : THINK_INTERVAL_MS);
     }
   }
 
@@ -2639,7 +2856,7 @@
   }
 
   async function handleClosing() {
-    if (!memoryReadyForClosing || busy || closing || closed) return;
+    if (!memoryReadyForClosing || input.disabled || closing || closed || judgment.ended) return;
     if (!closeTimer) {
       closeTimer = setTimeout(disarmClosing, CLOSE_CONFIRM_MS);
       renderThinker();
@@ -2676,6 +2893,12 @@
 
   closeBtn.addEventListener('click', handleClosing);
   document.addEventListener('keydown', (event) => {
+    if (event.altKey && event.shiftKey && (event.code === 'KeyR' || event.key.toLowerCase() === 'r') &&
+        !event.repeat && document.documentElement.classList.contains('blackout')) {
+      event.preventDefault();
+      void restartRun();
+      return;
+    }
     const closeKey = event.code === 'KeyK' || event.key.toLowerCase() === 'k';
     if (!event.repeat && event.altKey && event.shiftKey && closeKey && !modelDialog.open) {
       event.preventDefault();
@@ -2683,6 +2906,19 @@
     }
     if (closeTimer && event.key === 'Escape') disarmClosing();
   });
+
+  async function restartRun() {
+    if (restarting) return;
+    restarting = true;
+    const persistent = !!memoryDb;
+    const saved = await remember({ kind: 'run', runId: crypto.randomUUID() });
+    if (persistent && !saved) {
+      restarting = false;
+      return;
+    }
+    store.set(BLACKOUT_KEY, '');
+    location.reload();
+  }
 
   /* ------------------------------------------------------------------ */
   /* sprache: umschalten                                                 */
@@ -2694,6 +2930,7 @@
     langBtn.title = LANGS.join(' / ');
     $('#termTitle').textContent = t('termTitle');
     $('#termHint').textContent = t('termHint');
+    $('#trustHint').textContent = t('trustHint');
     ps1El.textContent = input.disabled ? t('ps1Busy') : t('ps1');
     input.placeholder = t('placeholder');
     micBtn.textContent = t('speak');
@@ -2733,7 +2970,7 @@
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (busy || closing || closed) return;
+    if (!memoryReadyForClosing || input.disabled || busy || closing || closed || judgment.ended) return;
 
     const text = input.value.trim();
     if (!text) {
@@ -2787,7 +3024,14 @@
       photo
     });
     currentNote = note;
-    const statement = { kind: 'statement', text, lang: language, reviewedText: gate.reviewed ? gate.text : null };
+    const statement = {
+      kind: 'statement',
+      id: crypto.randomUUID(),
+      runId,
+      text,
+      lang: language,
+      reviewedText: gate.reviewed ? gate.text : null
+    };
     const saved = remember(statement);
     reactions.push(statement);
 
@@ -2802,34 +3046,40 @@
 
   function finishTurn() {
     busy = false;
-    setInputLocked(false);
     if (reactions.length) scheduleThinker(0);
+    else setInputLocked(false);
   }
 
   /* ------------------------------------------------------------------ */
   /* start                                                               */
   /* ------------------------------------------------------------------ */
 
+  document.documentElement.classList.add('restoring');
+  setInputLocked(true);
+  trustScaleEl.style.setProperty('--trust-low', `${100 - TRUST_THRESHOLD}%`);
+  trustScaleEl.style.setProperty('--trust-high', `${TRUST_THRESHOLD}%`);
   applyLanguage();
   drawStatue();
   pileEl.style.setProperty('--shred-cols', String(SHRED_COLS));
   logLine(t('ready'), 'ok');
 
-  const setupReady = loadSetup().then(() => {
+  const memoryReady = loadMemory();
+  const setupReady = memoryReady.then(async () => {
+    if (judgment.ended) return;
+    await loadSetup();
     logLine(t('question', currentQuestion()), 'dim');
     logLine(t('intro'), 'dim');
+    scheduleThinker(0);
   });
-  const memoryReady = loadMemory();
-  Promise.all([setupReady, memoryReady]).then(() => scheduleThinker(0));
 
   form.addEventListener('submit', handleSubmit);
 
   window.addEventListener('pointerdown', () => {
-    if (!cameraReady && !cameraBlocked) ensureCamera();
+    if (memoryReadyForClosing && !judgment.ended && !cameraReady && !cameraBlocked) ensureCamera();
   }, { once: true });
 
   input.addEventListener('input', () => {
-    if (!cameraReady && !cameraBlocked) ensureCamera();
+    if (!judgment.ended && !cameraReady && !cameraBlocked) ensureCamera();
   });
 
   stage.addEventListener('click', (event) => {
