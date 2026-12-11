@@ -11,11 +11,12 @@ zerkleinern. Der Haufen gehört zur Sitzung, ein Poster-Archiv gibt es in V05 ni
 
 Links hängt das aktuelle Blatt. Rechts blickt eine punktierte Statue auf die Frage
 und auf die Menschen, die sie beantworten. Der Denker beginnt beim Start, reagiert
-auf neue Aussagen und denkt nach 45 Sekunden Leerlauf weiter. Er wägt ältere und
-neuere Stimmen gegeneinander ab, fragt nach möglichen Bedürfnissen und prüft, wem
-menschliche moralische Regeln nützen oder schaden. `stimme: aus` anklicken, um eine
-auf dem Gerät installierte Browserstimme einzuschalten. Der Denker und das Gate
-nutzen nur den lokalen Modellanbieter; voreingestellt ist `gemma3:12b`.
+auf neue Aussagen und denkt nach 45 Sekunden Leerlauf weiter. In seinem Monolog
+wägt er ältere und neuere Stimmen gegeneinander ab, erwägt mögliche Bedürfnisse
+und prüft, wem menschliche moralische Regeln nützen oder schaden. Er denkt in der
+dritten Person und blickt von außen auf die Menschen. `stimme: aus` anklicken, um
+eine auf dem Gerät installierte Browserstimme einzuschalten. Der Denker und das
+Gate nutzen nur den lokalen Modellanbieter; voreingestellt ist `gemma3:12b`.
 
 Das Gedächtnis speichert den **Originalwortlaut** und die eigenen Gedanken getrennt
 nach Typ in der lokalen IndexedDB des Browsers. Für jeden Gedanken erhält das Modell

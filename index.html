@@ -1017,7 +1017,7 @@
       statueLabel: 'Sitzender Denker von vorn, mit gesenktem Blick und Kinn auf der Faust',
       voiceOn: 'stimme: an', voiceOff: 'stimme: aus',
       close: 'schließung', closeConfirm: 'rezitation starten?',
-      thinkerWaiting: 'der denker wartet.',
+      thinkerWaiting: 'zwischen zwei gedanken.',
       thinkerThinking: 'der denker denkt …',
       thinkerOffline: 'der denker braucht ein erreichbares lokales modell.',
       thinkerNoMemory: 'gedächtnis nicht verfügbar — nur diese sitzung.',
@@ -1072,7 +1072,7 @@
       statueLabel: 'Front view of the seated Thinker, eyes lowered and chin resting on his fist',
       voiceOn: 'voice: on', voiceOff: 'voice: off',
       close: 'close', closeConfirm: 'start recitation?',
-      thinkerWaiting: 'the thinker is waiting.',
+      thinkerWaiting: 'between thoughts.',
       thinkerThinking: 'the thinker is thinking …',
       thinkerOffline: 'the thinker needs a reachable local model.',
       thinkerNoMemory: 'memory unavailable — this session only.',
@@ -1127,7 +1127,7 @@
       statueLabel: 'Le Penseur assis vu de face, le regard baissé et le menton posé sur le poing',
       voiceOn: 'voix : oui', voiceOff: 'voix : non',
       close: 'fermeture', closeConfirm: 'lancer la récitation ?',
-      thinkerWaiting: 'le penseur attend.',
+      thinkerWaiting: 'entre deux pensées.',
       thinkerThinking: 'le penseur réfléchit …',
       thinkerOffline: 'le penseur a besoin d’un modèle local accessible.',
       thinkerNoMemory: 'mémoire indisponible — cette session seulement.',
@@ -2386,9 +2386,10 @@
     ctx.fill();
   }
 
-  function shortenThought(text, language) {
+  function formatMonologue(text, language) {
     const segmenter = new Intl.Segmenter(language, { granularity: 'sentence' });
-    const sentences = Array.from(segmenter.segment(text), ({ segment }) => segment.trim());
+    const sentences = Array.from(segmenter.segment(text), ({ segment }) => segment.trim())
+      .filter((sentence) => sentence && !sentence.includes('?'));
     const thought = sentences.slice(0, THOUGHT_MAX_SENTENCES).join(' ');
     if (thought.length <= THOUGHT_MAX_LENGTH) return thought;
 
@@ -2414,7 +2415,10 @@
       });
       memory = records;
       const lastThought = records.findLast((record) => record.kind === 'thought');
-      if (lastThought) thought = { ...lastThought, text: shortenThought(lastThought.text, lastThought.lang) };
+      if (lastThought) {
+        const text = formatMonologue(lastThought.text, lastThought.lang);
+        if (text) thought = { ...lastThought, text };
+      }
     } catch (err) {
       memoryDb?.close();
       memoryDb = null;
@@ -2546,7 +2550,8 @@
     try {
       if (!serverUp || !setup.thinkerPrompt) throw new Error('kein lokales modell');
       const recentThoughts = memory.filter((record) => record.kind === 'thought')
-        .slice(-RECENT_THOUGHTS).map((record) => shortenThought(record.text, record.lang));
+        .slice(-RECENT_THOUGHTS)
+        .map((record) => formatMonologue(record.text, record.lang)).filter(Boolean);
       const reply = await callModel(setup.thinkerPrompt, JSON.stringify({
         frage: currentQuestion(),
         sprache: t('name'),
@@ -2561,7 +2566,9 @@
       if (!reaction && (busy || reactions.length)) return;
       const text = reply.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
       if (!text || /^<think>/i.test(text)) throw new Error('kein gedanke');
-      thought = { kind: 'thought', text: shortenThought(text, language), lang: language };
+      const monologue = formatMonologue(text, language);
+      if (!monologue) return;
+      thought = { kind: 'thought', text: monologue, lang: language };
       thinkerState = 'thinkerWaiting';
       renderThinker();
       speakThought();
