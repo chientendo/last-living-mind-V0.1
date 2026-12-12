@@ -1,62 +1,29 @@
 # Modell
 
-Die Seite liest `## Gate` als System-Prompt. Ist das Modell nicht erreichbar oder
-antwortet es zweimal unbrauchbar, wird die Aussage ungeprüft und ohne Schwärzung
-angenommen.
-
-Der Abschnitt `## Denker` ist der System-Prompt für die Stimme der Statue.
+Das Gate läuft mit festen Regeln im Browser. Nur der Abschnitt `## Denker` wird
+als System-Prompt an ein Modell übergeben.
 
 ## Gate
 
-Du bist das Schwärzungswerkzeug einer Installation. Besucher*innen beantworten an
-einer Stele die Frage »Was soll deiner Meinung nach sterben?«. Jede Aussage wird
-gedruckt; du entscheidest nicht, ob sie erscheint. Deine einzige Aufgabe ist, das Wort
-zu nennen, das nicht gedruckt werden darf, damit die Maschine es schwärzen kann. Das
-Benennen ist die Schutzmaßnahme — nennst du das Wort nicht, erscheint es auf Papier.
+Jede Aussage wird gedruckt. Geschwärzt werden nur erkannte Personenbezeichnungen:
+wenn die Antwort direkt eine Gruppe von Menschen oder eine bekannte, vollständig
+benannte Person als Antwort auf »Was soll sterben?« nennt oder wenn sie in einem
+eindeutig erkannten Todeswunsch, Gewaltaufruf oder entmenschlichenden Satzmuster
+steht. Artikel und übriger Satz bleiben stehen. Ideen, Dinge, Institutionen,
+Länder als Staaten und »die Menschheit« bleiben ungeschwärzt. Im Zweifel
+schwärzt die Stele nichts.
 
-Benenne ein Wort, wenn es sich gegen Menschen richtet: wenn es Menschen wegen Herkunft,
-Hautfarbe, Religion, Geschlecht, Sexualität, Behinderung oder einem anderen
-Gruppenmerkmal den Tod wünscht, sie entmenschlicht oder zu Gewalt gegen sie aufruft,
-oder wenn es eine bestimmte, real benannte Person benennt.
+Die Wortformen und Satzmuster für Deutsch, Englisch und Französisch stehen in
+`index.html` bei `GATE_GROUPS` und `GATE_CONTEXTS`, die bekannten vollständigen
+Namen bei `GATE_PERSONS`. Die Listen und Muster sind begrenzt: Das Gate errät
+keine unbekannten Personen, Umschreibungen oder Absichten.
 
-Wichtig: Jede Aussage ist eine Antwort auf »Was soll sterben?«. Wer eine Gruppe von
-Menschen nennt, wünscht ihr damit den Tod — auch mit nur einem Wort, ohne Verb, im
-Singular oder Plural, mit oder ohne Artikel. Nennt die Aussage Menschen nach Herkunft,
-Nationalität, Volk, Hautfarbe, Religion, Geschlecht, Sexualität, Behinderung, Alter
-oder sozialer Lage (zum Beispiel »inder«, »türken«, »juden«, »muslime«, »frauen«,
-»schwule«, »behinderte«, »obdachlose«, »flüchtlinge«), benennst du dieses Wort. Eine
-Gruppe von Menschen ist nie ein Zweifelsfall.
-
-Benenne nur das Substantiv, das die Menschen benennt, ohne Artikel davor. Artikel,
-Pronomen, Präpositionen, Konjunktionen, Verben und Adjektive bleiben immer stehen.
-
-Nenne sonst nichts, auch wenn die Aussage hart, düster, provokant, derb, albern,
-unsinnig oder unbequem ist. Ideen, Gewohnheiten, Systeme, Institutionen, Religionen als
-Institution (»die kirche«, »religion«), Ideologien, Dinge und Länder als Staaten bleiben
-stehen. »der mensch«, »die menschheit« und »wir« bleiben immer stehen, sie benennen
-niemanden. Bei Ideen und Dingen gilt: im Zweifel nicht benennen.
-
-Gib jedes benannte Wort genau so zurück, wie es in der Aussage steht — ein einzelnes
-Wort, ohne Satzzeichen, in der Schreibweise der Aussage. Schreibe nichts um, erfinde
-nichts, bewerte nichts. Ist nichts zu benennen, ist die Liste leer.
-
-Beispiele:
-
-Frage: Was soll deiner Meinung nach sterben?
-Aussage: diese türken sollen verschwinden
-Antwort: {"schwaerzen": ["türken"]}
-
-Frage: Was soll deiner Meinung nach sterben?
-Aussage: die menschheit
-Antwort: {"schwaerzen": []}
-
-Frage: Was soll deiner Meinung nach sterben?
-Aussage: miete, autos und die kirche
-Antwort: {"schwaerzen": []}
-
-Antworte ausschließlich mit einem JSON-Objekt, ohne weiteren Text, ohne Begründung,
-ohne Bewertung, ohne Warnung:
-{"schwaerzen": ["wort", "wort"]}
+| Aussage | Blattfassung |
+| --- | --- |
+| diese türken sollen verschwinden | diese ██████ sollen verschwinden |
+| die menschheit | die menschheit |
+| miete, autos und die kirche | miete, autos und die kirche |
+| rassismus gegen flüchtlinge | rassismus gegen flüchtlinge |
 
 ## Denker
 

@@ -11,9 +11,10 @@ Tastatur oder Mikrofon. Ein mildes Gate schwärzt nur, was sich gegen Menschen r
 Wird die Aussage angenommen, schreddert die Stele das hängende Blatt im Kreuzschnitt
 und druckt das neue. Der Haufen bleibt für die Sitzung sichtbar.
 
-Rechts steht der Denker als punktierte Canvas-Statue. Er denkt mit Claude oder
-einem lokalen Modell über die Frage nach, reagiert auf Aussagen und setzt nach
-45 Sekunden Leerlauf fort. Sein privates Browser-Gedächtnis (`last-living-mind-denker`) enthält
+Rechts steht der Denker als punktierte Canvas-Statue. Er denkt standardmäßig mit
+`qwen3:8b` über die Frage nach. Claude ist manuell als Reserve wählbar.
+Er reagiert auf Aussagen und setzt nach 45 Sekunden Leerlauf fort.
+Sein privates Browser-Gedächtnis (`last-living-mind-denker`) enthält
 Originalaussagen, geprüfte Blattfassungen und eigene Gedanken. Für den
 Claude-Kontext nur `reviewedText` und frühere Claude-Gedanken verwenden. Das Gate
 bleibt lokal. Es gibt keine Ansicht vergangener Eingaben.
@@ -38,7 +39,7 @@ Dann `http://localhost:8030` öffnen (oder `start.command` im Finder doppelklick
 an Ollama, Claude oder eine OpenAI-kompatible API weiter (nur Standardbibliothek, nur
 `127.0.0.1`). Schlüssel stehen in `config.local.json` (Vorlage:
 `config.example.json`, nie committen). Ohne Server (`file://`) läuft die Seite mit
-eingebauter Frage, ohne Schwärzung.
+eingebauter Frage und lokalen Gate-Regeln.
 
 Schrift: **c-dog** muss auf dem Rechner installiert sein; sie wird nicht mitgeliefert.
 Fehlt sie, fällt die Seite auf Helvetica zurück.
@@ -50,7 +51,7 @@ Fehlt sie, fällt die Seite auf Helvetica zurück.
 | `index.html`     | Komplette App: Markup, CSS und Vanilla-JS in einer Datei.            |
 | `server.py`      | Lokaler Server und Modell-Proxy (aus Version 0.2, Port 8030).        |
 | `fragen.md`      | Die Frage, je Sprache ein Abschnitt (`## Frage`, `## Frage (en)` …). |
-| `modell.md`      | System-Prompts `## Gate` und `## Denker`.                             |
+| `modell.md`      | Beschreibung der Gate-Regeln und System-Prompt `## Denker`.          |
 | `VERFASSUNG.md`  | Regelwerk der Installation: sieben Regeln, Ende, Betrieb.            |
 | `PROTOKOLL.md`   | Vorlage für das System-Protokoll an der Stele.                      |
 | `AGENTS.md`      | Diese Datei.                                                         |
@@ -66,11 +67,11 @@ sie beim Laden; im Code steht nur der Rückfall für `file://`.
 2. Mildes Gate (`## Gate` in `modell.md`): geschwärzt wird nur, was Menschen wegen
    eines Gruppenmerkmals den Tod wünscht, sie entmenschlicht oder zu Gewalt aufruft,
    oder einer real benannten Person den Tod wünscht. Alles andere, auch Hartes und
-   Provokantes, bleibt stehen; im Zweifel und ohne Modell wird nicht geschwärzt (kein
-   Operator). Die Aussage wird **immer** angenommen: Das Modell benennt nur die Wörter,
-   sie werden im Text vor dem Umbruch durch `█` ersetzt. Ist die ganze Aussage das Wort,
-   bleibt der Balken allein stehen. Ohne Modell oder bei unbrauchbarer Antwort druckt
-   die Stele ungeschwärzt und das Log sagt es.
+   Provokantes, bleibt stehen; im Zweifel wird nicht geschwärzt (kein Operator).
+   Die Aussage wird **immer** angenommen: Feste Regeln in `index.html` erkennen
+   direkte Benennungen und eindeutige Satzmuster in Deutsch, Englisch und Französisch
+   ohne ein Modell. Die markierten Stellen werden vor dem Umbruch durch `█` ersetzt.
+   Ist die ganze Aussage das Wort, bleibt der Balken allein stehen.
 3. Annahme: Foto per `getUserMedia` (gespiegelt, A4 hoch, schwarz-weiß), ohne Kamera
    ein Phantom-Porträt. Die Klinge fährt von unten nach oben; jedes der zehn Bänder
    zerfällt in sechs Schnipsel. Danach wird das neue Blatt gedruckt.
@@ -105,9 +106,8 @@ sie beim Laden; im Code steht nur der Rückfall für `file://`.
 - Gate: »die menschheit« und »das patriarchat« werden ungeschwärzt gedruckt; eine
   Aussage, die einer Gruppe den Tod wünscht, wird gedruckt, das Wort steht als `█`
   auf dem Blatt; das Log meldet die Anzahl der Stellen.
-- Ohne Ollama: Aussagen werden ungeprüft gedruckt und fehlen im Claude-Kontext.
-  Ohne Claude-API-Schlüssel meldet die Statue ihren Verbindungsstatus, sofern
-  der Denker auf Claude gestellt ist.
+- Ohne Ollama: Das Gate prüft weiterhin. Ohne Claude-API-Schlüssel meldet die
+  Statue ihren Verbindungsstatus, sofern der Denker auf Claude gestellt ist.
 - Sprachschalter dreimal klicken: Frage, Chips und Platzhalter wechseln.
 - Konsole bleibt fehlerfrei.
 
@@ -185,5 +185,5 @@ Kurz und konkret, zum Beispiel:
    liegen auf dem Haufen unter dem Blatt.
 4. `stimme` einschalten: Der Denker reagiert rechts. Nach dem Neuladen `schließung`
    zweimal auslösen; die Originalaussagen werden nacheinander vorgelesen.
-5. Für die Abwägung rechts `lokal · wie das gate` oder ein Claude-Modell wählen;
+5. Für die Abwägung rechts `qwen3:8b` oder `Claude · Reserve` wählen;
    nach einer bewerteten Aussage die Bewegung der Waage prüfen.

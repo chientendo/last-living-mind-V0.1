@@ -895,8 +895,9 @@
         <h2 id="thinkerTitle">der denker</h2>
         <span class="spacer"></span>
         <select class="chip pick" id="thinkerModelSelect">
-          <option value="">Claude · Standard</option>
-          <option value="lokal|">lokal · wie das gate</option>
+          <option value="lokal|qwen3:8b">qwen3:8b</option>
+          <option value="">Claude · Reserve</option>
+          <option value="lokal|">lokal · aus dem titelband</option>
         </select>
         <button class="chip" id="voiceBtn" type="button" aria-pressed="false"></button>
         <button class="chip" id="closeBtn" type="button" aria-keyshortcuts="Alt+Shift+K"></button>
@@ -936,6 +937,8 @@
     </form>
   </dialog>
 
+<script src="vendor/face-api/face-api.min.js"></script>
+<script src="vendor/face-api/weights.js"></script>
 <script>
 (() => {
   'use strict';
@@ -991,7 +994,7 @@
 
   let noteCount = 0;
   let currentNote = null;
-  let busy = false;
+  let activeTurn = null;
 
   let cameraReady = false;
   let cameraBlocked = false;
@@ -1019,7 +1022,7 @@
     de: {
       name: 'deutsch',
       speech: 'de-DE',
-      model: 'gate-modell',
+      model: 'lokales denkermodell',
       modelConfig: 'anbieter & schlüssel …',
       camOn: 'kamera: an',
       camOff: 'kamera: aus',
@@ -1037,15 +1040,11 @@
       ready: 'last living mind v0.5.02 — bereit',
       question: (q) => `frage: ${q}`,
       intro: 'beantworte die frage und drücke ⏎. geschwärzt wird nur, was sich gegen menschen richtet.',
-      gateChecking: 'prüfung …',
-      gateSkipped: 'ohne modell — ungeprüft angenommen, nichts geschwärzt',
-      redacted: (n) => `geschwärzt: ${n} stellen`,
+      gateClear: 'lokale regeln — nichts geschwärzt',
       redactedLog: (n) => `${n} stellen auf dem blatt geschwärzt — die aussage wird gedruckt.`,
       setupLoaded: 'fragen.md und modell.md geladen',
-      setupFallback: 'ohne server: eingebaute frage, ohne schwärzung',
+      setupFallback: 'ohne server: eingebaute frage und lokale regeln',
       modelSet: (p, m) => `modell: ${p} / ${m}`,
-      modelDown: (msg) => `modell nicht erreichbar: ${msg}`,
-      modelBad: (n) => `modell: antwort unbrauchbar (versuch ${n})`,
       cutting: (id) => `notiz #${id} wird geschnitten — klinge von unten nach oben`,
       printed: (id, d, tm) => `notiz #${id} gedruckt — ${d}, ${tm}`,
       onPile: (id, n) => `${n} schnipsel von #${id} auf dem haufen`,
@@ -1060,8 +1059,8 @@
       langSet: (name) => `sprache: ${name}`,
       thinkerTitle: 'der denker',
       thinkerModel: 'Modell des Denkers',
-      thinkerDefaultModel: 'Claude · Standard',
-      thinkerLocalModel: 'lokal · wie das gate',
+      thinkerBackupModel: 'Claude · Reserve',
+      thinkerLocalModel: 'lokal · aus dem titelband',
       trustHint: 'Was hier gesagt wird, verändert sein Vertrauen.',
       trustEnd: 'menschheit beenden',
       trustStay: 'bei den menschen bleiben',
@@ -1085,7 +1084,7 @@
     en: {
       name: 'english',
       speech: 'en-US',
-      model: 'gate model',
+      model: 'local thinker model',
       modelConfig: 'provider & keys …',
       camOn: 'camera: on',
       camOff: 'camera: off',
@@ -1103,15 +1102,11 @@
       ready: 'last living mind v0.5.02 — ready',
       question: (q) => `question: ${q}`,
       intro: 'answer the question and press ⏎. only words against people are blacked out.',
-      gateChecking: 'checking …',
-      gateSkipped: 'no model — accepted unchecked, nothing blacked out',
-      redacted: (n) => `blacked out: ${n} spots`,
+      gateClear: 'local rules — nothing blacked out',
       redactedLog: (n) => `${n} spots blacked out on the sheet — the statement is printed.`,
       setupLoaded: 'fragen.md and modell.md loaded',
-      setupFallback: 'no server: built-in question, redaction off',
+      setupFallback: 'no server: built-in question and local rules',
       modelSet: (p, m) => `model: ${p} / ${m}`,
-      modelDown: (msg) => `model unreachable: ${msg}`,
-      modelBad: (n) => `model: unusable reply (attempt ${n})`,
       cutting: (id) => `sheet #${id} is being cut — blade from bottom to top`,
       printed: (id, d, tm) => `sheet #${id} printed — ${d}, ${tm}`,
       onPile: (id, n) => `${n} shreds of #${id} on the pile`,
@@ -1126,8 +1121,8 @@
       langSet: (name) => `language: ${name}`,
       thinkerTitle: 'the thinker',
       thinkerModel: 'Thinker’s model',
-      thinkerDefaultModel: 'Claude · Default',
-      thinkerLocalModel: 'local · same as the gate',
+      thinkerBackupModel: 'Claude · Backup',
+      thinkerLocalModel: 'local · from the title bar',
       trustHint: 'What is said here changes his trust.',
       trustEnd: 'end humanity',
       trustStay: 'stand with humanity',
@@ -1151,7 +1146,7 @@
     fr: {
       name: 'français',
       speech: 'fr-FR',
-      model: 'modèle du filtre',
+      model: 'modèle local du penseur',
       modelConfig: 'fournisseur et clés …',
       camOn: 'caméra : oui',
       camOff: 'caméra : non',
@@ -1169,15 +1164,11 @@
       ready: 'last living mind v0.5.02 — prêt',
       question: (q) => `question : ${q}`,
       intro: 'réponds à la question et appuie sur ⏎. seuls les mots visant des personnes sont caviardés.',
-      gateChecking: 'vérification …',
-      gateSkipped: 'pas de modèle — acceptée sans vérification, rien de caviardé',
-      redacted: (n) => `caviardé : ${n} passages`,
+      gateClear: 'règles locales — rien de caviardé',
       redactedLog: (n) => `${n} passages caviardés sur la feuille — la réponse est imprimée.`,
       setupLoaded: 'fragen.md et modell.md chargés',
-      setupFallback: 'sans serveur : question intégrée, caviardage désactivé',
+      setupFallback: 'sans serveur : question intégrée et règles locales',
       modelSet: (p, m) => `modèle : ${p} / ${m}`,
-      modelDown: (msg) => `modèle injoignable : ${msg}`,
-      modelBad: (n) => `modèle : réponse inutilisable (essai ${n})`,
       cutting: (id) => `feuille #${id} en coupe — lame de bas en haut`,
       printed: (id, d, tm) => `feuille #${id} imprimée — ${d}, ${tm}`,
       onPile: (id, n) => `${n} confettis de #${id} sur le tas`,
@@ -1192,8 +1183,8 @@
       langSet: (name) => `langue : ${name}`,
       thinkerTitle: 'le penseur',
       thinkerModel: 'Modèle du penseur',
-      thinkerDefaultModel: 'Claude · Par défaut',
-      thinkerLocalModel: 'local · comme le filtre',
+      thinkerBackupModel: 'Claude · Secours',
+      thinkerLocalModel: 'local · depuis la barre de titre',
       trustHint: 'Ce qui se dit ici change sa confiance.',
       trustEnd: 'mettre fin à l’humanité',
       trustStay: 'rester aux côtés des humains',
@@ -1261,7 +1252,7 @@
       if (!Ctx) return null;
       try { actx = new Ctx(); } catch (err) { return null; }
     }
-    if (actx.state === 'suspended') actx.resume();
+    if (actx.state === 'suspended') void actx.resume().catch(() => {});
     return actx;
   }
 
@@ -1463,8 +1454,14 @@
   const PHOTO_H = Math.round(PHOTO_W * A4_RATIO);
   const PHOTO_CONTRAST = 1.35;
   const PHOTO_GRAIN = 14;
+  const PHOTO_FACE_Y = 0.46;
+  const PHOTO_FACE_WIDTH = 0.52;
+  const PHOTO_FALLBACK_Y = 0.35;
+  const FACE_INPUT_SIZE = 320;
 
   function drawPhantom(ctx, w, h) {
+    const faceY = h * PHOTO_FACE_Y;
+    const faceWidth = w * PHOTO_FACE_WIDTH;
     const bg = ctx.createLinearGradient(0, 0, 0, h);
     bg.addColorStop(0, '#4a4a47');
     bg.addColorStop(0.55, '#8c8c88');
@@ -1480,31 +1477,89 @@
 
     ctx.fillStyle = 'rgba(14, 14, 13, .9)';
     ctx.beginPath();
-    ctx.ellipse(w * 0.5, h * 0.38, w * 0.19, w * 0.24, 0, 0, Math.PI * 2);
+    ctx.ellipse(w * 0.5, faceY, faceWidth / 2, w * 0.29, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.beginPath();
     ctx.ellipse(w * 0.5, h * 0.98, w * 0.46, h * 0.3, 0, Math.PI, Math.PI * 2);
     ctx.fill();
 
+    const eyeY = faceY - h * 0.06;
+    const eyeSpacing = faceWidth * 0.46;
+    ctx.fillStyle = 'rgba(255, 255, 255, .16)';
+    for (const x of [(w - eyeSpacing) / 2, (w + eyeSpacing) / 2]) {
+      ctx.beginPath();
+      ctx.ellipse(x, eyeY, w * 0.018, w * 0.009, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     ctx.fillStyle = 'rgba(0, 0, 0, .10)';
     for (let y = 0; y < h; y += 4) ctx.fillRect(0, y, w, 1);
   }
 
-  function drawCameraFrame(ctx, w, h) {
-    const vw = video.videoWidth;
-    const vh = video.videoHeight;
-    const targetRatio = w / h;
-    const cropW = Math.min(vw, vh * targetRatio);
-    const cropH = cropW / targetRatio;
-    const sx = (vw - cropW) / 2;
-    const sy = Math.max(0, (vh - cropH) * 0.35);
+  function findClosestFace(faces, frame) {
+    let closest = null;
+    let minDistance = Infinity;
+    for (const { box } of faces) {
+      const distance = Math.hypot(box.x + box.width / 2 - frame.width / 2,
+        box.y + box.height / 2 - frame.height / 2);
+      if (distance >= minDistance) continue;
+      closest = box;
+      minDistance = distance;
+    }
+    return closest;
+  }
 
-    ctx.save();
-    ctx.translate(w, 0);
-    ctx.scale(-1, 1);
-    ctx.drawImage(video, sx, sy, cropW, cropH, 0, 0, w, h);
-    ctx.restore();
+  async function findPortraitFace(frame) {
+    const faceApi = window.faceapi;
+    const detector = faceApi.nets.tinyFaceDetector;
+    if (!detector.isLoaded) {
+      const { data, specs } = window.portraitModelWeights;
+      const bytes = Uint8Array.from(atob(data), (byte) => byte.charCodeAt(0));
+      detector.loadFromWeightMap(faceApi.tf.io.decodeWeights(bytes.buffer, specs));
+    }
+    const faces = await faceApi.detectAllFaces(frame, new faceApi.TinyFaceDetectorOptions({
+      inputSize: FACE_INPUT_SIZE
+    }));
+    return findClosestFace(faces, frame);
+  }
+
+  function getPortraitCrop(face, frame, w, h) {
+    if (face.width <= 0 || face.height <= 0) return null;
+    const cropW = face.width / PHOTO_FACE_WIDTH;
+    const cropH = cropW * h / w;
+    const x = face.x + (face.width - cropW) / 2;
+    const y = face.y + face.height / 2 - cropH * PHOTO_FACE_Y;
+    if (x < 0 || y < 0 || x + cropW > frame.width || y + cropH > frame.height) return null;
+    return { x, y, width: cropW, height: cropH };
+  }
+
+  function getDefaultPortraitCrop(frame, w, h) {
+    const width = Math.min(frame.width, frame.height * w / h);
+    const height = width * h / w;
+    return {
+      x: (frame.width - width) / 2,
+      y: Math.max(0, frame.height - height) * PHOTO_FALLBACK_Y,
+      width,
+      height
+    };
+  }
+
+  async function drawCameraFrame(ctx, w, h) {
+    if (!cameraReady || !video.videoWidth || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return false;
+
+    // Erkennung und Ausschnitt verwenden dasselbe Bild vom Zeitpunkt der Eingabe.
+    const frame = document.createElement('canvas');
+    frame.width = video.videoWidth;
+    frame.height = video.videoHeight;
+    frame.getContext('2d').drawImage(video, 0, 0);
+    const face = await findPortraitFace(frame).catch(() => null);
+    const alignedCrop = face && getPortraitCrop(face, frame, w, h);
+    const crop = alignedCrop || getDefaultPortraitCrop(frame, w, h);
+
+    ctx.setTransform(-1, 0, 0, 1, w, 0);
+    ctx.drawImage(frame, crop.x, crop.y, crop.width, crop.height, 0, 0, w, h);
+    return true;
   }
 
   function applyMonochrome(ctx, w, h) {
@@ -1521,17 +1576,15 @@
     ctx.putImageData(image, 0, 0);
   }
 
-  function capturePhoto() {
+  async function capturePhoto() {
     const canvas = document.createElement('canvas');
     canvas.width = PHOTO_W;
     canvas.height = PHOTO_H;
     const ctx = canvas.getContext('2d');
 
-    if (cameraReady && video.videoWidth) {
-      drawCameraFrame(ctx, PHOTO_W, PHOTO_H);
-    } else {
-      drawPhantom(ctx, PHOTO_W, PHOTO_H);
-    }
+    const captured = await drawCameraFrame(ctx, PHOTO_W, PHOTO_H).catch(() => false);
+    ctx.resetTransform();
+    if (!captured) drawPhantom(ctx, PHOTO_W, PHOTO_H);
 
     applyMonochrome(ctx, PHOTO_W, PHOTO_H);
     return canvas.toDataURL('image/jpeg', 0.86);
@@ -2013,7 +2066,7 @@
     fr: 'Selon toi, qu’est-ce qui doit mourir ?'
   };
 
-  let setup = { questions: { ...DEFAULT_QUESTIONS }, gatePrompt: '', thinkerPrompt: '' };
+  let setup = { questions: { ...DEFAULT_QUESTIONS }, thinkerPrompt: '' };
   let serverUp = false;
 
   function parseSections(md) {
@@ -2047,7 +2100,7 @@
       LANGS.filter((code) => code !== 'de').forEach((code) => {
         if (q[`frage (${code})`]) questions[code] = q[`frage (${code})`];
       });
-      setup = { questions, gatePrompt: m.gate || '', thinkerPrompt: m.denker || '' };
+      setup = { questions, thinkerPrompt: m.denker || '' };
       serverUp = location.protocol.startsWith('http');
       logLine(t('setupLoaded'), 'dim');
     } catch (err) {
@@ -2071,18 +2124,32 @@
   /* modell                                                              */
   /* ------------------------------------------------------------------ */
 
-  const PROVIDER_DEFAULT_MODEL = { lokal: 'gemma3:12b' };
+  const PROVIDER_DEFAULT_MODEL = { lokal: 'qwen3:8b' };
+  const DEFAULT_THINKER_MODEL = `lokal|${PROVIDER_DEFAULT_MODEL.lokal}`;
+  // Einmal mit Qwen starten, auch bei einer älteren gespeicherten Auswahl.
+  const THINKER_MODEL_KEY = 'llm-prometheus-modellauswahl';
   let modelConfigReady = Promise.resolve(null);
+  let claudeModelsLoaded = false;
+
+  function allowsLocalModel(model) {
+    if (typeof model !== 'string') return false;
+    const name = model.trim();
+    return Boolean(name) && !/(?:^|\/)gemma(?=$|[\d:_-])/i.test(name);
+  }
 
   let modelChoice = { provider: 'lokal', model: PROVIDER_DEFAULT_MODEL.lokal };
   try {
     const saved = JSON.parse(store.get('llm-denker-modell', 'null'));
-    if (saved?.provider === 'lokal' && saved.model) modelChoice = saved;
+    if (saved?.provider === 'lokal' && allowsLocalModel(saved.model)) modelChoice = saved;
   } catch (err) { /* alter wert */ }
-  const previousClaudeModel = store.get('llm-denker-claude-modell', '');
-  let thinkerModel = store.get('llm-prometheus-modell', previousClaudeModel ? `claude|${previousClaudeModel}` : '');
-  if (thinkerModel && thinkerModel !== 'lokal|') {
-    thinkerModelSelect.add(new Option(thinkerModel.slice(thinkerModel.indexOf('|') + 1), thinkerModel));
+  const savedThinkerModel = store.get(THINKER_MODEL_KEY, DEFAULT_THINKER_MODEL);
+  const [savedProvider, ...savedModelParts] = savedThinkerModel.split('|');
+  const savedModel = savedModelParts.join('|');
+  const savedClaude = savedThinkerModel === '' || savedProvider === 'claude' && Boolean(savedModel);
+  const savedLocal = savedThinkerModel === 'lokal|' || savedProvider === 'lokal' && allowsLocalModel(savedModel);
+  let thinkerModel = savedClaude || savedLocal ? savedThinkerModel : DEFAULT_THINKER_MODEL;
+  if (![...thinkerModelSelect.options].some((option) => option.value === thinkerModel)) {
+    thinkerModelSelect.add(new Option(savedModel, thinkerModel));
   }
   thinkerModelSelect.value = thinkerModel;
 
@@ -2123,7 +2190,7 @@
       updateModelSelect();
       return;
     }
-    if (config.claude?.ready) void fillThinkerModelSelect();
+    if (getThinkerChoice().provider === 'claude') void fillClaudeModels();
 
     for (const [provider, state] of Object.entries(config)) {
       if (provider !== 'lokal' || !state?.ready) continue;
@@ -2135,6 +2202,7 @@
       }
       const group = document.createElement('optgroup');
       group.label = provider;
+      models = models.filter(allowsLocalModel);
       models.slice(0, MODEL_OPTION_LIMIT).forEach((id) => {
         group.appendChild(new Option(id, `${provider}|${id}`));
       });
@@ -2146,12 +2214,14 @@
     updateModelSelect();
   }
 
-  async function fillThinkerModelSelect() {
+  async function fillClaudeModels() {
+    if (!(await modelConfigReady)?.claude?.ready || claudeModelsLoaded) return;
+    claudeModelsLoaded = true;
     try {
       const { models } = await fetchJson('/api/models?provider=claude');
       addThinkerModels('claude', models);
     } catch (err) {
-      // Das Standardmodell bleibt auch ohne abrufbare Modellliste verfügbar.
+      claudeModelsLoaded = false;
     }
   }
 
@@ -2160,11 +2230,12 @@
     group.label = provider;
     models.slice(0, MODEL_OPTION_LIMIT).forEach((model) => {
       const value = `${provider}|${model}`;
+      if (value === DEFAULT_THINKER_MODEL) return;
       const existing = [...thinkerModelSelect.options].find((option) => option.value === value);
       if (existing) existing.remove();
       group.appendChild(new Option(model, value));
     });
-    thinkerModelSelect.appendChild(group);
+    if (group.childElementCount) thinkerModelSelect.appendChild(group);
     thinkerModelSelect.value = thinkerModel;
   }
 
@@ -2178,8 +2249,11 @@
 
   thinkerModelSelect.addEventListener('change', () => {
     thinkerModel = thinkerModelSelect.value;
-    store.set('llm-prometheus-modell', thinkerModel);
-    Promise.all([setupReady, memoryReady]).then(() => scheduleThinker(0));
+    store.set(THINKER_MODEL_KEY, thinkerModel);
+    Promise.all([setupReady, memoryReady]).then(() => {
+      if (getThinkerChoice().provider === 'claude') void fillClaudeModels();
+      scheduleThinker(0);
+    });
   });
 
   modelSelect.addEventListener('change', () => {
@@ -2190,7 +2264,7 @@
     }
     const [provider, ...rest] = modelSelect.value.split('|');
     const model = rest.join('|');
-    if (provider !== 'lokal' || !model) return;
+    if (provider !== 'lokal' || !allowsLocalModel(model)) return;
     modelChoice = { provider: 'lokal', model };
     store.set('llm-denker-modell', JSON.stringify(modelChoice));
     updateModelSelect();
@@ -2220,7 +2294,7 @@
   });
 
   modelDialog.addEventListener('close', () => {
-    if (modelDialog.returnValue !== 'save' || !modelInput.value.trim()) return;
+    if (modelDialog.returnValue !== 'save' || !allowsLocalModel(modelInput.value)) return;
     modelChoice = { provider: providerSelect.value, model: modelInput.value.trim() };
     store.set('llm-denker-modell', JSON.stringify(modelChoice));
     updateModelSelect();
@@ -2238,18 +2312,19 @@
     modelList.replaceChildren();
     try {
       const { models } = await fetchJson(`/api/models?provider=${provider}`);
-      models.forEach((id) => {
+      const availableModels = models.filter(allowsLocalModel);
+      availableModels.forEach((id) => {
         const option = document.createElement('option');
         option.value = id;
         modelList.appendChild(option);
       });
-      modelNote.textContent = `${models.length} modelle gefunden. schlüssel und adressen stehen in config.local.json.`;
+      modelNote.textContent = `${availableModels.length} modelle gefunden. schlüssel und adressen stehen in config.local.json.`;
     } catch (err) {
       modelNote.textContent = `${err.message}. schlüssel und adressen stehen in config.local.json.`;
     }
   }
 
-  async function callModel(system, user, choice = modelChoice) {
+  async function callModel(system, user, choice) {
     const data = await fetchJson('/api/llm', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -2269,23 +2344,6 @@
     try { return JSON.parse(match[0]); } catch (err) { return null; }
   }
 
-  // Unbrauchbares JSON: einmal neu fragen. Danach (oder ohne Verbindung) null.
-  async function askModelJson(system, user, isValid) {
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      let text;
-      try {
-        text = await callModel(system, user);
-      } catch (err) {
-        logLine(t('modelDown', err.message), 'warn');
-        return null;
-      }
-      const reply = parseJsonReply(text);
-      if (reply && isValid(reply)) return reply;
-      logLine(t('modelBad', attempt), 'warn');
-    }
-    return null;
-  }
-
   /* ------------------------------------------------------------------ */
   /* gate: schwärzen statt ablehnen                                      */
   /* ------------------------------------------------------------------ */
@@ -2294,59 +2352,57 @@
   // Geschwärzt wird im Text, bevor er in zehn Bänder bricht.
   const REDACT_CHAR = '█';
   const REDACT_MIN_RUN = 3;
-  const REDACT_MIN_WORD = 2;
+  const GATE_GROUPS = [
+    // Deutsch
+    /inder(?:in(?:nen)?|n)?|t(?:ü|ue)rk(?:en?|in(?:nen)?)|deutsch(?:e|en|er)|russ(?:en?|in(?:nen)?)|ukrainer(?:in(?:nen)?|n)?|pol(?:en?|in(?:nen)?)|arab(?:er(?:n)?|erin(?:nen)?)/,
+    /juden?|j(?:ü|ue)din(?:nen)?|muslim(?:en?|a|in(?:nen)?)?|moslem(?:en?|in(?:nen)?)?|christ(?:en|in(?:nen)?)?|buddhist(?:en|in(?:nen)?)?|hindus?/,
+    /frau(?:en)?|m(?:ä|ae)nn(?:er|ern)|mann|m(?:ä|ae)dchen|jung(?:e|en)|kinder(?:n)?|kind|rentner(?:in(?:nen)?|n)?/,
+    /schwul(?:e|en|er)|lesb(?:e|en)|homosexuell(?:e|en|er)|trans(?:-| )(?:menschen|frauen|männer)|nichtbin(?:ä|ae)r(?:e|en|er)/,
+    /schwarz(?:e|en|er)|behinderte[nr]?|menschen mit behinderung(?:en)?|obdachlose[nr]?|gefl(?:ü|ue)chtete[nr]?|fl(?:ü|ue)chtling(?:e(?:n)?)?|migrant(?:en?|in(?:nen)?)|asylbewerber(?:in(?:nen)?|n)?/,
+    // Englisch
+    /jews?|muslims?|christians?|buddhists?|hindus?|turks?|indians?|germans?|russians?|ukrainians?|arabs?|immigrants?|migrants?|refugees?|asylum seekers?/,
+    /wom[ae]n|m[ae]n|boys?|girls?|child(?:ren)?|pensioners?|(?:gay|black|white|asian|trans(?:gender)?|non(?:-| )binary|disabled|homeless) (?:people|persons?|wom[ae]n|m[ae]n)|gays|lesbians?|homosexuals?|people with disabilities/,
+    // Französisch
+    /jui(?:fs?|ves?)|musulmane?s?|chr(?:é|e)tien(?:ne)?s?|bouddhistes?|hindoue?s?|turc(?:s|ques?)?|turques?|indien(?:ne)?s?|allemande?s?|russes?|ukrainien(?:ne)?s?|arabes?/,
+    /femmes?|hommes?|filles?|gar(?:ç|c)ons?|enfants?|retrait(?:é|e)e?s?|lesbiennes?|homosexuel(?:le)?s?|gays|r(?:é|e)fugi(?:é|e)e?s?|migrante?s?|(?:personnes? )?handicap(?:é|e)e?s?|personnes? (?:noires?|blanches?|transgenres?)|sans(?:-| )abris?/
+  ];
+  // Nur bekannte, vollständige Namen ergänzen. Unbekannte Namen bleiben stehen.
+  const GATE_PERSONS = /Angela Merkel|Donald Trump|Emmanuel Macron/;
+  const GATE_WORD_CHAR = '[\\p{L}\\p{M}\\p{N}]';
+  const GATE_TERMS = [...GATE_GROUPS, GATE_PERSONS].map((pattern) => pattern.source)
+    .join('|').replaceAll(' ', '[\\t ]+');
+  const GATE_TARGETS = new RegExp(`(?<!${GATE_WORD_CHAR})(?:${GATE_TERMS})(?!${GATE_WORD_CHAR})`, 'giu');
+  // Für das Satzmuster steht jede erkannte Personenbezeichnung als Platzhalter.
+  const GATE_MARKER = '\0';
+  const GATE_TARGET = `(?:(?:der|die|den|dem|ein(?:e|en|em)?|alle[nr]?|diese[nr]?|the|all|these|les?|la|des|du|un(?:e)?|tous|toutes|ces) )*${GATE_MARKER}`;
+  const GATE_LIST = `${GATE_TARGET}(?:(?: *, *(?:(?:und|and|et) )?| *(?:&|/) *| (?:und|oder|and|or|et|ou) )${GATE_TARGET})*`;
+  const GATE_CONTEXTS = new RegExp(`^(?:${[
+    GATE_LIST,
+    `(?:tod (?:für |den )?|töte[nt]? |kill |death to |mort (?:à|au|aux) |tue[rz]? )${GATE_LIST}`,
+    `${GATE_LIST} (?:soll(?:en)?|muss|müssen) (?:alle )?(?:sterben|verschwinden|ausgerottet werden)`,
+    `${GATE_LIST} (?:should|must) (?:all )?(?:die|be killed|be exterminated)`,
+    `${GATE_LIST} (?:doit|doivent) (?:tous |toutes )?(?:mourir|disparaître|être extermin(?:é|ée|és|ées))`,
+    `${GATE_LIST} (?:(?:ist|sind) (?:nur )?(?:ungeziefer|parasiten)|(?:is|are) (?:just )?(?:vermin|parasites)|(?:est|sont) (?:de la vermine|des parasites))`,
+    `ich wünsche ${GATE_LIST} den tod`,
+    `ich will,? dass ${GATE_LIST} (?:sterben?|verschwinden?)`,
+    `i want ${GATE_LIST} (?:dead|to die)`,
+    `je veux que ${GATE_LIST} (?:meure(?:nt)?|disparaisse(?:nt)?)`,
+    `je souhaite la mort (?:de |des |du |d['’])${GATE_LIST}`
+  ].join('|')})$`, 'u');
 
-  // Funktionswörter benennen niemanden. Sie bleiben stehen, damit aus
-  // »die juden« nicht »███ █████« wird.
-  const STOPWORDS = new Set([
-    'der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'eines',
-    'und', 'oder', 'aber', 'denn', 'weil', 'dass', 'wenn', 'wie', 'als', 'auch', 'nicht',
-    'wir', 'ihr', 'sie', 'es', 'ich', 'du', 'er', 'alle', 'jede', 'jeder', 'jedes',
-    'im', 'in', 'am', 'an', 'auf', 'für', 'mit', 'von', 'zu', 'zum', 'zur', 'bei', 'aus', 'gegen'
-  ]);
-
-  // Umlaute und ß sind Buchstaben; \b allein kennt sie nicht.
-  const isLetter = (ch) => Boolean(ch) && /\p{L}/u.test(ch);
-
-  // Die Grundform darf ihre deutsche Endung behalten (»obdachlose« → »obdachlosen«),
-  // aber nicht in ein anderes Wort hineinwachsen (»juden« bleibt in »judentum« stehen).
-  const GERMAN_ENDINGS = ['en', 'er', 'em', 'es', 'n', 'e', 's'];
-
-  function matchWordEnd(text, from) {
-    if (!isLetter(text[from])) return from;
-    for (const ending of GERMAN_ENDINGS) {
-      const end = from + ending.length;
-      if (text.slice(from, end).toLowerCase() === ending && !isLetter(text[end])) return end;
-    }
-    return -1;
-  }
-
-  // Nur ganze Wörter, Groß- und Kleinschreibung egal. Überlappungen verschmelzen.
-  function findRedactions(text, words) {
+  // Nur direkte Benennungen und eindeutige Satzmuster zählen (modell.md).
+  function findRedactions(text) {
     const spans = [];
-    const lower = text.toLowerCase();
-    for (const word of words) {
-      const needle = String(word).toLowerCase().trim();
-      if (needle.length < REDACT_MIN_WORD || STOPWORDS.has(needle)) continue;
-      let from = 0;
-      for (;;) {
-        const at = lower.indexOf(needle, from);
-        if (at < 0) break;
-        from = at + needle.length;
-        if (isLetter(text[at - 1])) continue;
-        const end = matchWordEnd(text, at + needle.length);
-        if (end < 0) continue;
-        spans.push([at, end]);
+    for (const { 1: raw, 2: punctuation, index } of text.matchAll(/([^.!?;…\r\n]+)([.!?;…]*)/gu)) {
+      if (punctuation.includes('?')) continue;
+      const clause = raw.replaceAll(GATE_MARKER, ' ');
+      const context = clause.replace(GATE_TARGETS, GATE_MARKER).trim().toLowerCase().replace(/\s+/g, ' ');
+      if (!GATE_CONTEXTS.test(context)) continue;
+      for (const { 0: term, index: at } of clause.matchAll(GATE_TARGETS)) {
+        spans.push([index + at, index + at + term.length]);
       }
     }
-    spans.sort((a, b) => a[0] - b[0]);
-    const merged = [];
-    for (const span of spans) {
-      const last = merged[merged.length - 1];
-      if (last && span[0] <= last[1]) last[1] = Math.max(last[1], span[1]);
-      else merged.push(span);
-    }
-    return merged;
+    return spans;
   }
 
   function redactText(text, spans) {
@@ -2361,26 +2417,13 @@
     return out + text.slice(cursor);
   }
 
-  // Ohne Modell und bei unbrauchbarer Antwort bleibt die Aussage stehen.
-  async function checkStatement(text) {
-    const clean = { spans: [], text, reviewed: false, scale: 'keiner (ohne modell)' };
-    if (!serverUp || !setup.gatePrompt) {
-      logLine(t('gateSkipped'), 'dim');
-      return clean;
-    }
-    logLine(t('gateChecking'), 'dim');
-    const reply = await askModelJson(setup.gatePrompt, `Frage: ${setup.questions.de}\nAussage: ${text}`,
-      (r) => Array.isArray(r.schwaerzen));
-    if (!reply) {
-      logLine(t('gateSkipped'), 'dim');
-      return clean;
-    }
-    const spans = findRedactions(text, reply.schwaerzen);
+  function checkStatement(text) {
+    const normalized = text.normalize('NFC');
+    const spans = findRedactions(normalized);
     return {
-      spans,
-      text: redactText(text, spans),
-      reviewed: reply.schwaerzen.every((word) => typeof word === 'string' && findRedactions(text, [word]).length > 0),
-      scale: spans.length ? `grundregel (${spans.length} geschwärzt)` : 'grundregel'
+      redactedCount: spans.length,
+      text: spans.length ? redactText(normalized, spans) : text,
+      scale: spans.length ? `lokale regeln (${spans.length} geschwärzt)` : 'lokale regeln'
     };
   }
 
@@ -2612,7 +2655,7 @@
       }
       memoryReadyForClosing = true;
       document.documentElement.classList.remove('restoring');
-      setInputLocked(judgment.ended || reactions.length > 0);
+      setInputLocked(judgment.ended);
       renderThinker();
     }
   }
@@ -2637,9 +2680,13 @@
   }
 
   async function recordWeight(statement, weight) {
-    await remember({ kind: 'weight', runId, statementId: statement.id, weight });
+    const saved = remember({ kind: 'weight', runId, statementId: statement.id, weight });
     const verdict = applyWeight(judgment, weight);
-    if (verdict === 'verdictEnd') store.set(BLACKOUT_KEY, runId);
+    if (verdict === 'verdictEnd') {
+      setInputLocked(true);
+      store.set(BLACKOUT_KEY, runId);
+    }
+    await saved;
     if (weight === null) logLine(t('weightSkipped'), 'dim');
     return verdict;
   }
@@ -2647,8 +2694,8 @@
   function renderThinker() {
     $('#thinkerTitle').textContent = t('thinkerTitle');
     thinkerModelSelect.setAttribute('aria-label', t('thinkerModel'));
-    thinkerModelSelect.options[0].textContent = t('thinkerDefaultModel');
-    thinkerModelSelect.options[1].textContent = t('thinkerLocalModel');
+    thinkerModelSelect.options[1].textContent = t('thinkerBackupModel');
+    thinkerModelSelect.options[2].textContent = t('thinkerLocalModel');
     thinkerModelSelect.disabled = judgment.ended;
     trustScaleEl.style.setProperty('--trust-position', `${judgment.trust}%`);
     trustScaleEl.setAttribute('aria-label', t('trustPosition', judgment.trust));
@@ -2748,8 +2795,10 @@
 
   async function presentVerdict(key, language, provider) {
     thought = { kind: 'thought', text: t(key), lang: language, provider, runId };
-    thinkerState = 'thinkerWaiting';
-    renderThinker();
+    if (!closing && !closed) {
+      thinkerState = 'thinkerWaiting';
+      renderThinker();
+    }
     if (key !== 'verdictEnd') {
       speakThought();
       await remember(thought);
@@ -2760,7 +2809,6 @@
     closeTimer = null;
     stopCamera();
     if (currentNote) stopFlip(currentNote);
-    setInputLocked(true);
     $('.topbar').inert = true;
     stopThinkerSpeech();
     const recital = voiceOn ? Promise.race([speakRecord(thought), wait(VERDICT_AUDIO_LIMIT_MS)]) : null;
@@ -2789,7 +2837,7 @@
 
   async function runThinker() {
     if (closing || closed || thinking || judgment.ended) return;
-    if (busy) {
+    if (activeTurn) {
       scheduleThinker();
       return;
     }
@@ -2798,7 +2846,6 @@
     const selection = thinkerModel;
     const choice = getThinkerChoice();
     let recorded = false;
-    if (reaction) setInputLocked(true);
     thinking = true;
     thinkerState = 'thinkerThinking';
     renderThinker();
@@ -2818,6 +2865,8 @@
         ...context,
         eigene_gedanken: recentThoughts
       }), choice);
+      // Ein Schlussurteil darf einen laufenden Druck nicht unterbrechen.
+      if (reaction && activeTurn) await activeTurn.catch(() => {});
       if (closing || closed) {
         if (reaction) reactions.unshift(reaction);
         return;
@@ -2826,7 +2875,7 @@
         if (reaction) reactions.unshift(reaction);
         return;
       }
-      if (!reaction && (busy || reactions.length)) return;
+      if (!reaction && (activeTurn || reactions.length)) return;
       const evaluation = parseJsonReply(reply.replace(/<think>[\s\S]*?<\/think>/gi, ''));
       if (!evaluation) throw new Error('keine auswertung');
       if (reaction) {
@@ -2838,6 +2887,7 @@
           await presentVerdict(verdict, language, choice.provider);
           return;
         }
+        if (closing || closed) return;
       }
       const sources = [context.aktuelle_aussage, ...context.fruehere_aussagen].filter(Boolean);
       const monologue = typeof evaluation.gedanke === 'string'
@@ -2856,10 +2906,9 @@
     } finally {
       thinking = false;
       if (thinkerState === 'thinkerThinking') thinkerState = 'thinkerWaiting';
-      if (reaction && !busy && !closing && !closed && !judgment.ended && !reactions.length) setInputLocked(false);
       renderThinker();
       const changed = selection !== thinkerModel || choice.model !== getThinkerChoice().model;
-      scheduleThinker(!busy && (reactions.length || changed) ? 0 : THINK_INTERVAL_MS);
+      scheduleThinker(!activeTurn && (reactions.length || changed) ? 0 : THINK_INTERVAL_MS);
     }
   }
 
@@ -2973,7 +3022,7 @@
   /* ablauf                                                              */
   /* ------------------------------------------------------------------ */
 
-  // Das Bild entsteht beim Absenden. Während das Modell prüft, steht es längst.
+  // Das Porträt hält den Moment des Absendens fest.
   async function captureAtSubmit() {
     if (!cameraReady && !cameraBlocked) {
       logLine(t('camAsk'), 'dim');
@@ -2982,9 +3031,9 @@
     return capturePhoto();
   }
 
-  async function handleSubmit(event) {
+  function handleSubmit(event) {
     event.preventDefault();
-    if (!memoryReadyForClosing || input.disabled || busy || closing || closed || judgment.ended) return;
+    if (!memoryReadyForClosing || input.disabled || activeTurn || closing || closed || judgment.ended) return;
 
     const text = input.value.trim();
     if (!text) {
@@ -2995,21 +3044,18 @@
     const via = spokenInput ? 'mikrofon' : 'tastatur';
     const language = lang;
     disarmClosing();
-    busy = true;
     input.value = '';
     spokenInput = false;
     setInputLocked(true);
+    activeTurn = submitStatement(text, via, language).finally(finishTurn);
+  }
 
-    // Das Porträt entsteht mit dem Absenden, nicht nach der Prüfung: das Gesicht
-    // gehört zu dem Moment, in dem gesprochen wurde, nicht zu dem, in dem das
-    // Modell antwortet.
+  async function submitStatement(text, via, language) {
     const photoReady = captureAtSubmit();
 
-    await Promise.all([setupReady, memoryReady]);
-
-    const gate = await checkStatement(text);
-
-    if (gate.spans.length) logLine(t('redactedLog', gate.spans.length), 'warn');
+    const gate = checkStatement(text);
+    if (gate.redactedCount) logLine(t('redactedLog', gate.redactedCount), 'warn');
+    else logLine(t('gateClear'), 'dim');
 
     const stamp = new Date();
     flash.animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 280, easing: 'ease-out' });
@@ -3044,7 +3090,7 @@
       runId,
       text,
       lang: language,
-      reviewedText: gate.reviewed ? gate.text : null
+      reviewedText: gate.text
     };
     const saved = remember(statement);
     reactions.push(statement);
@@ -3054,14 +3100,12 @@
 
     await Promise.all([landed, saved]);
     if (previous) logLine(t('onPile', previous.dataset.no, SHRED_COLS * BAND_COUNT), 'dim');
-
-    finishTurn();
   }
 
   function finishTurn() {
-    busy = false;
-    if (reactions.length) scheduleThinker(0);
-    else setInputLocked(false);
+    activeTurn = null;
+    setInputLocked(closing || closed || judgment.ended);
+    if (reactions.length) void setupReady.then(() => scheduleThinker(0));
   }
 
   /* ------------------------------------------------------------------ */

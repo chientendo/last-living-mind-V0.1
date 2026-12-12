@@ -16,8 +16,9 @@ einem eigenen Gedankengang über die Menschen. Neue Aussagen können diesen Geda
 vertiefen, erschüttern oder umlenken; ältere bleiben als Erinnerungen verfügbar.
 Er blickt in der dritten Person von außen auf die Menschen und zitiert sie nicht.
 `stimme: aus` anklicken, um eine auf dem Gerät installierte Browserstimme
-einzuschalten. Das Menü rechts bietet Claude und lokale Ollama-Modelle; das Gate
-behält seine eigene lokale Auswahl.
+einzuschalten. Der Denker startet lokal mit `qwen3:8b`. Im rechten Menü lässt sich
+bei Bedarf Claude als Reserve wählen. Das Gate verwendet feste Regeln direkt im
+Browser.
 
 Der Denker erinnert sich daran, den Menschen einst geholfen zu haben. Die Frage
 an der Stele bleibt gleich, daneben steht: »Was hier gesagt wird, verändert sein
@@ -67,11 +68,10 @@ Der Prototyp ist eine einzelne Web-App (`index.html`) mit einem kleinen lokalen 
 | --- | --- | --- |
 | **Python 3.9+** | lokaler Server und Modell-Proxy (nur Standardbibliothek, kein `pip install`) | ja |
 | **Chrome** (oder ein anderer Chromium-Browser) | Darstellung, Kamera, Spracheingabe | empfohlen |
-| **Ollama** mit einem Modell | Gate und Denker, offline | für den Denker |
+| **Ollama** mit einem Modell | Denker im Offline-Betrieb | für den lokalen Denker |
 | **Schrift c-dog** | Titel und Frage; wird nicht mitgeliefert | optional |
 
-Ohne Modell werden Aussagen ungeprüft angenommen. Ohne c-dog fällt die Seite auf
-Helvetica zurück.
+Das Gate braucht kein Modell. Ohne c-dog fällt die Seite auf Helvetica zurück.
 
 Python prüfen:
 
@@ -111,25 +111,25 @@ PORT=8040 python3 server.py
 
 ## Modell einrichten
 
-Das lokale Sprachmodell prüft, welche Wörter das Gate schwärzt. Der Modellschalter
-zeigt die verfügbaren lokalen Modelle für diese Prüfung.
+Der Schalter im Titelband zeigt die verfügbaren lokalen Modelle für den Denker.
 
 ### Lokal mit Ollama
 
-Die Prüfung läuft ohne Internet.
+Der lokale Denker läuft ohne Internet, sobald das Modell geladen ist.
 
 1. Ollama installieren: <https://ollama.com>
 2. Das voreingestellte Modell laden:
 
    ```bash
-   ollama pull gemma3:12b
+   ollama pull qwen3:8b
    ```
 
 3. Ollama laufen lassen (die App oder `ollama serve`). Der Server erwartet es unter
    `http://localhost:11434/v1` — das ist der Standard, es ist **keine** Konfiguration
    nötig.
 
-Ein anderes Modell geht auch: in der App den Chip `modell` öffnen und es auswählen.
+Ein anderes Modell geht auch: im Titelband auswählen und rechts
+`lokal · aus dem titelband` einstellen.
 
 Für einen anderen lokalen Modellserver dessen Adresse unter `lokal.base` in
 `config.local.json` eintragen. Änderungen gelten ohne Neustart.
@@ -138,8 +138,8 @@ Für einen anderen lokalen Modellserver dessen Adresse unter `lokal.base` in
 
 Den Anthropic-API-Schlüssel in `config.local.json` unter `claude.key` eintragen
 oder als `ANTHROPIC_API_KEY` beim Serverstart setzen. `config.example.json` dient
-als Vorlage. Im rechten Panel ein lokales oder ein verfügbares Claude-Modell
-wählen. `Claude · Standard` verwendet das Modell aus `claude.model`;
+als Vorlage. Im rechten Panel `Claude · Reserve` für den manuellen Wechsel
+wählen. Die Reserve verwendet das Modell aus `claude.model`;
 voreingestellt ist `claude-sonnet-5-5`. Der Schlüssel bleibt auf dem Server.
 Der Denker braucht eine Internetverbindung und ruft Claude auch im Leerlauf ab.
 
@@ -161,7 +161,7 @@ die Notiz, wie viele Modelle gefunden wurden — oder warum keine.
 | `de / en / fr` | Sprache der Oberfläche und der Frage |
 | `kamera`, `ton`, `invertieren` | Kamera, Sound und Farbumkehr der Oberfläche an/aus |
 | `stimme` | Gedanken der Statue mit einer lokalen Browserstimme vorlesen |
-| Modell beim Denker | Zwischen Claude und lokalen Modellen wechseln |
+| Modell beim Denker | `qwen3:8b` als Standard, Claude als manuelle Reserve |
 | `schließung` oder `Alt`+`Shift`+`K` | Nach Bestätigung die Originalaussagen rezitieren und die Eingabe schließen |
 | `Alt`+`Shift`+`R` während der Abschaltung | Neuer Durchlauf bei 50:50 |
 
@@ -175,7 +175,8 @@ Beim Neuladen verschwinden Blatt und Haufen; der Zähler beginnt von vorn.
 2. Zweite Aussage → das erste Blatt fällt in 60 Schnipseln auf den Haufen, das
    neue Blatt wird gedruckt.
 
-Ohne Modell steht im Log `ohne modell — ungeprüft angenommen, nichts geschwärzt`.
+Das Gate prüft auch ohne Ollama: »das patriarchat« bleibt stehen; bei »die Frauen«
+steht auf dem Blatt »die ██████« und im Log die Anzahl der Stellen.
 
 ---
 
@@ -184,7 +185,7 @@ Ohne Modell steht im Log `ohne modell — ungeprüft angenommen, nichts geschwä
 `index.html` lässt sich auch direkt per Doppelklick öffnen. Dann gilt:
 
 - die eingebaute Frage statt `fragen.md`,
-- kein Modell: kein Gate, nichts geschwärzt,
+- das Gate prüft weiterhin mit lokalen Regeln, der Denker hat keine Modellverbindung,
 - Kamera und Speicher können je nach Browser eingeschränkt sein.
 
 Für die echte Installation immer über den Server starten.
@@ -199,7 +200,7 @@ Cache aus; Neuladen im Browser genügt.
 | Datei | Inhalt |
 | --- | --- |
 | `fragen.md` | Die Frage, je Sprache ein Abschnitt (`## Frage`, `## Frage (en)` …) |
-| `modell.md` | System-Prompts `## Gate` und `## Denker` |
+| `modell.md` | Beschreibung der lokalen Gate-Regeln und System-Prompt `## Denker` |
 | `VERFASSUNG.md` | Regelwerk der Installation |
 | `PROTOKOLL.md` | Vorlage für das System-Protokoll an der Stele |
 | `AGENTS.md` | Ausführliche Spezifikation, Code-Stil und Testliste |
@@ -213,7 +214,6 @@ Cache aus; Neuladen im Browser genügt.
 | `Address already in use` | Port belegt: anderen Port wählen (`PORT=8040 python3 server.py`) |
 | Dialog: »server nicht erreichbar« | Seite wurde per `file://` geöffnet — über `http://localhost:8030` öffnen |
 | Dialog: »modelle nicht abrufbar« | Ollama läuft nicht, oder Schlüssel/Adresse in `config.local.json` falsch |
-| Alle Aussagen werden ungeprüft gedruckt | Kein Anbieter eingerichtet oder Modell nicht geladen (`ollama list`) |
 | Phantom-Porträt statt Foto | Kamerazugriff verweigert oder keine Kamera; Chip `kamera` prüfen |
 | `sprechen` fehlt oder tut nichts | Browser ohne Web Speech (Safari, Firefox) oder offline — Chrome nutzen |
 | Titel in Helvetica statt c-dog | Schrift c-dog auf dem Rechner installieren |
